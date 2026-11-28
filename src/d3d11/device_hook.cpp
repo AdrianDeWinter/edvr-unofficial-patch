@@ -1955,6 +1955,7 @@ HRESULT STDMETHODCALLTYPE hookedPresent(IDXGISwapChain* self, UINT syncInterval,
         Log::get().note("%s", line);
     }
     if (flatProfileNow && !(flags & DXGI_PRESENT_TEST)) concoursePaneBakePresent(self);   // TEMPORARY (the concourse bake): keeps the back buffer, or puts the kept image back. One load otherwise
+    if (flatProfileNow && !xessFgOwns(self)) xessFgDebugViewUnbridged();   // advanced.xess_fg_debug_view: with no bridge, the log says once why the debug view does nothing
     const int64_t presentT0 = qpcNow();
     // A bridged swap chain (xess_fg.h) lives on a hidden window and is never presented: its frame goes to the XeSS-FG proxy.
     const HRESULT hr = xessFgOwns(self) ? xessFgPresent(self, presentSync, flags)

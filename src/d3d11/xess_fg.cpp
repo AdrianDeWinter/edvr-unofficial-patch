@@ -15,6 +15,7 @@
 #include "../common/runtime_profile.h"
 #include "flat_cpu_trace.h"   // the flat profile's XeSS-FG and XeLL spans (0x201-0x207)
 #include "xess_fg_presented.h"
+#include "xess_fg_debug_view.h"   // advanced.xess_fg_debug_view: the XeSS-FG debug view's pure logic
 
 #ifndef EDVR_HAVE_XESS
 #define EDVR_HAVE_XESS 0
@@ -29,6 +30,7 @@
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #include <xess_fg/xefg_swapchain_d3d12.h>
+#include <xess_fg/xefg_swapchain_debug.h>
 #include <xell/xell_d3d12.h>
 #include "load_proc.h"
 #include "xess_engine.h"
@@ -65,6 +67,39 @@ void noteProblem(const char* text) {
 }
 
 bool wantedByConfig() { return Config::get().getBool("fix.xess_frame_generation", false); }
+
+// advanced.xess_fg_debug_view (docs\xess-fg-artifacts-2026-11-28.md): XeSS-FG's own debug features, so a screen recording shows which
+// frames are generated and keeps a generation artifact on screen. Its F8 Debug row is menu.cpp's, its rig tools\xess_fg_debug_test. The
+// values and what to send when are xess_fg_debug_view.h's. The key is
+// re-read only when the configuration changes (Config::generation()). The render thread's.
+struct DebugViewSetting {
+    uint32_t generation = ~0u;
+    fgdebug::View view = fgdebug::View::Off;
+    bool known = true;   // the text was one of the four values
+    char raw[48] = "";   // the text, for the line that names an unknown one
+};
+DebugViewSetting g_debugSetting;
+fgdebug::Tracker g_debugTracker;   // outlives any one bridge, so a context made again is told the view again
+
+const DebugViewSetting& debugViewSetting() {
+    Config& cfg = Config::get();
+    const uint32_t generation = cfg.generation();   // read before the value (config.h)
+    if (generation != g_debugSetting.generation) {
+        g_debugSetting.generation = generation;
+        const std::string raw = cfg.getString("advanced.xess_fg_debug_view", "off");
+        g_debugSetting.known = fgdebug::parseView(raw.c_str(), &g_debugSetting.view);
+        std::snprintf(g_debugSetting.raw, sizeof(g_debugSetting.raw), "%s", raw.c_str());
+    }
+    return g_debugSetting;
+}
+
+// A step's one line, when it has one. `results[f]`: that feature call's answer, null for a call not made.
+void debugViewLog(const fgdebug::Step& st, const DebugViewSetting& s, const char* const results[fgdebug::kFeatureCount]) {
+    if (!st.log) return;
+    char line[640];
+    fgdebug::formatLine(line, sizeof(line), st, s.raw, results);
+    Log::get().note("%s", line);
+}
 
 #if EDVR_HAVE_XESS
 
@@ -112,7 +147,14 @@ struct FgApi {
     decltype(&xefgSwapChainDestroy) destroy = nullptr;
     decltype(&xefgSwapChainSetLatencyReduction) setLatency = nullptr;
     decltype(&xefgSwapChainSetNumInterpolatedFrames) setFrames = nullptr;
+    // advanced.xess_fg_debug_view: optional; null when the library lacks it, and the debug view says so.
+    decltype(&xefgSwapChainEnableDebugFeature) enableDebug = nullptr;
 };
+static_assert(static_cast<uint32_t>(XEFG_SWAPCHAIN_DEBUG_FEATURE_SHOW_ONLY_INTERPOLATION) == fgdebug::kFeatureShowOnlyInterpolation &&
+                  static_cast<uint32_t>(XEFG_SWAPCHAIN_DEBUG_FEATURE_TAG_INTERPOLATED_FRAMES) == fgdebug::kFeatureTagInterpolatedFrames &&
+                  static_cast<uint32_t>(XEFG_SWAPCHAIN_DEBUG_FEATURE_PRESENT_FAILED_INTERPOLATION) == fgdebug::kFeaturePresentFailedInterpolation &&
+                  static_cast<int>(XEFG_SWAPCHAIN_DEBUG_FEATURE_RES_COUNT) == fgdebug::kFeatureCount,
+              "xess_fg_debug_view.h's feature numbers are xefg_swapchain_debug.h's");
 
 struct LlApi {
     decltype(&xellD3D12CreateContext) createContext = nullptr;
@@ -184,6 +226,7 @@ struct Bridge {
     bool threadNoted = false;
     int enabledState = -1;           // what xefgSwapChainSetEnabled was last told; -1 unknown
     uint32_t framesState = 0;        // what xefgSwapChainSetNumInterpolatedFrames was last told
+    uint64_t debugContext = 0;       // advanced.xess_fg_debug_view: this XeSS-FG context's serial (g_debugContextSerial); 0 before it is made
     // The camera the resolver noted for this frame.
     float rows[4][4] = {};
     bool haveRows = false;
@@ -211,6 +254,12 @@ struct Bridge {
 
 // A raw owner, as xess_engine.cpp's State: no static destructor runs D3D12 teardown under the loader lock at exit.
 Bridge* g_bridge = nullptr;
+// advanced.xess_fg_debug_view: a serial for each XeSS-FG context made, never reused, so a context made again (even at the old
+// address) is told the view again. And whether the loaded library exports the debug call, for the panel (xessFgDebugViewUnavailable).
+uint64_t g_debugContextSerial = 0;
+std::atomic<bool> g_debugExport{false};
+// The refusal the last bridged Present computed (fgdebug::Blocked), for the panel; -1 before one ran.
+std::atomic<int> g_debugBlocked{-1};
 IDXGISwapChain* presenter(const Bridge& b) {
     if (b.plain) return b.plain.Get();
     if (b.proxy && !b.fellBack) return b.proxy.Get();
@@ -252,6 +301,31 @@ void llLog(const char* message, xell_logging_level_t level) {
     Log::get().note("xess-fg: XeLL %s: %s", level >= XELL_LOGGING_LEVEL_ERROR ? "error" :
                     level == XELL_LOGGING_LEVEL_WARNING ? "warning" : level == XELL_LOGGING_LEVEL_INFO ? "info" : "debug",
                     message ? message : "");
+}
+
+// advanced.xess_fg_debug_view: one Present's debug view. `b` is the bridge, or null when there is none
+// (xessFgDebugViewUnbridged). Calls XeSS-FG only when xess_fg_debug_view.h's step says so, and writes at most its one line.
+void debugViewStep(Bridge* b) {
+    const DebugViewSetting& s = debugViewSetting();
+    uint64_t context = 0;
+    fgdebug::Blocked blocked = fgdebug::Blocked::None;
+    if (!b)
+        blocked = g_everBridged.load(std::memory_order_relaxed) ? fgdebug::Blocked::Released : fgdebug::Blocked::NoBridge;
+    else if (!b->fgContext || b->failed || b->fellBack)
+        blocked = fgdebug::Blocked::Stopped;
+    else if (!b->fg.enableDebug)
+        blocked = fgdebug::Blocked::NoExport;
+    else
+        context = b->debugContext;
+    const fgdebug::Step st = fgdebug::step(g_debugTracker, s.view, s.known, context, blocked);
+    if (b) g_debugBlocked.store(static_cast<int>(st.blocked), std::memory_order_relaxed);
+    const char* results[fgdebug::kFeatureCount] = {nullptr, nullptr, nullptr};
+    // step sends only with blocked None, which needs a bridge with the debug export.
+    for (int f = 0; st.send && f < fgdebug::kFeatureCount; ++f) {
+        const xefg_swapchain_result_t r = b->fg.enableDebug(b->fgContext, static_cast<xefg_swapchain_debug_feature_t>(f), st.enable[f], nullptr);
+        results[f] = r == XEFG_SWAPCHAIN_RESULT_SUCCESS ? "ok" : fgResultName(r);
+    }
+    debugViewLog(st, s, results);
 }
 
 // A fault while the bridge runs: logged once, and the next step falls back to the plain swap chain (fallBack).
@@ -330,6 +404,12 @@ bool loadLibraries(Bridge& b, char* why, size_t whySize) {
         std::snprintf(why, whySize, "libxess_fg.dll lacks a required export");
         return false;
     }
+    // advanced.xess_fg_debug_view: optional. A library without it runs as before, and the debug view says it is unavailable.
+    loadProc(b.fgModule, "xefgSwapChainEnableDebugFeature", f.enableDebug);
+    g_debugExport.store(f.enableDebug != nullptr, std::memory_order_relaxed);
+    if (!f.enableDebug)
+        Log::get().note("xess-fg: libxess_fg.dll does not export xefgSwapChainEnableDebugFeature; the debug view "
+                        "(advanced.xess_fg_debug_view) is unavailable");
     LlApi& l = b.ll;
     if (!loadProc(b.llModule, "xellD3D12CreateContext", l.createContext) ||
         !loadProc(b.llModule, "xellDestroyContext", l.destroy) ||
@@ -1039,6 +1119,13 @@ HRESULT xessFgGetFrameStatistics(DXGI_FRAME_STATISTICS*) { return E_FAIL; }
 HRESULT xessFgGetLastPresentCount(UINT*) { return E_FAIL; }
 void xessFgFrameStart() {}
 void xessFgNoteCamera(const float[4][4], float) {}
+// advanced.xess_fg_debug_view: no SDK, so the view never acts; the log says so once per change of the key.
+void xessFgDebugViewUnbridged() {
+    const DebugViewSetting& s = debugViewSetting();
+    const fgdebug::Step st = fgdebug::step(g_debugTracker, s.view, s.known, 0, fgdebug::Blocked::NoSdk);
+    debugViewLog(st, s, nullptr);
+}
+const char* xessFgDebugViewUnavailable() { return fgdebug::blockedShort(fgdebug::Blocked::NoSdk); }
 
 #else
 
@@ -1104,6 +1191,7 @@ HWND xessFgBeginCreate(IUnknown* device, HWND realWindow, UINT* width, UINT* hei
         }
     }
     if (ok) {
+        b->debugContext = ++g_debugContextSerial;   // advanced.xess_fg_debug_view
         b->fg.setLogging(b->fgContext, XEFG_SWAPCHAIN_LOGGING_LEVEL_WARNING, &fgLog, nullptr);
         b->initFlags = XEFG_SWAPCHAIN_INIT_FLAG_INVERTED_DEPTH;
         xefg_swapchain_d3d12_init_params_t params{};
@@ -1261,6 +1349,7 @@ HRESULT xessFgPresent(IDXGISwapChain* hidden, UINT syncInterval, UINT flags) {
     if (b->failed) fallBack(*b);
     refreshFullscreen(*b);
     if (b->failed) fallBack(*b);   // the resize after a fullscreen switch DXGI made alone can fault
+    debugViewStep(b);   // advanced.xess_fg_debug_view: before every route below, so a fallen-back Present says its refusal too
     if (flags & DXGI_PRESENT_TEST) {
         IDXGISwapChain* shown = presenter(*b);
         return shown ? shown->Present(syncInterval, presentFlagsFor(*b, syncInterval, flags)) : S_OK;
@@ -1450,6 +1539,24 @@ void xessFgNoteCamera(const float rows[4][4], float frameMs) {
     std::memcpy(b->rows, rows, sizeof(b->rows));
     b->haveRows = true;
     b->frameMs = frameMs > 0.f && std::isfinite(frameMs) ? frameMs : 0.f;
+}
+
+// advanced.xess_fg_debug_view: a Present with no bridge says, once per change of the key, why the view does nothing.
+void xessFgDebugViewUnbridged() {
+    if (g_bridge) return;   // the bridged Present applies the view itself (xessFgPresent)
+    debugViewStep(nullptr);
+}
+
+const char* xessFgDebugViewUnavailable() {
+    if (!g_bridged.load(std::memory_order_relaxed))
+        return fgdebug::blockedShort(g_everBridged.load(std::memory_order_relaxed) ? fgdebug::Blocked::Released : fgdebug::Blocked::NoBridge);
+    // The live bridge's own answer (debugViewStep), not g_problemState: that keeps the session's first problem, which can be an
+    // earlier bridge attempt that failed before this one started.
+    const int last = g_debugBlocked.load(std::memory_order_relaxed);
+    if (last == static_cast<int>(fgdebug::Blocked::Stopped) || last == static_cast<int>(fgdebug::Blocked::NoExport))
+        return fgdebug::blockedShort(static_cast<fgdebug::Blocked>(last));
+    if (!g_debugExport.load(std::memory_order_relaxed)) return fgdebug::blockedShort(fgdebug::Blocked::NoExport);
+    return nullptr;
 }
 
 #endif  // EDVR_HAVE_XESS
