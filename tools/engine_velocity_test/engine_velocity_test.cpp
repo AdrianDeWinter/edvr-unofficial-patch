@@ -480,6 +480,7 @@ int wmain(int argc, wchar_t** argv) {
         check(edvr::engine_velocity_family::keyedPs(family, a.ps, true) &&
               !edvr::engine_velocity_family::supportedPair(a.vs, a.ps),
               "flat: the concourse hair pixel shader is keyed for motion and is not a scene source");
+        check(edvr::engine_velocity_family::skinPair(a.vs, a.ps), "flat: the concourse hair pixel shader exports E (kSkinPairs)");
     }
     for (const auto& a : vrOnlyNpcPairs) {
         check(!edvr::engineVelocityPoolFamilyVs(a.vs) && !edvr::engineVelocityPoolFamilyPair(a.vs, a.ps) &&

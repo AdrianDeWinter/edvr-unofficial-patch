@@ -457,6 +457,8 @@ void caseCorpus(ID3D11Device* dev, ID3D11DeviceContext* ctx, const std::string& 
         // the hair's forward pass (2026-11-01): E travels in v8 (kFamilies skinRegister; its pixel shader reads SV_IsFrontFace at v7). Its two
         // discards are a dissolve test (cb2[2].y) and a checkerboard alpha test against cb2[0].y / cb2[0].z: a threshold of -1000 keeps every pixel
         {"vs_2046C2F60892FFB1", "ps_4757660E153ACDE9", {{1, -1000.0f}, {2, -1000.0f}}, true, 8},
+        // the hair's flat pixel shader (2026-11-29): 4757's inputs and the same two discards (cb2[2].y, cb2[0].y / cb2[0].z), so the same material
+        {"vs_2046C2F60892FFB1", "ps_159BB11A8C0FBC9B", {{1, -1000.0f}, {2, -1000.0f}}, true, 8},
         // the commander's suit and helmet (2026-11-05): cb2[13].w is the discard threshold, as cb2[5].w is 114A's
         {"vs_BE0937494FCBFB31", "ps_6F6C07795D7C8ACC", {{55, 1000.0f}}, true},
         // an NPC's eyes (2026-11-05): the discard is t11's alpha against max(v2.w, cb2[4].x), so a cb2[4].x of -1000 leaves v2.w to decide

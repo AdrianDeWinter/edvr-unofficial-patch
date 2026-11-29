@@ -97,7 +97,8 @@ constexpr Family kFamilies[] = {
     // (about 5 px a frame of error). The hair is drawn by an alpha-tested depth prepass (vs 3186/ps 4EBA, depth only) and then this forward
     // pass: the skinning chain of D99A and its siblings, one colour output, blending off, depth write on. The pixel shader
     // reads SV_IsFrontFace at v7, the register the vertex shader's E would take, so E travels in v8 for this family (skinRegister).
-    // Flat draws a different pixel shader (ED91F94E, Epic concourse 2026-11-20); that companion is flatPs. The VR shader stays 4757.
+    // Flat draws a different pixel shader (ED91F94E, Epic concourse 2026-11-20); that companion is flatPs. The VR shader was 1AE6.
+    // Game build 337337 changed 1AE6's hash to 4757, and flat draws 4757 there (concourse, 2026-12-10): unkeyed, the hair smeared.
     {0x2046C2F60892FFB1ull, "vs_2046C2F60892FFB1", {0x4757660E153ACDE9ull, 0, 0, 0}, false, 0x159BB11A8C0FBC9Bull, false, true, 8, false},
     // 2026-11-05, the commander's suit, helmet, headset and collar on the Holo-Me screen (Frontier 12:48, eye run 125144765001, the ship stopped;
     // docs/vr-holo-me-head-flick-2026-11-05.md). No slot and no E, so these pixels took the head path while the face beside them had E: their motion
@@ -126,6 +127,9 @@ constexpr SkinPair kSkinPairs[] = {
     {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
     {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull},
     {0x2046C2F60892FFB1ull, 0x4757660E153ACDE9ull},
+    // 2026-11-29: the hair's flat pixel shader. Off the list, it was every flat flight's one "no-history pair" (6-11k binds per 30 s on foot):
+    // hair had no previous pose, the upscaler had no motion for it, and its edges flickered. Not run through skin_clone_test --corpus (K9).
+    {0x2046C2F60892FFB1ull, 0x159BB11A8C0FBC9Bull},
     {0xBE0937494FCBFB31ull, 0x6F6C07795D7C8ACCull},
     {0xDB14AF2F2F33D220ull, 0x98B178C1002F5CBCull},
 };
