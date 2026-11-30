@@ -23,6 +23,9 @@ inline bool flatProfileReadsKey(const char* key) {
         // features (mark generated frames, show only them). A flat panel row on the Debug tab. Unlisted, getString answers "off" here whatever the
         // file says, and the view could never be turned on.
         std::strcmp(key, "advanced.xess_fg_debug_view") == 0 ||
+        // How fast the view must turn in the ship before XeSS Frame Generation moves the cockpit HUD with it (xess_fg_hud_motion.h). No menu row.
+        // Unlisted, getFloat answers 0 here whatever the file says, and the HUD would always be moved.
+        std::strcmp(key, "advanced.xess_fg_hud_motion_threshold") == 0 ||
         // The CPU timing in the log (flat_runtime.cpp, flat_cpu.h Census::setClocks): the census's clocks, off unless this is on. A flat panel row
         // on the Debug tab. Unlisted, getBool answers false here whatever the file says, and the timing could never be turned on from the panel.
         std::strcmp(key, "advanced.flat_cpu_timing") == 0 ||

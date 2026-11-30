@@ -3078,6 +3078,18 @@ if errorlevel 1 ( echo [edup] ERROR: XeSS-FG debug view test build failed & exit
 "%OBJ%\xessfgdebug\xess_fg_debug_test.exe" --self-test || exit /b 1
 exit /b 0
 
+:rig_xess_fg_hud_motion_test
+REM XeSS-FG's cockpit HUD, held or followed (src\d3d11\xess_fg_hud_motion.h): the camera's and the ship's basis, the view turn in the ship,
+REM and the HOLD or FOLLOW tracker. No D3D, no SDK here.
+if not exist "%OBJ%\xessfghudmotion" mkdir "%OBJ%\xessfghudmotion"
+%CC% /nologo /O2 /MT /std:c++17 /EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX ^
+    /D_CRT_SECURE_NO_WARNINGS /Fo"%OBJ%\xessfghudmotion\\" ^
+    /Fe"%OBJ%\xessfghudmotion\xess_fg_hud_motion_test.exe" "tools\xess_fg_hud_motion_test\xess_fg_hud_motion_test.cpp" ^
+    /link /INCREMENTAL:NO
+if errorlevel 1 ( echo [edup] ERROR: XeSS-FG HUD motion test build failed & exit /b 1 )
+"%OBJ%\xessfghudmotion\xess_fg_hud_motion_test.exe" --self-test || exit /b 1
+exit /b 0
+
 :rig_onfoot_recorder
 REM F213, the on-foot flight recorder (src\common\onfoot_recorder_core.h): the schema against offsetof/sizeof for every record, the multi-producer ring, per-type sequences,
 REM segment rotation and retention over an injected sink, a truncated last record, and a deterministic fixture folder (the exe's argument) that it reads back.

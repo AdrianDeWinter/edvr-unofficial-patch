@@ -3,6 +3,9 @@
 #include <cstdint>
 
 struct IUnknown;
+struct ID3D11Resource;
+struct ID3D11UnorderedAccessView;
+struct ID3D11RenderTargetView;
 struct IDXGIOutput;
 struct IDXGISwapChain;
 struct DXGI_MODE_DESC;
@@ -118,5 +121,37 @@ void xessFgFrameStart();
 // resolver's row-vector clip rows (b1[270..273]: clip = [p,1] * rows; rows[3][2]
 // is the reversed infinite projection's near plane).
 void xessFgNoteCamera(const float rows[4][4], float frameMs);
+
+// The HUD-less picture (XEFG_SWAPCHAIN_UI_MODE_BACKBUFFER_HUDLESS): XeSS-FG takes the UI as the difference between the back buffer and this.
+// True while the bridge can use one this frame. The render thread's.
+bool xessFgWantsHudless();
+// `output` holds the game's output copy without the HUD layer and before any menu draw: it is copied for this frame. The render thread's.
+void xessFgNoteHudless(ID3D11Resource* output);
+
+// The UI texture (XEFG_SWAPCHAIN_UI_MODE_BACKBUFFER_HUDLESS_UITEXTURE): where the cockpit HUD with
+// its alpha goes on a HOLD frame (RGBA8, the proxy's size); null without the HUD-less mode. After writing it, say so with
+// xessFgNoteUiTexture; a frame that does not is given an empty UI texture. The render thread's.
+ID3D11UnorderedAccessView* xessFgUiTarget(uint32_t* width, uint32_t* height);
+void xessFgNoteUiTexture();
+// The on-foot HUD replay (docs\xess-fg-artifacts-2026-11-28.md, A8): the game draws the on-foot HUD into the display picture after
+// the HUD-less take; it is issued once more into the UI texture so XeSS-FG gets its alpha. Wanted: on foot, this frame's HUD-less picture was
+// taken, and the UI texture exists. xessFgClearUiTexture: alpha 0 everywhere for this frame, when the layer wrote nothing. The render
+// thread's. (Clear: only when the texture is not already this frame's.)
+bool xessFgOnFootHudWanted();
+void xessFgClearUiTexture();
+ID3D11RenderTargetView* xessFgUiRenderTarget(uint32_t* width, uint32_t* height);
+// The 30 s on-foot line's counts. Draw: a draw of the set (and, once a frame, the frame); `pair` names the first Replayed draw.
+enum class XessFgOnFootHud { Draw, Replayed, SizeMismatch, NoRenderTarget, NoBlend };
+void xessFgOnFootHudCount(XessFgOnFootHud what, const char* pair);
+
+// The ship's pose for the cockpit HUD's HOLD or FOLLOW (xess_fg_hud_motion.h).
+struct XessFgShipPose {
+    bool onFoot = false;                 // the journal says on foot: the HUD is held
+    bool valid = false;                  // quatNow and quatPrev are this frame's and last frame's cockpit rig root
+    float quatNow[4] = {}, quatPrev[4] = {};
+};
+// Once per rendered frame, at the output copy, after this frame's xessFgNoteCamera. True: FOLLOW, take the HUD-less picture with the cockpit HUD in it.
+// The render thread's.
+bool xessFgHudFollows(const XessFgShipPose& ship);
 
 }  // namespace edvr
