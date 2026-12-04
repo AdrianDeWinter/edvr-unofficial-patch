@@ -45,7 +45,7 @@
     motion. CONFIRMED (Flight 20). The droplets are likely the same draw.
   - B6 (S12): the NPC is skinned records with no marker, so it takes the
     camera term, 0 for a still camera. CONFIRMED (Flight 23, 2026-12-05).
-  - B7 (S14): a stale slot with an off-screen previous place gets motion 0 (29).
+  - B7 (S14): a stale slot off the screen got motion 0 (29). Fix: PR #351.
   - B8 (S15): the claw's identical prongs match each other's priors and are
     refused as `ambiguous`, motion 0. CONFIRMED (Flight 47, 2026-12-04).
   - B9 (S16): radar contacts carry the dash's motion. CONFIRMED (Flight 55).
