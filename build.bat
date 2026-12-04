@@ -819,6 +819,7 @@ python tools\compile_cache.py --prune --keep thunks.obj --keep weapon_ui_getter_
     "src\d3d11\d3d11_proxy.cpp" "src\d3d11\device_hook.cpp" ^
     "src\d3d11\format_support_log.cpp" ^
     "src\d3d11\game_vram_hook.cpp" ^
+    "src\d3d11\native_resolution.cpp" ^
     "src\d3d11\graphics_bridge.cpp" ^
     "src\d3d11\render_boundary.cpp" ^
     "src\d3d11\exposure_fix.cpp" "src\d3d11\vscreen.cpp" ^
@@ -1668,6 +1669,20 @@ if not exist "%OBJ%\gamevram" mkdir "%OBJ%\gamevram"
 if errorlevel 1 ( echo [edup] ERROR: game_vram_test build failed & exit /b 1 )
 "%OBJ%\gamevram\game_vram_test.exe" --dry-run || exit /b 1
 "%OBJ%\gamevram\game_vram_test.exe" --self-test "%ROOT%" || exit /b 1
+exit /b 0
+
+:rig_native_resolution_test
+echo [edup] === native_resolution_test.exe ===
+REM Build gate for the flat game's native resolution (src\common\native_resolution.h): the decision for each profile
+REM and awareness Windows reports. It links nothing of the DLLs.
+if not exist "%OBJ%\nativeres" mkdir "%OBJ%\nativeres"
+%CC% /nologo /O2 /MT /std:c++17 /EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX ^
+    /D_CRT_SECURE_NO_WARNINGS /I"src\common" ^
+    /Fo"%OBJ%\nativeres"\ /Fe"%OBJ%\nativeres\native_resolution_test.exe" ^
+    "tools\native_resolution_test\native_resolution_test.cpp" ^
+    /link /INCREMENTAL:NO
+if errorlevel 1 ( echo [edup] ERROR: native_resolution_test build failed & exit /b 1 )
+"%OBJ%\nativeres\native_resolution_test.exe" --self-test || exit /b 1
 exit /b 0
 
 :rig_skin_ledger_test
