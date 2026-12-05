@@ -65,6 +65,7 @@
 #include "flat_vertex_set_tests.h"
 #include "flat_source_free_tests.h"
 #include "flat_sibling_policy_tests.h"
+#include "flat_ordinal_pairing_tests.h"
 #include "flat_shadow_model_tests.h"
 #include "flat_log_line_tests.h"
 #include "flat_history_depth_tests.h"
@@ -4217,6 +4218,7 @@ int main(int argc, char** argv) {
     failures += flatSourceFreeWiringTests();
     failures += flatSiblingPolicyTests();
     failures += flatSiblingWiringTests();
+    failures += flatOrdinalPairingTests();
     failures += flatShadowModelTests();
     failures += flatShadowAccumulateTests();
     failures += flatShadowWiringTests();
