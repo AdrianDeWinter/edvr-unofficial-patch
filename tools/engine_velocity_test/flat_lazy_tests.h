@@ -1269,6 +1269,75 @@ inline bool opaqueDepthlessScene(const Harness& h, std::string* why) {
     return true;
 }
 
+// Issue #331: flat supersampling changes must evict old-resolution marker planes and release their held depth textures
+// immediately on the first frame at the new active scene size, and idle planes must be evicted once untouched past the
+// 120-frame idle limit.
+inline bool flatMarkerPlaneEvictionScene(const Harness& h, std::string* why) {
+    lifecycle_fake::g_hookLive = true;
+    edvr::g_clockForTest = &lifecycle_fake::fakeClock;
+    edvr::g_runtimeProfile = edvr::RuntimeProfile::Flat;
+    Game g(h);
+    g.setup();
+    SceneCleanup cleanup(g.ctx);
+    for (auto& s : lifecycle_fake::g_slots) { s.ptr = nullptr; s.hash = 0; ++s.gen; }
+    edvr::engineVelocityConfigure(true);
+    edvr::engineVelocityFlatLazy(true);
+    edvr::flatQueryCut().reset();
+    g.makeSource(80, 48);
+    auto refs = [](ID3D11Texture2D* t) { t->AddRef(); return t->Release(); };
+    ComPtr<ID3D11Texture2D> oldDepth = g.sourceDepth;
+    Emu<> e(h, g);
+    e.warmUp();
+    e.startFrame();
+    e.producer("eviction: draw at old supersampling size (80x48)");
+    e.present();
+    if (!e.ok) { if (why) *why = e.why; return false; }
+
+    // Switch supersampling to 40x24: Game::makeSource replaces g.sourceDepth/sourceDsv, leaving only our local ComPtr
+    // plus whatever ED-UP still retains on oldDepth.
+    const size_t switchMark = lifecycle_fake::g_log.size();
+    g.makeSource(40, 24);
+    e.startFrame();
+    e.producer("eviction: draw at new supersampling size (40x24)");
+    e.present();
+    if (!e.ok) { if (why) *why = e.why; return false; }
+    const ULONG oldRefsAfterSwitch = refs(oldDepth.Get());
+    if (oldRefsAfterSwitch != 1) {
+        if (why) *why = "old-resolution depth texture still held after SS switch (refs=" + std::to_string(oldRefsAfterSwitch) + ")";
+        return false;
+    }
+    const std::string sizeLine = lifecycle_tests::lastLine("engine motion: flat marker plane evicted", switchMark);
+    if (sizeLine.empty() || sizeLine.find("size-mismatch") == std::string::npos || sizeLine.find("80x48") == std::string::npos) {
+        if (why) *why = "expected size-mismatch eviction log for 80x48 marker plane, got: " + sizeLine;
+        return false;
+    }
+
+    // Idle eviction: drop Game's own refs to the 40x24 depth and advance without naming/drawing it.
+    ComPtr<ID3D11Texture2D> idleDepth = g.sourceDepth;
+    g.sourceDsv.Reset();
+    g.sourceDepth.Reset();
+    g.ctx->OMSetRenderTargets(0, nullptr, nullptr);
+    const size_t idleMark = lifecycle_fake::g_log.size();
+    for (uint32_t i = 0; i < edvr::kSourceIdleFrames; ++i) { g.beginFrame(); g.endFrame(); }
+    if (refs(idleDepth.Get()) <= 1) {
+        if (why) *why = "40x24 depth texture evicted too early before the 120-frame idle limit";
+        return false;
+    }
+    g.beginFrame();
+    g.endFrame();
+    const ULONG idleRefsAfter = refs(idleDepth.Get());
+    if (idleRefsAfter != 1) {
+        if (why) *why = "40x24 depth texture still held past the 120-frame idle limit (refs=" + std::to_string(idleRefsAfter) + ")";
+        return false;
+    }
+    const std::string idleLine = lifecycle_tests::lastLine("engine motion: flat marker plane evicted", idleMark);
+    if (idleLine.empty() || idleLine.find("idle") == std::string::npos || idleLine.find("40x24") == std::string::npos) {
+        if (why) *why = "expected idle eviction log for 40x24 marker plane, got: " + idleLine;
+        return false;
+    }
+    return true;
+}
+
 // --- The faults: the policy with one restore dropped ---------------------------------------------------------------
 struct FaultKeepOnOtherDraw : edvr::FlatSubstNoFaults { static constexpr bool keepOnOtherDraw = true; };
 struct FaultKeepOnDispatch : edvr::FlatSubstNoFaults { static constexpr bool keepOnDispatch = true; };
@@ -1433,6 +1502,12 @@ inline void run(const Harness& h) {
         const bool depthlessOk = opaqueDepthlessScene(h, &depthlessWhy);
         if (!depthlessOk) std::printf("  flat lazy: opaque depthless failed at: %s\n", depthlessWhy.c_str());
         h.check(depthlessOk, "flat lazy: opaque depthless keyed draws are declined in flat and VR while EQUAL stays substituted");
+    }
+    {
+        std::string evictWhy;
+        const bool evicted = flatMarkerPlaneEvictionScene(h, &evictWhy);
+        if (!evicted) std::printf("  flat lazy: marker plane eviction failed at: %s\n", evictWhy.c_str());
+        h.check(evicted, "flat lazy: flat marker planes evict old-resolution depths on SS switch and past 120 idle frames");
     }
     {
         std::string releaseWhy;

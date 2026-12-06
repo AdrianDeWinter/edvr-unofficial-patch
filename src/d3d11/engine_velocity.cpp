@@ -35,6 +35,7 @@
 #include "engine_motion_cpu.h"   // the CPU instrument: the draw side, apply, the tees and the lazy patches are timed here
 #include "exposure_fix.h"   // lookupShaderHash: the PS shadow probe reads the registry
 #include "flat_compute_readback.h"
+#include "flat_domain_depth_route.h"
 #include "flat_issue_epoch.h"
 #include "flat_query_cut.h"   // the flat bracket's kept answers, and the sampled check of each
 #include "kinematic_eval_hook.h"
@@ -375,6 +376,7 @@ struct FlatMarkerPlane {
     Ptr<ID3D11RenderTargetView> rtv;
     Ptr<ID3D11ShaderResourceView> srv;
     DXGI_FORMAT format=DXGI_FORMAT_UNKNOWN;
+    uint32_t width=0, height=0;
     uint32_t frame=~0u;
     bool hasPositiveOddWrite=false;
 };
@@ -409,6 +411,7 @@ static_assert(kEngineVelocitySourceEye == 2 && kWatchSlots == 6, "one watch pair
 // frame it did (~0u: never). A pool draw into this depth is the source pass
 // while the naming is at most two frames old.
 Ptr<ID3D11Texture2D> g_sourceDepth;
+uint32_t g_sourceWidth = 0, g_sourceHeight = 0;
 uint32_t g_sourceNoted = ~0u;
 // The source camera (flight 5, 2026-09-23 140351): the scene constants the
 // naming draw reads (screen_motion's terrain/scene draw, the camera its own
@@ -1440,6 +1443,8 @@ FlatMarkerPlane* flatMarkerPlane(ID3D11DeviceContext* ctx, ID3D11Texture2D* dept
         }
         plane->depth=depth;
         plane->format=fmt;
+        plane->width=dd.Width;
+        plane->height=dd.Height;
     } else if(needProvenance && plane->format!=DXGI_FORMAT_R32G32B32A32_FLOAT) {
         Ptr<ID3D11Device> dev;ctx->GetDevice(&dev);
         D3D11_TEXTURE2D_DESC d{};
@@ -2926,6 +2931,7 @@ void clearLocked() {
     releasePrimaryPoolsLocked();
     for (auto& e : g_eyes) e = Eye{};
     g_sourceDepth.Reset();
+    g_sourceWidth = g_sourceHeight = 0;
     g_sourceNoted = ~0u;
     g_sourceCamera = SourceCamera{};
     g_sourceDeclineFrame = ~0u;
@@ -3942,8 +3948,42 @@ void engineVelocityFrameBoundary(ID3D11DeviceContext* ctx) {
         source = Eye{};
         for (unsigned i = 4; i < kWatchSlots; ++i) { watch[i].store(nullptr); g_watchInfo[i] = WatchInfo{}; }
         g_sourceDepth.Reset();
+        g_sourceWidth = g_sourceHeight = 0;
         g_sourceNoted = ~0u;
         g_sourceCamera = SourceCamera{};
+    }
+    // Evict flat marker planes (and any aliased source-eye reference) whose depth has gone untouched past
+    // kSourceIdleFrames or no longer matches the active scene depth's size (e.g. after a supersampling change).
+    {
+        const uint32_t frame = frameNow();
+        const uint32_t activeW = (g_sourceDepth && frame - g_sourceNoted <= 2u) ? g_sourceWidth : 0u;
+        const uint32_t activeH = (g_sourceDepth && frame - g_sourceNoted <= 2u) ? g_sourceHeight : 0u;
+        if (runtimeFlatProfile() && source.depth && source.width && source.height && activeW && activeH &&
+            (source.width != activeW || source.height != activeH) && source.frame != frame) {
+            source = Eye{};
+            for (unsigned w = 4; w < kWatchSlots; ++w) { watch[w].store(nullptr); g_watchInfo[w] = WatchInfo{}; }
+        }
+        for (std::size_t i = 0; i < g_flatMarkerPlanes.size(); ++i) {
+            FlatMarkerPlane& plane = g_flatMarkerPlanes[i];
+            if (!plane.depth) continue;
+            const FlatDepthEvictReason why = flatDepthSlotEvictReason(
+                frame, plane.frame, plane.width, plane.height, activeW, activeH, kSourceIdleFrames);
+            if (why == FlatDepthEvictReason::None) continue;
+            const uint32_t age = frame > plane.frame ? frame - plane.frame : 0u;
+            const double mb = double(plane.width) * plane.height *
+                              (plane.format == DXGI_FORMAT_R32G32B32A32_FLOAT ? 16.0 : 8.0) / 1e6;
+            Log::get().note(
+                "engine motion: flat marker plane evicted slot %u depth %p (%ux%u, %.1f MB) at present frame %u (%s; age %u, active %ux%u).",
+                static_cast<unsigned>(i), static_cast<const void*>(plane.depth.Get()),
+                plane.width, plane.height, mb, frame,
+                why == FlatDepthEvictReason::Idle ? "idle" : "size-mismatch",
+                age, activeW, activeH);
+            if (source.depth.Get() == plane.depth.Get()) {
+                source = Eye{};
+                for (unsigned w = 4; w < kWatchSlots; ++w) { watch[w].store(nullptr); g_watchInfo[w] = WatchInfo{}; }
+            }
+            plane = FlatMarkerPlane{};
+        }
     }
     refreshEmitStatus(false);
     // Gaps that land together in one frame are a clock or a scene event, not
@@ -4043,7 +4083,13 @@ void engineVelocityNoteSource(ID3D11Texture2D* sourceDepth, ID3D11Buffer* sceneC
                               EngineVelocitySourceSignal signal) {
     if (!live.load(std::memory_order_acquire) || !sourceDepth) return;
     std::lock_guard<std::recursive_mutex> lock(g_mutex);
-    if (g_sourceDepth.Get() != sourceDepth) g_sourceDepth = sourceDepth;
+    if (g_sourceDepth.Get() != sourceDepth) {
+        g_sourceDepth = sourceDepth;
+        D3D11_TEXTURE2D_DESC d{};
+        sourceDepth->GetDesc(&d);
+        g_sourceWidth = d.Width;
+        g_sourceHeight = d.Height;
+    }
     g_sourceNoted = frameNow();
     // The source camera for this present frame: the naming draw's scene
     // constants and their rows as last written (the watch's source-scene
@@ -4159,6 +4205,8 @@ bool engineVelocityPrepareSourceFree(ID3D11DeviceContext* ctx, ID3D11Texture2D* 
     // The views need an eye-frame that was written; the source stays named for as long as source-free frames come.
     e.written = true;
     g_sourceDepth = sceneDepth;
+    g_sourceWidth = e.width;
+    g_sourceHeight = e.height;
     g_sourceNoted = frame;
     if (g_draw.sourceFreeFrames++ == 0)
         Log::get().note("engine motion: source-free views at present frame %u (%ux%u): no pool draw this frame, so the slot target holds no "

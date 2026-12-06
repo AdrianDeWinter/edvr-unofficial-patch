@@ -47,6 +47,65 @@ inline int flatDomainDepthRouteTests() {
     pinned.observe(&another,601);
     check(pinned.observe(&scene,601).slot==oldScene.slot,
           "an early unrelated DSV cannot evict the prior selected depth before it appears");
-    if(!failures)std::puts("flat depth route: premature latch, selected unknown writer, cap and history PASS");
+
+    // Issue #331: shared eviction policy (idle age > 120 frames, or size mismatch against active scene depth).
+    check(flatDepthSlotEvictReason(200, 200, 3840, 2160, 2560, 1440) == FlatDepthEvictReason::None,
+          "a slot touched in the current frame is never evicted even on size mismatch");
+    check(flatDepthSlotEvictReason(220, 100, 2560, 1440, 2560, 1440) == FlatDepthEvictReason::None,
+          "a slot at exactly 120 frames idle is retained (matches kSourceIdleFrames)");
+    check(flatDepthSlotEvictReason(221, 100, 2560, 1440, 2560, 1440) == FlatDepthEvictReason::Idle,
+          "a slot untouched past 120 frames is evicted as idle");
+    check(flatDepthSlotEvictReason(101, 100, 3840, 2160, 2560, 1440) == FlatDepthEvictReason::SizeMismatch,
+          "an untouched slot from an old supersampling resolution is evicted immediately as size-mismatch");
+    check(flatDepthSlotEvictReason(101, 100, 3840, 2160, 0, 0) == FlatDepthEvictReason::None,
+          "with no active scene size known, a recent slot is not evicted on size mismatch");
+
+    {
+        FlatDomainDepthRoute<4> ss;
+        int d15 = 0, d10 = 0, d05 = 0, dNative = 0;
+        const auto s15 = ss.observe(&d15, 10, 3840, 2160);
+        ss.pin(&d15);
+        // Frame 11: supersampling switches from 1.5x (3840x2160) to 1.0x (2560x1440).
+        const auto s10 = ss.observe(&d10, 11, 2560, 1440);
+        unsigned evicted = 0;
+        FlatDepthEvictReason reason = FlatDepthEvictReason::None;
+        const void* evictedDepth = nullptr;
+        ss.evict(11, 2560, 1440, [&](const FlatDomainDepthRoute<4>::Evicted& ev) {
+            ++evicted; reason = ev.reason; evictedDepth = ev.depth;
+        });
+        check(evicted == 1 && reason == FlatDepthEvictReason::SizeMismatch && evictedDepth == &d15 &&
+                  ss.depth(s15.slot) == nullptr && ss.depth(s10.slot) == &d10,
+              "SS switch evicts untouched old-resolution slot (even if pinned) and keeps active slot");
+        // Frame 12: switch to 0.5x (1280x720) while a native-size (2560x1440) pass also touches dNative in frame 12.
+        const auto s05 = ss.observe(&d05, 12, 1280, 720);
+        const auto sNat = ss.observe(&dNative, 12, 2560, 1440);
+        evicted = 0;
+        ss.evict(12, 1280, 720, [&](const FlatDomainDepthRoute<4>::Evicted& ev) {
+            ++evicted; evictedDepth = ev.depth;
+        });
+        check(evicted == 1 && evictedDepth == &d10 && ss.depth(s05.slot) == &d05 && ss.depth(sNat.slot) == &dNative,
+              "active-frame native-size depth survives while untouched old SS depth is evicted");
+        // Frame 13: dNative is no longer touched; size-mismatch evicts it while d05 stays.
+        ss.observe(&d05, 13, 1280, 720);
+        evicted = 0;
+        ss.evict(13, 1280, 720, [&](const FlatDomainDepthRoute<4>::Evicted& ev) {
+            ++evicted; evictedDepth = ev.depth; reason = ev.reason;
+        });
+        check(evicted == 1 && evictedDepth == &dNative && reason == FlatDepthEvictReason::SizeMismatch &&
+                  ss.depth(sNat.slot) == nullptr && ss.depth(s05.slot) == &d05,
+              "once native-size depth goes untouched it is evicted on size mismatch");
+        // Idle eviction past 120 frames with no active scene (e.g. menu): frame 13 + 120 kept, 13 + 121 evicted.
+        ss.pin(&d05);
+        evicted = 0;
+        ss.evict(133, 0, 0, [&](const FlatDomainDepthRoute<4>::Evicted&) { ++evicted; });
+        check(evicted == 0 && ss.depth(s05.slot) == &d05, "pinned slot at 120 idle frames is still retained");
+        ss.evict(134, 0, 0, [&](const FlatDomainDepthRoute<4>::Evicted& ev) {
+            ++evicted; reason = ev.reason; evictedDepth = ev.depth;
+        });
+        check(evicted == 1 && reason == FlatDepthEvictReason::Idle && evictedDepth == &d05 && ss.depth(s05.slot) == nullptr,
+              "pinned slot past 120 idle frames is evicted as idle");
+    }
+
+    if(!failures)std::puts("flat depth route: premature latch, selected unknown writer, cap, history and eviction PASS");
     return failures;
 }
