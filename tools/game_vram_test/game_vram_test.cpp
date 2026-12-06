@@ -1161,6 +1161,211 @@ void sourceCases(const std::string& root) {
     }
 }
 
+// --- V12: 8 GB end-to-end multi-session scenarios (#290 hardware: 7891 MB card, 7123 MB OS budget) ------------
+
+void eightGbScenarioCases() {
+    using Outcome = LearnResult::Outcome;
+    constexpr uint64_t kCard8Gb = 7891;
+    constexpr uint64_t kOsBudget8Gb = 7123;
+    const Setting autoS = setting(Mode::Auto);
+
+    // Helper: run one full auto session (compute -> watch -> learn -> persist) on the 8 GB card.
+    struct FlightStep {
+        Result sized;
+        uint32_t eliteTargetMb = 0;   // what Elite actually streams to: 0.85 * reportedMb
+        uint32_t plannedMb = 0;
+        LearnResult learned;
+        uint32_t spills = 0;
+    };
+    auto fly = [&](std::vector<Record>& store, const std::string& key, bool vr, AaSlot slot, bool othersKnown,
+                   uint64_t othersMb, uint32_t flightOsBudgetMb, uint32_t steadyShareMb,
+                   uint32_t loadSec = 0, uint32_t loadShareMb = 0, uint32_t totalSec = 1500,
+                   uint32_t eliteOverrideMb = 0) -> FlightStep {
+        const ReserveBounds& bounds = reserveBounds(vr, slot);
+        const uint32_t startMb = static_cast<uint32_t>(startBudgetMb(kOsBudget8Gb, kCard8Gb, othersKnown, othersMb));
+        const StartFacts facts{static_cast<uint32_t>(kOsBudget8Gb), startMb};
+        Record adopted;
+        const bool had = adoptRecord(store, key, bounds, facts, adopted);
+        const uint32_t startReserve = had ? adopted.reserveMb : bounds.startMb;
+        const uint32_t startFlight = had ? adopted.flightBudgetMb : seedFlightBudgetMb(store, key);
+
+        Inputs in;
+        in.realDedicatedBytes = kCard8Gb * kMiB;
+        in.osBudgetBytes = kOsBudget8Gb * kMiB;
+        in.othersKnown = othersKnown;
+        in.othersBytes = othersMb * kMiB;
+        in.reserveMb = startReserve;
+        in.flightBudgetMb = startFlight;
+
+        FlightStep out;
+        out.sized = compute(autoS, in);
+        out.eliteTargetMb = static_cast<uint32_t>(static_cast<double>(out.sized.reportedBytes >> 20) * kEliteBudgetFactor);
+        out.plannedMb = static_cast<uint32_t>(plannedBudgetMb(out.sized.startBytes >> 20, startFlight));
+
+        const uint32_t eliteUse = eliteOverrideMb != 0 ? eliteOverrideMb : out.eliteTargetMb;
+        const SessionWatch w = session(
+            totalSec, out.plannedMb,
+            [=](uint32_t i) {
+                const bool loading = loadSec > 0 && i >= 84 && i < 84 + loadSec;
+                return static_cast<int>(eliteUse + (loading ? loadShareMb : steadyShareMb));
+            },
+            [=](uint32_t i) { return static_cast<int>(i < 60 ? kOsBudget8Gb : flightOsBudgetMb); });
+        out.spills = w.spills();
+        out.learned = learn(startReserve, startFlight, static_cast<uint32_t>(out.sized.startBytes >> 20), bounds, w);
+
+        if (out.learned.outcome != Outcome::TooShort) {
+            Record re;
+            const bool any = adoptRecord(store, key, bounds, facts, re);
+            SaveBasis basis;
+            const Record rec = mergeLearned(key, startReserve, startFlight, out.learned, basis.basisFor(any ? &re : nullptr));
+            upsertRecord(store, rec);
+            // Round-trip through the on-disk format each session to verify nothing drifts across launches.
+            store = parseStore(serializeStore(store));
+        }
+        return out;
+    };
+
+    // 1. Issue #290 upgrade (VR, AA Off, v0.23.0 record 2841): 90 s loading spike at 1800 MB, steady 600 MB,
+    //    flight OS budget 6650 MB. Takes over at 1024, gives Elite > 5 GB (vs 3.5-3.9 GB in v0.23.0), ignores the 90 s
+    //    loading spike, learns the 6592 MB flight budget and settles with > 700 MB real headroom and zero spills.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Off);
+        std::vector<Record> store = parseStore("2841\t9\t1\t3\t" + key + "\n");
+        const FlightStep s1 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 600, 90, 1800);
+        check(s1.eliteTargetMb >= 5500 && s1.spills == 0 && s1.learned.flightBudgetMb == 6592 && s1.learned.reserveMb == 832,
+              "V12 #290 VR Off upgrade: >5.5 GB target on session 1, 90 s load ignored, learns flight 6592 and reserve 832");
+        const FlightStep s2 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 600, 90, 1800);
+        check(s2.eliteTargetMb == 5247 && s2.spills == 0 && s2.learned.outcome == Outcome::Held &&
+                  s2.eliteTargetMb + 600 + 750 < 6650,
+              "V12 #290 VR Off session 2: settles at ~5.25 GB streaming target with >750 MB real headroom");
+    }
+
+    // 2. Issue #290 with a sustained 130 s loading spike at 1800 MB (past the 120 s gate): tightens to the 1536 MB limit
+    //    on session 1, and session 2 stays under the 6650 MB flight budget even during that 1800 MB load while still
+    //    giving Elite ~4.5 GB (well above v0.23.0's 3.5-3.9 GB).
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Off);
+        std::vector<Record> store = parseStore("2841\t9\t1\t3\t" + key + "\n");
+        const FlightStep s1 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 600, 130, 1800);
+        check(s1.spills == 1 && s1.learned.reserveMb == 1536 && s1.learned.flightBudgetMb == 6592,
+              "V12 #290 VR Off 130 s loading spill: tightens at once to 1536 MB limit and 6592 MB flight budget");
+        const FlightStep s2 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 600, 130, 1800);
+        check(s2.spills == 0 && s2.eliteTargetMb >= 4500 && s2.eliteTargetMb + 1800 < 6650,
+              "V12 #290 VR Off after loading tighten: session 2 stays under 6650 MB even during the 1800 MB load");
+    }
+
+    // 3. 8 GB VR DLSS starting from v0.23.0's 4608 MB default (budget 7123 falling to 6650, share 1800 MB): session 1 is
+    //    pinned at the 4096 MB floor (3481 MB target), skips the floor dead zone on the first settled session, lifts off
+    //    the floor on session 2, and converges cleanly without a single spill or dip under the 512 MB margin.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Dlss);
+        std::vector<Record> store;
+        const FlightStep s1 = fly(store, key, true, AaSlot::Dlss, true, 700, 6650, 1800);
+        check((s1.sized.reportedBytes >> 20) == kAutoFloorMb && s1.spills == 0 &&
+                  s1.learned.outcome == Outcome::Relaxed && s1.learned.reserveMb == 2496 && s1.learned.flightBudgetMb == 6592,
+              "V12 8 GB VR DLSS session 1: skips 4096 MB floor dead zone (4608 -> 2496) and learns 6592 MB flight budget");
+        const FlightStep s2 = fly(store, key, true, AaSlot::Dlss, true, 700, 6650, 1800);
+        check((s2.sized.reportedBytes >> 20) > kAutoFloorMb && s2.spills == 0 && s2.eliteTargetMb + 1800 + kMarginMb <= 6650,
+              "V12 8 GB VR DLSS session 2: lifts off the 4096 MB floor with full margin intact");
+        FlightStep last = s2;
+        for (int i = 0; i < 4 && last.learned.outcome != Outcome::Held; ++i) {
+            last = fly(store, key, true, AaSlot::Dlss, true, 700, 6650, 1800);
+            check(last.spills == 0 && last.eliteTargetMb + 1800 + kMarginMb <= 6650,
+                  "V12 8 GB VR DLSS convergence step never spills or dips under the margin");
+        }
+        check(last.learned.outcome == Outcome::Held && last.eliteTargetMb >= 4000,
+              "V12 8 GB VR DLSS settles cleanly above 4 GB streaming target within 4 sessions");
+    }
+
+    // 4. 8 GB VR TAA starting at 3584 MB (share 1200 MB, budget 6650): clears floor on session 1 and settles > 4.6 GB.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Taa);
+        std::vector<Record> store;
+        const FlightStep s1 = fly(store, key, true, AaSlot::Taa, true, 1241, 6650, 1200);
+        check((s1.sized.reportedBytes >> 20) == kAutoFloorMb && s1.learned.outcome == Outcome::Relaxed && s1.learned.reserveMb == 1984,
+              "V12 8 GB VR TAA session 1: skips 4096 MB floor dead zone (3584 -> 1984)");
+        const FlightStep s2 = fly(store, key, true, AaSlot::Taa, true, 1241, 6650, 1200);
+        check((s2.sized.reportedBytes >> 20) > kAutoFloorMb && s2.spills == 0 && s2.eliteTargetMb >= 4100,
+              "V12 8 GB VR TAA session 2: immediately moves off the floor without spilling");
+    }
+
+    // 5. 8 GB VR XeSS with genuinely heavy 3200 MB overhead: stays safely pinned at the 4096 MB floor and never relaxes.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Xess);
+        std::vector<Record> store;
+        const FlightStep s1 = fly(store, key, true, AaSlot::Xess, true, 1241, 6650, 3200);
+        check((s1.sized.reportedBytes >> 20) == kAutoFloorMb && s1.learned.reserveMb == 4608 &&
+                  s1.learned.outcome == Outcome::Held &&
+                  std::strcmp(s1.learned.why, "held: reported size already at the floor") == 0,
+              "V12 8 GB VR XeSS with 3.2 GB overhead stays safely pinned at the 4096 MB floor");
+    }
+
+    // 6. 8 GB Main Menu AFK (Elite 1800 MB + 1200 MB share = 3000 MB): never collapses a 4608 MB VR DLSS start.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Dlss);
+        std::vector<Record> store;
+        const FlightStep menu = fly(store, key, true, AaSlot::Dlss, true, 1241, 6650, 1200, 0, 0, 1500, 1800);
+        check(menu.learned.outcome == Outcome::Held && menu.learned.reserveMb == 4608 &&
+                  std::strcmp(menu.learned.why, "held: usage stayed below Elite's target") == 0,
+              "V12 8 GB VR DLSS main-menu idle holds 4608 MB instead of collapsing to the minimum");
+    }
+
+    // 7. 8 GB heavy background app (others = 2500 MB -> start 5391 MB) relaxes safely even when that app is closed next launch.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Dlss);
+        std::vector<Record> store;
+        const FlightStep heavy = fly(store, key, true, AaSlot::Dlss, true, 2500, 5391, 1100);
+        check(heavy.learned.outcome == Outcome::Relaxed && heavy.learned.reserveMb == 1280,
+              "V12 8 GB with 2.5 GB background app relaxes to 1280 MB (still above 1100 MB share)");
+        const FlightStep clean = fly(store, key, true, AaSlot::Dlss, true, 0, 7123, 1100);
+        check(clean.spills == 0 && clean.eliteTargetMb + 1100 + kMarginMb <= 7123,
+              "V12 ...and next session with background app closed stays safely inside 7123 MB budget with full margin");
+    }
+
+    // 8. 8 GB extreme pressure (others = 5000 MB -> start clamped to half OS budget = 3561 MB < 4096 MB floor):
+    //    compute() still reports 4096 MB (without altering SharedSystemMemory) and learn() holds cleanly without underflow.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Off);
+        std::vector<Record> store;
+        const FlightStep extreme = fly(store, key, true, AaSlot::Off, true, 5000, 5500, 1000);
+        check((extreme.sized.startBytes >> 20) == 3561 && (extreme.sized.reportedBytes >> 20) == kAutoFloorMb &&
+                  sharedForReported(extreme.sized.reportedBytes, 16384 * kMiB) == 16384 * kMiB &&
+                  extreme.learned.outcome == Outcome::Held &&
+                  std::strcmp(extreme.learned.why, "held: reported size already at the floor") == 0,
+              "V12 8 GB with 5 GB background app clamps cleanly at 4096 MB floor without touching SharedSystemMemory");
+    }
+
+    // 9. 8 GB flat XeSS (start 3584, above floorPin 3129 on 7123 MB budget, share 2400 MB): clears floor dead zone on
+    //    session 1 (3584 -> 2816), lifts off 4096 MB on session 2, and converges cleanly around 2624 MB.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, false, AaSlot::Xess);
+        std::vector<Record> store;
+        const FlightStep s1 = fly(store, key, false, AaSlot::Xess, true, 700, 7123, 2400);
+        check((s1.sized.reportedBytes >> 20) == kAutoFloorMb && s1.learned.outcome == Outcome::Relaxed && s1.learned.reserveMb == 2816,
+              "V12 8 GB flat XeSS session 1: skips 4096 MB floor dead zone (3584 -> 2816)");
+        const FlightStep s2 = fly(store, key, false, AaSlot::Xess, true, 700, 7123, 2400);
+        check((s2.sized.reportedBytes >> 20) > kAutoFloorMb && s2.spills == 0 && s2.learned.reserveMb == 2624,
+              "V12 8 GB flat XeSS session 2: lifts off floor and steps to 2624 MB without spilling");
+        const FlightStep s3 = fly(store, key, false, AaSlot::Xess, true, 700, 7123, 2400);
+        check(s3.spills == 0 && s3.learned.outcome == Outcome::Held && s3.eliteTargetMb + 2400 + kMarginMb <= 7123,
+              "V12 8 GB flat XeSS session 3: converges cleanly inside 7123 MB budget");
+    }
+
+    // 10. 8 GB VR Off at #290's p95 share (1200 MB) when OS budget falls to 6650 MB: tightens cleanly on session 1 and
+    //     session 2 runs with > 580 MB real headroom and zero spills.
+    {
+        const std::string key = makeKey(0x10DE, 0x2D58, 0x002000000010084Cull, false, true, AaSlot::Off);
+        std::vector<Record> store;
+        const FlightStep s1 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 1200);
+        check(s1.spills == 1 && s1.learned.outcome == Outcome::Tightened && s1.learned.reserveMb == 1216 &&
+                  s1.learned.flightBudgetMb == 6592,
+              "V12 8 GB VR Off at 1200 MB p95 share: tightens 1024 -> 1216 and learns flight 6592");
+        const FlightStep s2 = fly(store, key, true, AaSlot::Off, true, 700, 6650, 1200);
+        check(s2.spills == 0 && s2.eliteTargetMb + 1200 + 580 < 6650,
+              "V12 8 GB VR Off p95 session 2: zero spills with >580 MB real headroom");
+    }
+}
+
 const char* const kCells[] = {
     "V1 parseSetting: the recognised words and numbers, the refused text",
     "V2 compute Off: never changes",
@@ -1174,6 +1379,7 @@ const char* const kCells[] = {
     "V9 SessionWatch and learn: the length gate, the rules and outcomes, the limits, the flight budget, the learn line",
     "V10 auto with other reserves (including none), with no OS budget, what other programs hold, and the whole-card budget test",
     "V11 re-read merge, own saves, floor cap, shared memory under 4 GB, device adapter key",
+    "V12 8 GB card multi-session scenarios (#290 VR Off upgrade, VR DLSS/TAA floor recovery, VR XeSS heavy share, menu AFK, background apps)",
 };
 
 }  // namespace
@@ -1207,6 +1413,7 @@ int main(int argc, char** argv) {
     storeCases();
     learnCases();
     reviewCases();
+    eightGbScenarioCases();
     if (root.empty()) {
         std::printf("[game_vram_test] V6 source cells skipped: no repository root given\n");
     } else {

@@ -588,7 +588,7 @@ inline LearnResult learn(uint32_t reserveMb, uint32_t flightMb, uint32_t startMb
         // change what Elite is told.
         const uint32_t cap = reservePinningFloorMb(s.plannedBudgetBytes(), kMarginMb, bounds.maxMb);
         if (reserveMb >= cap) {
-            r.why = reserveMb >= bounds.maxMb ? "held: at this engine's limit" : "held: reported size already at the floor";
+            r.why = cap < bounds.maxMb ? "held: reported size already at the floor" : "held: at this engine's limit";
             return r;
         }
         const uint32_t need = roundUpMb(margin - low);
