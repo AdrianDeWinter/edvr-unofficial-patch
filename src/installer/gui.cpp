@@ -80,6 +80,9 @@ enum : int {
     kIdSettingsList = 1061,
     kIdSettingsVr = 1062,
     kIdSettingsFlat = 1063,
+#ifdef EDUP_LAUNCHER
+    kIdOpenSettingsFolder = 1064,
+#endif
     kIdScope = 1070,
     kIdLanguage = 1071,
 };
@@ -134,6 +137,7 @@ constexpr int kReportEditH = 84;
 constexpr int kTipTop = 658;  // the tip line's top: the painted sentence and both links share it
 #endif
 constexpr int kSettingsListTop = kSettingsSearchY + 44;
+constexpr int kSettingsSearchFrameWidth = 328;
 
 // The client area and every control position below are in 96-dpi units, scaled
 // once at layout time.
@@ -195,6 +199,8 @@ struct Gui {
     std::wstring savedFolder;      // the folder it went into, as Windows sees it
 #ifdef EDUP_LAUNCHER
     HWND tabPlay = nullptr;
+    HWND openSettingsFolder = nullptr;
+    std::wstring settingsFolder;
 #endif
     HWND tabInstall = nullptr;
     HWND tabSettings = nullptr;
@@ -1061,7 +1067,8 @@ void paintSettingsScreen(HDC dc) {
 
     // The search box is a real edit control with its 3D border taken off, so
     // the frame around it is drawn here to match everything else.
-    RECT search{dp(kMargin + kCardPad) - dp(6), dp(kSettingsSearchY), dp(kMargin + kCardPad) + dp(328),
+    RECT search{dp(kMargin + kCardPad) - dp(6), dp(kSettingsSearchY),
+                dp(kMargin + kCardPad) + dp(kSettingsSearchFrameWidth),
                 dp(kSettingsSearchY + 32)};
     ui::fillRounded(dc, search, dp(6), t.control);
     ui::strokeRounded(dc, search, dp(6), t.controlBorder);
@@ -1654,7 +1661,7 @@ void copySavedPath() {
 }
 
 void showSavedFolder() {
-    if (!showFolderOnHost(g.savedFolder)) {
+    if (!openFolderInFileManager(g.window, g.savedFolder)) {
         setReport(g.savedReport + "\r\nCould not open the folder. The zip is at " + g.savedHostPath + "\r\n");
     }
 }
@@ -1847,6 +1854,11 @@ void createControls(HWND window) {
     SendMessageW(g.search, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(tr(L"Search settings")));
     place(g.search, kMargin + kCardPad, kSettingsSearchY + 2, 320, 28, Screen::Settings);
 
+#ifdef EDUP_LAUNCHER
+    g.openSettingsFolder = ui::makeButton(window, tr(L"Open settings folder"), kIdOpenSettingsFolder,
+                                         ui::ButtonStyle::Secondary, f.body);
+    EnableWindow(g.openSettingsFolder, FALSE);
+#endif
     g.settingsList = createSettingsList(window, kIdSettingsList, g.dpi);
     place(g.settingsList, kMargin + 2, kSettingsListTop, kClientWidth - 2 * kMargin - 4,
           kContentBottom - kSettingsListTop - 4, Screen::Settings, false, Resize::StretchBoth);
@@ -2097,6 +2109,7 @@ LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                 case kIdCopyPath: copySavedPath(); return 0;
                 case kIdShowFolder: showSavedFolder(); return 0;
 #ifdef EDUP_LAUNCHER
+                case kIdOpenSettingsFolder: showLauncherSettingsFolder(); return 0;
                 case kIdWindowMinimize: SendMessageW(window, WM_SYSCOMMAND, SC_MINIMIZE, 0); return 0;
                 case kIdWindowMaximize:
                     SendMessageW(window, WM_SYSCOMMAND, IsZoomed(window) ? SC_RESTORE : SC_MAXIMIZE, 0);
