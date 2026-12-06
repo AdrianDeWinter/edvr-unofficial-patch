@@ -2247,12 +2247,26 @@ void testFlatLayerRules() {
         const size_t boundaryAt = layer.find("void uiLayerFrameBoundary(");
         const std::string boundaryBody = boundaryAt != std::string::npos ? layer.substr(boundaryAt, 6000) : "";
         check(boundaryBody.find("ui quality: the HDR HUD path re-armed after its back-off (back-off %u this session)") != std::string::npos &&
-                  boundaryBody.find("sharp weapons: re-armed after its back-off (back-off %u this session)") != std::string::npos,
-              "wiring: the frame boundary re-arms the HDR HUD path and the weapons layer after their back-offs, one line each with the back-off count");
+                  boundaryBody.find("sharp weapons: re-armed after its back-off (back-off %u this session)") != std::string::npos &&
+                  boundaryBody.find("ui quality: the layer re-armed after its back-off (back-off %u this session)") != std::string::npos &&
+                  boundaryBody.find("shield ripple: re-armed after its back-off (back-off %u this session)") != std::string::npos,
+              "wiring: the frame boundary re-arms the HDR HUD path, weapons layer, VR layer and shield ripple after their back-offs, one line each with the back-off count");
+        const size_t rippleStandAt = layer.find("void rippleStandDown(");
+        const size_t flatDrawAt = layer.find("struct FlatDraw", rippleStandAt);
+        const std::string rippleLayerStandBody = rippleStandAt != std::string::npos && flatDrawAt != std::string::npos
+            ? layer.substr(rippleStandAt, flatDrawAt - rippleStandAt) : "";
+        check(!rippleLayerStandBody.empty() &&
+                  rippleLayerStandBody.find("for the rest of the session") == std::string::npos &&
+                  rippleLayerStandBody.find("until the game is restarted") == std::string::npos &&
+                  rippleLayerStandBody.find("shield ripple: stands down for %llu s (back-off %u this session)") != std::string::npos &&
+                  rippleLayerStandBody.find("ui quality: the layer stands down for %llu s (back-off %u this session)") != std::string::npos &&
+                  rippleLayerStandBody.find("shield ripple: stands down for this device") != std::string::npos,
+              "wiring: rippleStandDown and VR standDown back off on the escalating ladder (never 'for the rest of the session' or 'until the game is restarted'), keeping permanent device refusal separate");
         const size_t keyAt = layer.find("if (g_keyNoted && (text != g_keyText || target != g_target)) {");
-        const std::string keyBody = keyAt != std::string::npos ? layer.substr(keyAt, 500) : "";
-        check(keyBody.find("g_crispStoodDown = false;") != std::string::npos && keyBody.find("g_weaponsStoodDown = false;") != std::string::npos,
-              "wiring: a live change of fix.ui_quality clears the HDR HUD path's and the weapons layer's stand-downs");
+        const std::string keyBody = keyAt != std::string::npos ? layer.substr(keyAt, 700) : "";
+        check(keyBody.find("g_crispStoodDown = false;") != std::string::npos && keyBody.find("g_weaponsStoodDown = false;") != std::string::npos &&
+                  keyBody.find("g_rippleStoodDown = false;") != std::string::npos,
+              "wiring: a live change of fix.ui_quality clears the HDR HUD path's, weapons layer's and transient shield ripple's stand-downs");
         check(layer.find("ui quality: lost HUD layer %u (of the first %u lines of episode %u)") != std::string::npos &&
                   layer.find("if (!runtimeFlatProfile()) noteHudLost(g_draw.eye, e, g_draw.seq);") != std::string::npos &&
                   layer.find("if (content) noteToneSightSlots(ctx);") != std::string::npos,
