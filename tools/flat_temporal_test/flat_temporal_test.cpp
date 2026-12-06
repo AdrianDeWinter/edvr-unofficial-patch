@@ -4025,7 +4025,8 @@ void testFlatQueryCutWiring() {
         {&engineCpp, "flatQueryCut().plan(FlatQuery::GameBlend)", 1, "and its blend state"},
         {&engineCpp, "flatQueryCut().plan(FlatQuery::BoundBlend)", 1, "foreground capture checks the blend last passed to the device on its own question"},
         {&engineCpp, "flatQueryCut().plan(FlatQuery::TargetsKept)", 1, "and the runtime's acceptance of MRT6"},
-        {&engineCpp, "flatQueryCut().compared(", 5, "each is compared with the context on a check, including the two foreground reads"},
+        {&engineCpp, "flatQueryCut().plan(FlatQuery::DepthState)", 1, "and its depth-stencil state"},
+        {&engineCpp, "flatQueryCut().compared(", 6, "each is compared with the context on a check, including the two foreground reads"},
         {&engineCpp, "void engineVelocityFlatFrameEnd() noexcept {", 1, "the bracket lets go of what it kept at the frame's end"},
         // The shared reads.
         {&readsH, "cut.plan(FlatQuery::CoverageDepth)", 1, "the depth question asks the policy"},

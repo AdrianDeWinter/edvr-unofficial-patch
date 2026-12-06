@@ -3376,6 +3376,10 @@ void STDMETHODCALLTYPE hookedOMSetDepthStencilState(ID3D11DeviceContext* self, I
     }
     if (!foreignContext(self)) {
         if (flatIssueEpochNoteDepthState(state)) flatIssueEpochBumpDepth();
+        if (bindShadowsSkipped(g_aaOffDraw.load(std::memory_order_relaxed), engineVelocityLiveNow()))
+            g_shadowsSkipped.store(true, std::memory_order_relaxed);
+        else
+            bindingSet(BindSlot::DepthStencil, state);
         flatOmNoteDepthState(state);
     }
     g_state->realOMSetDepthStencilState(self, state, ref);
@@ -7074,6 +7078,7 @@ void vScreenFrameBoundary() {
         !bindShadowsSkipped(g_aaOffDraw.load(std::memory_order_relaxed), engineVelocityLiveNow())) {
         bindingInvalidate(BindSlot::VsSrv33);
         bindingInvalidate(BindSlot::Blend);
+        bindingInvalidate(BindSlot::DepthStencil);
         g_shadowsSkipped.store(false, std::memory_order_relaxed);
     }
     // The quad probe's readback: a capture taken a few frames ago is decoded

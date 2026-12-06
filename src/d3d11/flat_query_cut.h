@@ -33,6 +33,7 @@ enum class FlatQuery : uint8_t {
     BoundBlend,          // the blend last passed to the device, including EDVR's own sets (flatQueryGameBlend)
     GameTargets,         // the game's render-target set engine motion adds MRT6 to
     TargetsKept,         // the read-back that says the runtime took the set with MRT6 in it
+    DepthState,          // the bound depth-stencil state when engine motion checks depthless and overlay draws
     Count
 };
 constexpr unsigned kFlatQueryCount = static_cast<unsigned>(FlatQuery::Count);
@@ -45,6 +46,7 @@ inline const char* flatQueryName(FlatQuery q) {
     case FlatQuery::BoundBlend: return "bound blend";
     case FlatQuery::GameTargets: return "game render targets";
     case FlatQuery::TargetsKept: return "MRT6 read-back";
+    case FlatQuery::DepthState: return "depth-stencil state";
     default: return "?";
     }
 }
