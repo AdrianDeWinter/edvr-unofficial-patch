@@ -753,16 +753,19 @@ What changed (`src/common/game_vram_learn.h`):
   | Engine | Flat start (limits) | VR start (limits) |
   |---|---|---|
   | Off | 1152 (256-1536) | 1024 (256-1536) |
-  | TAA | 2112 (256-2560) | 1280 (384-1792) |
-  | DLSS, DLAA | 2048 (512-3584) | 2560 (768-4096) |
-  | FSR 3.1 | 2816 (512-3584) | 2560 (768-4096) |
-  | FSR 4.1 | 2560 (768-4096) | 3072 (768-4608) |
-  | DittoSR | 2816 (384-3072) | 2048 (512-3072) |
-  | XeSS | 3584 (1536-4608) | 3584 (1536-4608) |
+  | TAA | 2112 (256-2560) | 3584 (384-4096) |
+  | DLSS, DLAA | 2048 (512-3584) | 4608 (768-4608) |
+  | FSR 3.1 | 2816 (512-3584) | 4608 (768-4608) |
+  | FSR 4.1 | 2560 (768-4096) | 4608 (768-4608) |
+  | DittoSR | 2816 (384-3072) | 4608 (512-4608) |
+  | XeSS | 3584 (1536-4608) | 4608 (1536-4608) |
 
   Measured: VR Off, and flat Off, TAA, FSR 3.1, DittoSR and XeSS (the engine
-  runs below). Every other cell is an estimate, and all of them are where a
-  setup starts, not where it stays. The 512 MB margin comes on top.
+  runs below). Estimated (flat only): DLSS, DLAA and FSR 4.1. Unmeasured VR
+  engines (TAA and the upscalers) keep v0.23.0's starting reserves and maxima
+  no lower than those starts until VR flights measure them, so no VR rig hits
+  an overflow collapse on its first flight. All of them are where a setup
+  starts, not where it stays. The 512 MB margin comes on top.
 - **The start budget counts what other programs hold.** It is the smaller of the
   OS budget and the card less their use: the `GPU Adapter Memory` counter's
   `Dedicated Usage` for the card, less this process's own from the
@@ -782,9 +785,16 @@ What changed (`src/common/game_vram_learn.h`):
   raises what the gate sees by at most about 270 MB. The 30 spare seconds let a
   trim of the resident memory pass. The highest use that was held decides the
   reserve. Without a spill, one session raises it by at most 512 MB, and lowers
-  it by half the spare room, the held room less the margin. It lowers nothing
+  it by half the spare room (the held room less the margin, capped at 1024 MB
+  per session) from the reserve actually in effect (capped at the reserve that
+  already pins the 4096 MB floor, so an 8 GB VR rig starting high clears the
+  floor dead zone in one settled session instead of six). It lowers nothing
   when the process was over the budget for 120 s in all, however short each
-  time.
+  time, or when held usage stayed below 95% of Elite's effective streaming
+  target (so main-menu idle or an unfilled large card never collapses the
+  reserve). Samples are weighted by elapsed wall-clock seconds (up to the 10 s
+  gap limit) so a sub-1-fps VRAM slideshow still registers a spill in 120 real
+  seconds.
 - **A spill teaches at once.** A window held over the budget lowers the flight
   budget and raises the reserve by all that was short, however short the session
   is.
@@ -805,8 +815,18 @@ What changed (`src/common/game_vram_learn.h`):
   is then over the limit becomes a flight budget. A record that was never raised
   or lowered, old or new, takes the current start and keeps its flight budget.
   The store has a sixth field, the flight budget. A five-field line stays as it
-  is until its own setup saves.
+  is until its own setup saves. Going back to v0.23.0 skips six-field lines as
+  malformed so `auto` relearns (handled by a release note rather than writing
+  five-field copies, since `game_vram.txt` is safe to delete).
 - A session counts once however often it saves.
+- Reviewed 2026-12-06: unmeasured VR starts and maxima kept at v0.23.0's values
+  until VR flights measure them, relaxing skips the 4096 MB floor dead zone,
+  holds when usage stayed below Elite's streaming target, and caps each step at
+  1024 MB; slow-frame slideshows weight samples by elapsed wall-clock seconds;
+  `prepareAuto` / `hookedGetDesc` synchronize under `g_readyLock`, `hookedGetDesc`
+  checks `AdapterLuid`, `adapter_memory.h` never fabricates an `allBytes = 0` row
+  or ignores `GPU Process Memory` read failures, and `seedFlightBudgetMb` no
+  longer overwrites clean new-format records.
 
 Flight 20261124_210604 flew the first cut of this, which did not read what other
 programs hold, took a record over at the limit and dropped the rest, and let

@@ -265,7 +265,9 @@ void autoReserveCases() {
     check(edvr::parseAdapterInstance(L"luid_0x00000000_0x00017be5_phys_0", high, low) && high == 0 && low == 0x17BE5,
           "V10 a GPU Adapter Memory instance name gives its LUID");
     check(!edvr::parseAdapterInstance(nullptr, high, low) && !edvr::parseAdapterInstance(L"", high, low) &&
-              !edvr::parseAdapterInstance(L"luid_0x0_0x1", high, low) && !edvr::parseAdapterInstance(L"pid_4_luid_0x0_0x1_phys_0", high, low),
+              !edvr::parseAdapterInstance(L"luid_0x0_0x1", high, low) && !edvr::parseAdapterInstance(L"pid_4_luid_0x0_0x1_phys_0", high, low) &&
+              !edvr::parseAdapterInstance(L"luid_0x-1_0x1_phys_0", high, low) && !edvr::parseAdapterInstance(L"luid_0x 1_0x1_phys_0", high, low) &&
+              !edvr::parseAdapterInstance(L"luid_0x1_0x+2_phys_0", high, low),
           "V10 any other name is refused");
     uint32_t pid = 1;
     check(edvr::parseProcessInstance(L"pid_10072_luid_0x00000000_0x0001771b_phys_0", pid, high, low) && pid == 10072 &&
@@ -281,6 +283,30 @@ void autoReserveCases() {
     check(edvr::findAdapterRow(rows, 0, 0x1771B, &row) && row.allBytes == 3103 * kMiB && row.ownBytes == 40 * kMiB &&
               !edvr::findAdapterRow(rows, 1, 0x1771B, &row),
           "V10 a reading's row is found by the card's whole LUID");
+    std::vector<edvr::AdapterUsageRow> ownedRows{{0, 0x1771B, 3103 * kMiB, 0}};
+    check(edvr::addProcessUsage(ownedRows, 0, 0x1771B, 40 * kMiB) && ownedRows.size() == 1 && ownedRows[0].ownBytes == 40 * kMiB,
+          "V10 addProcessUsage adds this process's share to an existing adapter row");
+    check(!edvr::addProcessUsage(ownedRows, 0, 0x9999, 40 * kMiB) && ownedRows.size() == 1 &&
+              !edvr::findAdapterRow(ownedRows, 0, 0x9999, &row),
+          "V10 addProcessUsage never fabricates a synthetic allBytes=0 row for an absent card");
+    {
+        auto stubNoInstance = [](PDH_HCOUNTER, DWORD, LPDWORD, LPDWORD c, PPDH_FMT_COUNTERVALUE_ITEM_W) -> PDH_STATUS {
+            *c = 0;
+            return static_cast<PDH_STATUS>(PDH_CSTATUS_NO_INSTANCE);
+        };
+        auto stubTooBig = [](PDH_HCOUNTER, DWORD, LPDWORD sz, LPDWORD c, PPDH_FMT_COUNTERVALUE_ITEM_W) -> PDH_STATUS {
+            *sz = 2u << 20;
+            *c = 1;
+            return static_cast<PDH_STATUS>(PDH_MORE_DATA);
+        };
+        std::vector<std::max_align_t> buf;
+        PDH_FMT_COUNTERVALUE_ITEM_W* items = nullptr;
+        DWORD cnt = 99;
+        check(edvr::counterArray(+stubNoInstance, nullptr, buf, &items, &cnt) == edvr::CounterArrayResult::Empty && cnt == 0,
+              "V10 counterArray classifies PDH_CSTATUS_NO_INSTANCE as Empty");
+        check(edvr::counterArray(+stubTooBig, nullptr, buf, &items, &cnt) == edvr::CounterArrayResult::Error,
+              "V10 counterArray classifies an oversized buffer as Error");
+    }
 
     // Reserve 0 is no reserve, not a fallback: target 11349-512 = 10837, 10837/0.85 = 12749 is over the card, so the
     // card's 12118 MB stands and nothing changes.
@@ -351,17 +377,28 @@ void keyCases() {
             const AaSlot s = static_cast<AaSlot>(i);
             const ReserveBounds& b = reserveBounds(vr != 0, s);
             const std::string at = std::string("V7 ") + (vr ? "vr " : "flat ") + aaSlotWord(s);
-            check(b.minMb < b.startMb && b.startMb < b.maxMb, (at + ": the start leaves room both ways").c_str());
+            check(b.minMb < b.startMb && b.startMb <= b.maxMb, (at + ": the start lies inside its limits").c_str());
+            if (!vr || s == AaSlot::Off || s == AaSlot::Taa)
+                check(b.startMb < b.maxMb, (at + ": start leaves room to tighten").c_str());
             check(b.minMb >= kReserveFloorMb && b.maxMb <= kReserveCeilMb, (at + ": a stored reserve in its limits parses").c_str());
             check(b.minMb % kReserveStepMb == 0 && b.startMb % kReserveStepMb == 0 && b.maxMb % kReserveStepMb == 0,
                   (at + ": whole steps").c_str());
         }
-        check(reserveBounds(vr != 0, AaSlot::Off).maxMb < 2048 && reserveBounds(vr != 0, AaSlot::Taa).maxMb <= 2560,
-              "V7 Off can never hold back two gigabytes, nor TAA more than two and a half");
+        check(reserveBounds(vr != 0, AaSlot::Off).maxMb < 2048, "V7 Off can never hold back two gigabytes");
     }
+    check(reserveBounds(false, AaSlot::Taa).maxMb <= 2560, "V7 flat TAA cannot hold back more than two and a half gigabytes");
     check(reserveBounds(false, AaSlot::Off).startMb == 1152 && reserveBounds(true, AaSlot::Off).startMb == 1024 &&
               reserveBounds(false, AaSlot::Taa).startMb == 2112,
           "V7 Off starts at 1152 MB flat, 1024 MB in VR, TAA at 2112 flat");
+    // Unmeasured VR engines keep v0.23.0's starting reserves and maxima no lower than those starts until VR flights measure them.
+    check(reserveBounds(true, AaSlot::Taa).startMb == 3584 && reserveBounds(true, AaSlot::Taa).maxMb >= 3584,
+          "V7 VR TAA keeps v0.23.0's 3584 MB start and a maximum at least that high");
+    const AaSlot vrUpscalers[] = {AaSlot::Dlss, AaSlot::Dlaa, AaSlot::Fsr3, AaSlot::Fsr4, AaSlot::DittoSr, AaSlot::Xess};
+    for (AaSlot s : vrUpscalers) {
+        const ReserveBounds& b = reserveBounds(true, s);
+        const std::string label = std::string("V7 VR ") + aaSlotWord(s) + " keeps v0.23.0's 4608 MB start and maximum";
+        check(b.startMb == 4608 && b.maxMb == 4608, label.c_str());
+    }
     // The highest readings, flat: parked on 2026-11-25, and for XeSS while Elite streamed. The start and the margin cover them.
     const struct { AaSlot slot; uint32_t highest; } kSeen[] = {
         {AaSlot::Off, 1606}, {AaSlot::Taa, 2590}, {AaSlot::Fsr3, 2479}, {AaSlot::DittoSr, 2757}, {AaSlot::Xess, 3644},
@@ -587,9 +624,45 @@ void learnCases() {
     const LearnResult rb = learn(1536, 0, 7123, off, b);   // half of 2123 - 512 is 805, in steps 768
     check(rb.outcome == Outcome::Relaxed && rb.reserveMb == 768 && std::strcmp(rb.why, "relaxed: room to spare") == 0,
           "V9 a loading spike does not raise the reserve: relaxed by half the spare room, 1536 -> 768");
-    check(learn(640, 0, 7123, off, b).reserveMb == 256, "V9 relaxing stops at the slot's minimum");
+    const SessionWatch nearMin = session(1500, 7123, [](uint32_t) { return 5800; }, budget7123);
+    check(learn(640, 0, 7123, off, nearMin).reserveMb == 256, "V9 relaxing stops at the slot's minimum");
     const LearnResult atMin = learn(256, 0, 7123, off, b);
     check(atMin.reserveMb == 256 && std::strcmp(atMin.why, "held: at the minimum") == 0, "V9 at the minimum: held");
+
+    // On an 8 GB card pinned at the 4096 MB floor (e.g. VR DLSS starting at 4608 on a 6650 MB budget, where 2656 already
+    // pins the floor), relaxing starts from the reserve actually in effect rather than taking six sessions to clear the dead zone.
+    const ReserveBounds vrDlss = reserveBounds(true, AaSlot::Dlss);
+    const SessionWatch eightGbVr = session(1500, 6650, [](uint32_t) { return 5282; }, [](uint32_t) { return 6650; });
+    const LearnResult vrRelax = learn(4608, 0, 6650, vrDlss, eightGbVr);   // effective 2688, spare 856, step 384 -> 2304
+    check(vrRelax.outcome == Outcome::Relaxed && vrRelax.reserveMb == 2304,
+          "V9 relaxing skips the dead zone above the 4096 MB floor: 4608 -> 2304 in one session on an 8 GB VR card");
+
+    // Main menu, idle, or a large card where Elite never approached its streaming target: spare room is unused Elite budget,
+    // not excess reserve, so relaxing holds instead of collapsing the reserve to the slot's minimum.
+    const SessionWatch menuIdle = session(1500, 11349, [](uint32_t) { return 4000; }, [](uint32_t) { return 11349; });
+    const LearnResult menuRes = learn(4608, 0, 11349, vrDlss, menuIdle);
+    check(menuRes.outcome == Outcome::Held && menuRes.reserveMb == 4608 &&
+              std::strcmp(menuRes.why, "held: usage stayed below Elite's target") == 0,
+          "V9 main menu / unfilled streaming target does not collapse the reserve");
+    const SessionWatch bigCard = session(1500, 14500, [](uint32_t) { return 8000; }, [](uint32_t) { return 14500; });
+    const LearnResult bigRes = learn(2048, 0, 14500, reserveBounds(false, AaSlot::Dlss), bigCard);
+    check(bigRes.outcome == Outcome::Held && bigRes.reserveMb == 2048 &&
+              std::strcmp(bigRes.why, "held: usage stayed below Elite's target") == 0,
+          "V9 a 16 GB card whose usage stayed under Elite's target holds its reserve");
+
+    // Even when usage clears the target gate (e.g. light play with a large reserve), one session relaxes by at most 1024 MB.
+    const SessionWatch lightPlay = session(1500, 11349, [](uint32_t) { return 6500; }, [](uint32_t) { return 11349; });
+    const LearnResult cappedRelax = learn(4608, 0, 11349, vrDlss, lightPlay);   // spare 4337, half 2112, capped to 1024
+    check(cappedRelax.outcome == Outcome::Relaxed && cappedRelax.reserveMb == 3584,
+          "V9 relaxing is capped at 1024 MB per session beyond the floor dead zone");
+
+    // During a VRAM-overflow slideshow (0.25 fps, 4 s between Present samples), 120 wall-clock seconds (30 samples) still
+    // registers a spill instead of stretching to eight minutes.
+    SessionWatch slideshow;
+    for (uint32_t i = 0; i < 45; ++i)
+        slideshow.sample(i * 4000ull, (i >= 15 ? 7500ull : 5000ull) * kMiB, 7123ull * kMiB, 7123ull * kMiB);
+    check(slideshow.held() && slideshow.spills() == 1 && slideshow.crossings() >= 120,
+          "V9 a 0.25 fps slideshow over the budget for 120 wall-clock seconds counts as a spill");
 
     // Bursts of 100 s over the budget, every four minutes, hold no window: no spill, and the held level has room to spare. Over
     // it for two minutes in all, the session gives nothing back.
@@ -1023,6 +1096,12 @@ void sourceCases(const std::string& root) {
         const size_t keyedIf = keyedAt == std::string::npos ? std::string::npos : hook.find("if (keyed) {", keyedAt);
         check(keyedIf != std::string::npos && keyedIf < hook.find("in.othersBytes = g_othersBytes;") && keyedIf < hook.find("in.flightBudgetMb = g_flightMb;"),
               "V6 ...and only for the adapter they were read for");
+        check(keyedAt != std::string::npos && keyedIf != std::string::npos &&
+                  hook.substr(keyedAt, keyedIf - keyedAt).find("AdapterLuid") != std::string::npos,
+              "V6 hookedGetDesc checks the adapter LUID, not just vendor and device");
+        check(prepare != std::string::npos && hook.find("ReadyExclusiveLock", prepare) != std::string::npos &&
+                  hooked != std::string::npos && hook.find("AcquireSRWLockShared(&g_readyLock)", hooked) != std::string::npos,
+              "V6 prepareAuto and hookedGetDesc synchronize through g_readyLock so a re-key cannot race");
         check(hook.find("adapterUsageFinished(g_othersRead, kOthersWaitMs") != std::string::npos, "V6 the start waits for that reading a bounded time");
         check(prepare != std::string::npos && hook.find("g_startBudgetBytes.store(0,", prepare) != std::string::npos,
               "V6 prepareAuto forgets the start budget of the adapter it was keyed to before");
@@ -1032,9 +1111,11 @@ void sourceCases(const std::string& root) {
         const size_t adoptAt = finish == std::string::npos ? std::string::npos : hook.find("if (!g_learn.adopt) return;", finish);
         check(factsAt != std::string::npos && factsGuard != std::string::npos && factsGuard < factsAt && factsAt < adoptAt,
               "V6 an old record's takeover has its facts under Wine too: only the reading is skipped there");
+        const size_t observeNoted = observe == std::string::npos ? std::string::npos : hook.find("g_learn.deviceNoted.load(", observe);
         const size_t observeStart = observe == std::string::npos ? std::string::npos : hook.find("g_startBudgetBytes.load(", observe);
-        check(observeStart != std::string::npos && observeStart < hook.find("g_learn.active", observe),
-              "V6 a sample reads the published start budget before anything finishAuto wrote");
+        check(observeNoted != std::string::npos && observeStart != std::string::npos && observeNoted < observeStart &&
+                  observeStart < hook.find("g_learn.active", observe),
+              "V6 a sample waits for deviceNoted and reads the published start budget before anything finishAuto wrote");
         check(hook.find("desc.AdapterLuid.LowPart != g_learn.luid.LowPart") != std::string::npos,
               "V6 a second card of the same kind re-keys auto");
         check(hook.find("game vram: watching %s") != std::string::npos, "V6 the first sample is said in the log");
@@ -1052,8 +1133,10 @@ void sourceCases(const std::string& root) {
               "V11 a session's own earlier save is not merged as another session's");
         check(hook.find("sharedForReported(") != std::string::npos && hook.find("SharedSystemMemory") != std::string::npos,
               "V11 a reported size under 4 GB also lowers SharedSystemMemory");
-        check(hook.find("desc->DedicatedSystemMemory") == std::string::npos && hook.find("desc->AdapterLuid") == std::string::npos,
+        check(hook.find("desc->DedicatedSystemMemory =") == std::string::npos && hook.find("desc->AdapterLuid =") == std::string::npos,
               "V11 DedicatedSystemMemory and the adapter LUID are not changed");
+        check(finish != std::string::npos && hook.find("stored->old ? gamevram::seedFlightBudgetMb(", finish) != std::string::npos,
+              "V11 finishAuto seeds another engine's flight budget only for old or absent records, not clean new ones");
         check(hook.find("GetAdapter(") != std::string::npos && hook.find("sameAdapterIdentity(") != std::string::npos &&
                   hook.find("deviceNoted") != std::string::npos,
               "V11 the device's adapter is read with GetAdapter and a different id does not keep the install key");
@@ -1063,9 +1146,9 @@ void sourceCases(const std::string& root) {
             const std::string note = noteEnd == std::string::npos ? std::string() : hook.substr(noteAt, noteEnd - noteAt);
             const size_t finishAt = hook.find("void finishAuto(");
             const size_t finishEnd = finishAt == std::string::npos ? std::string::npos : hook.find("\n}\n", finishAt);
-            const std::string finish = finishEnd == std::string::npos ? std::string() : hook.substr(finishAt, finishEnd - finishAt);
+            const std::string finishBody = finishEnd == std::string::npos ? std::string() : hook.substr(finishAt, finishEnd - finishAt);
             check(note.find("prepareAuto(adapter, g_learn.aaAtInstall)") != std::string::npos &&
-                      note.find("g_learn.active =") == std::string::npos && finish.find("g_learn.active = true;") != std::string::npos,
+                      note.find("g_learn.active =") == std::string::npos && finishBody.find("g_learn.active = true;") != std::string::npos,
                   "V11 a different device adapter re-keys auto: its own record or the default, and learning goes on under it "
                   "once Elite's first question finishes auto's start");
             check(note.find("g_learn.stopped = true") != std::string::npos,

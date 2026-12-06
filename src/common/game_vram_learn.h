@@ -70,8 +70,10 @@ struct ReserveBounds {
 // readings are low: while Elite streams hard the share of XeSS reads 3.4-3.6 GB, of Off 1.6 and of TAA 2.6 (busy station,
 // flights 20261125_015932, 020521 and 021144). Off and TAA start at their highest reading less the margin, rounded up; the
 // other flat starts are the parked ones raised by about what XeSS rose, as far as the slot's limit allows.
-// ESTIMATED: the other flat engines and the rest of VR, from where they sit between those by what they allocate. Each
-// learns from there.
+// ESTIMATED (flat only): DLSS, DLAA and FSR 4.1, from where they sit between those by what they allocate.
+// V0.23.0 DEFAULTS (unmeasured VR): VR TAA (3584 MB) and every VR upscaler (4608 MB) keep v0.23.0's starting reserves and
+// maxima no lower than those starts until VR flights measure them, so no VR setup suffers a frame-rate collapse on its first
+// session and no v0.23.0 record learned at those starts is clamped; relaxing brings them down once settled.
 struct SlotInfo {
     const char*   word;
     ReserveBounds flat;
@@ -79,13 +81,13 @@ struct SlotInfo {
 };
 constexpr SlotInfo kSlots[] = {
     {"off",     {1152, 256, 1536, 1536},  {1024, 256, 1536, 3072}},
-    {"on",      {2112, 256, 2560, 2048},  {1280, 384, 1792, 3584}},   // TAA
-    {"dlss",    {2048, 512, 3584, 3584},  {2560, 768, 4096, 4608}},
-    {"dlaa",    {2048, 512, 3584, 3584},  {2560, 768, 4096, 4608}},
-    {"fsr",     {2816, 512, 3584, 3584},  {2560, 768, 4096, 4608}},   // FSR 3.1
-    {"fsr4",    {2560, 768, 4096, 3584},  {3072, 768, 4608, 4608}},
-    {"dittosr", {2816, 384, 3072, 3584},  {2048, 512, 3072, 4608}},
-    {"xess",    {3584, 1536, 4608, 3584}, {3584, 1536, 4608, 4608}},
+    {"on",      {2112, 256, 2560, 2048},  {3584, 384, 4096, 3584}},   // TAA
+    {"dlss",    {2048, 512, 3584, 3584},  {4608, 768, 4608, 4608}},
+    {"dlaa",    {2048, 512, 3584, 3584},  {4608, 768, 4608, 4608}},
+    {"fsr",     {2816, 512, 3584, 3584},  {4608, 768, 4608, 4608}},   // FSR 3.1
+    {"fsr4",    {2560, 768, 4096, 3584},  {4608, 768, 4608, 4608}},
+    {"dittosr", {2816, 384, 3072, 3584},  {4608, 512, 4608, 4608}},
+    {"xess",    {3584, 1536, 4608, 3584}, {4608, 1536, 4608, 4608}},
 };
 static_assert(sizeof(kSlots) / sizeof(kSlots[0]) == kAaSlots, "one row per AaSlot");
 
@@ -111,6 +113,7 @@ constexpr uint32_t kOldReserveCeilMb = 16384;   // the largest v0.23.0 stored
 constexpr uint32_t kReserveStepMb  = 64;     // reserves and flight budgets move in these, so a pass a minute is not a save a minute
 constexpr uint32_t kFlightBudgetCeilMb = kFixedMaxMb;   // a stored flight budget above this is not ours
 constexpr uint32_t kChangeMaxMb    = 512;    // most a reserve grows without a spill, and most a flight budget rises, per session
+constexpr uint32_t kRelaxMaxMb     = 1024;   // most a reserve shrinks per session beyond any dead zone above the 4096 MB floor
 constexpr uint32_t kRelaxBandMb    = 256;    // room beyond the margin before a reserve shrinks
 constexpr size_t   kHoldWindow     = 150;    // seconds looked back over, one sample each
 constexpr size_t   kHoldSeconds    = 120;    // ...of which this many, not needing to be in a row, make a level held
@@ -334,7 +337,18 @@ public:
         if (budgetBytes == 0 || plannedBudgetBytes == 0) return;
         if (samples_ == 0) firstMs_ = nowMs;
         if (samples_ != 0 && nowMs < lastMs_) return;
-        if (samples_ != 0 && nowMs - lastMs_ > kGapMs) filled_ = 0;
+        // Weight each sample by elapsed wall-clock seconds (up to kGapMs) so a sub-1-fps VRAM slideshow still registers a
+        // spill in kHoldSeconds of real time instead of stretching across minutes of slow Present calls.
+        uint32_t ticks = 1;
+        if (samples_ != 0) {
+            const uint64_t dt = nowMs - lastMs_;
+            if (dt > kGapMs) {
+                filled_ = 0;
+            } else {
+                const uint64_t elapsed = (dt + 500ull) / 1000ull;
+                ticks = static_cast<uint32_t>(elapsed > 1ull ? elapsed : 1ull);
+            }
+        }
         lastMs_ = nowMs;
         plannedBytes_ = plannedBudgetBytes;
 
@@ -344,14 +358,16 @@ public:
         }
         const int64_t headroom = static_cast<int64_t>(budgetBytes) - static_cast<int64_t>(usageBytes);
         if (samples_ == 0 || headroom < minHeadroomBytes_) minHeadroomBytes_ = headroom;
-        if (usageBytes > budgetBytes) ++crossings_;
+        if (usageBytes > budgetBytes) crossings_ += ticks;
 
-        const size_t at = samples_ % kHoldWindow;
-        usage_[at] = static_cast<int64_t>(usageBytes);
-        budget_[at] = static_cast<int64_t>(budgetBytes);
-        over_[at] = -headroom;
-        ++samples_;
-        if (filled_ < kHoldWindow) ++filled_;
+        for (uint32_t t = 0; t < ticks; ++t) {
+            const size_t at = samples_ % kHoldWindow;
+            usage_[at] = static_cast<int64_t>(usageBytes);
+            budget_[at] = static_cast<int64_t>(budgetBytes);
+            over_[at] = -headroom;
+            ++samples_;
+            if (filled_ < kHoldWindow) ++filled_;
+        }
         if (filled_ < kHoldWindow) {
             spilling_ = false;
             return;
@@ -547,9 +563,11 @@ inline uint32_t learnFlightBudget(uint32_t flightMb, uint32_t startMb, const Ses
 //  4. !plateaued() -> hold, why "held: usage still rising or session under 15 min".
 //  5. crossings() >= kHoldSeconds -> hold, why "held: over the budget for two minutes in all": no window was held over it,
 //     but a session that met the budget that long in bursts has no room to give back.
-//  6. low > margin + kRelaxBandMb -> relax by half the spare room, low - margin, rounded down to kReserveStepMb, not below
-//     the slot's minimum: a large step far from the mark and small ones near it. why "relaxed: room to spare" ("held: at
-//     the minimum" when already there).
+//  6. low > margin + kRelaxBandMb -> when held usage reached at least 95% of Elite's effective streaming target (so a
+//     main-menu, idle, or large-card session where Elite never filled its budget does not collapse the reserve), relax from
+//     the reserve actually in effect (capped at the reserve that already pins the 4096 MB floor) by half the spare room
+//     (low - margin), rounded down to kReserveStepMb and capped at kRelaxMaxMb, not below the slot's minimum. why "relaxed:
+//     room to spare" ("held: at the minimum" when already there, "held: usage stayed below Elite's target" when unfilled).
 //  7. otherwise hold, why "held: headroom within the margin".
 inline LearnResult learn(uint32_t reserveMb, uint32_t flightMb, uint32_t startMb, const ReserveBounds& bounds,
                          const SessionWatch& s) {
@@ -597,8 +615,29 @@ inline LearnResult learn(uint32_t reserveMb, uint32_t flightMb, uint32_t startMb
             r.why = "held: at the minimum";
             return r;
         }
-        const uint32_t step = static_cast<uint32_t>(spare / 2) / kReserveStepMb * kReserveStepMb;
-        r.reserveMb = reserveMb > bounds.minMb + step ? reserveMb - step : bounds.minMb;
+        // When reserveMb already sat above the reserve pinning kAutoFloorMb, compute() gave Elite the 4096 MB floor anyway.
+        // Relax from the reserve actually in effect so an 8 GB setup starting high does not burn multiple sessions clearing
+        // dead reserve above the floor before Elite's budget moves.
+        const uint32_t floorPin = reservePinningFloorMb(s.plannedBudgetBytes(), kMarginMb, bounds.maxMb);
+        const uint32_t effective = std::min(reserveMb, std::min(bounds.maxMb, roundUpMb(floorPin)));
+        const uint64_t plannedMb = s.plannedBudgetBytes() >> 20;
+        const uint64_t rawTarget = plannedMb > static_cast<uint64_t>(effective) + kMarginMb
+                                       ? plannedMb - static_cast<uint64_t>(effective) - kMarginMb
+                                       : 0;
+        const uint64_t floorTarget = static_cast<uint64_t>(kAutoFloorMb * kEliteBudgetFactor);
+        const uint64_t actualTarget = std::min(plannedMb, std::max(rawTarget, floorTarget));
+        if (static_cast<uint64_t>(s.heldUsageMb()) * 100ull < actualTarget * 95ull) {
+            r.why = "held: usage stayed below Elite's target";
+            return r;
+        }
+        const uint32_t half = static_cast<uint32_t>(spare / 2) / kReserveStepMb * kReserveStepMb;
+        const uint32_t step = std::min(half, kRelaxMaxMb);
+        const uint32_t relaxed = effective > bounds.minMb + step ? effective - step : bounds.minMb;
+        if (relaxed >= reserveMb) {
+            r.why = "held: at the minimum";
+            return r;
+        }
+        r.reserveMb = relaxed;
         r.outcome = LearnResult::Outcome::Relaxed;
         r.why = "relaxed: room to spare";
         return r;

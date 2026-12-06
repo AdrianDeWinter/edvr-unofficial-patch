@@ -24,11 +24,12 @@ namespace edvr {
 
 // "luid_0x<high>_0x<low>_phys_<n>", an instance of Windows' GPU Adapter Memory counters (seen with Get-Counter, 2026-11-24).
 inline bool parseAdapterInstance(const wchar_t* name, uint32_t& luidHigh, uint32_t& luidLow) {
-    if (!name || std::wcsncmp(name, L"luid_0x", 7) != 0) return false;
+    if (!name || std::wcsncmp(name, L"luid_0x", 7) != 0 || !std::iswxdigit(name[7])) return false;
     wchar_t* end = nullptr;
     const unsigned long high = std::wcstoul(name + 7, &end, 16);
     if (end == name + 7 || std::wcsncmp(end, L"_0x", 3) != 0) return false;
     const wchar_t* at = end + 3;
+    if (!std::iswxdigit(*at)) return false;
     const unsigned long low = std::wcstoul(at, &end, 16);
     if (end == at || std::wcsncmp(end, L"_phys_", 6) != 0) return false;
     luidHigh = static_cast<uint32_t>(high);
@@ -72,18 +73,37 @@ inline AdapterUsageRow& adapterRow(std::vector<AdapterUsageRow>& rows, uint32_t 
     return rows.back();
 }
 
-// The formatted values of one counter of a collected query, or false. Rows with no valid data are left out by the caller.
-inline bool counterArray(decltype(&::PdhGetFormattedCounterArrayW) array, PDH_HCOUNTER counter,
-                         std::vector<std::max_align_t>& buffer, PDH_FMT_COUNTERVALUE_ITEM_W** items, DWORD* count) {
+// Adds this process's dedicated usage to a card already present in `rows`. Never inserts a synthetic allBytes=0 row: a card
+// missing from the adapter counter must stay unknown rather than reading as 0 bytes held by other programs.
+inline bool addProcessUsage(std::vector<AdapterUsageRow>& rows, uint32_t luidHigh, uint32_t luidLow, uint64_t bytes) {
+    for (AdapterUsageRow& row : rows) {
+        if (row.luidHigh != luidHigh || row.luidLow != luidLow) continue;
+        row.ownBytes += bytes;
+        return true;
+    }
+    return false;
+}
+
+enum class CounterArrayResult { Ok, Empty, Error };
+
+// The formatted values of one counter of a collected query. Empty means the counter genuinely had zero instances; Error
+// means the read failed (too large, invalid status, or second call failed). Rows with no valid data are left out by the caller.
+inline CounterArrayResult counterArray(decltype(&::PdhGetFormattedCounterArrayW) array, PDH_HCOUNTER counter,
+                                       std::vector<std::max_align_t>& buffer, PDH_FMT_COUNTERVALUE_ITEM_W** items,
+                                       DWORD* count) {
     constexpr DWORD kByteCap = 1u << 20;
     DWORD size = 0;
     *count = 0;
-    if (array(counter, PDH_FMT_LARGE, &size, count, nullptr) != static_cast<PDH_STATUS>(PDH_MORE_DATA) || size == 0 ||
-        size > kByteCap)
-        return false;
+    const PDH_STATUS first = array(counter, PDH_FMT_LARGE, &size, count, nullptr);
+    if ((first == ERROR_SUCCESS && *count == 0) || first == static_cast<PDH_STATUS>(PDH_CSTATUS_NO_INSTANCE) ||
+        first == static_cast<PDH_STATUS>(PDH_NO_DATA))
+        return CounterArrayResult::Empty;
+    if (first != static_cast<PDH_STATUS>(PDH_MORE_DATA) || size == 0 || size > kByteCap)
+        return CounterArrayResult::Error;
     buffer.assign((size + sizeof(std::max_align_t) - 1) / sizeof(std::max_align_t), std::max_align_t{});
     *items = reinterpret_cast<PDH_FMT_COUNTERVALUE_ITEM_W*>(buffer.data());
-    return array(counter, PDH_FMT_LARGE, &size, count, *items) == ERROR_SUCCESS;
+    return array(counter, PDH_FMT_LARGE, &size, count, *items) == ERROR_SUCCESS ? CounterArrayResult::Ok
+                                                                                : CounterArrayResult::Error;
 }
 
 inline bool usableValue(const PDH_FMT_COUNTERVALUE_ITEM_W& item) {
@@ -124,7 +144,7 @@ inline bool adapterUsageRows(uint32_t pid, std::vector<AdapterUsageRow>& rows, c
         std::vector<std::max_align_t> buffer;
         PDH_FMT_COUNTERVALUE_ITEM_W* items = nullptr;
         DWORD count = 0;
-        if (counterArray(array, all, buffer, &items, &count)) {
+        if (counterArray(array, all, buffer, &items, &count) == CounterArrayResult::Ok) {
             *why = "no card in the counter";
             for (DWORD i = 0; i < count; ++i) {
                 uint32_t high = 0;
@@ -132,14 +152,21 @@ inline bool adapterUsageRows(uint32_t pid, std::vector<AdapterUsageRow>& rows, c
                 if (!usableValue(items[i]) || !parseAdapterInstance(items[i].szName, high, low)) continue;
                 adapterRow(rows, high, low).allBytes += static_cast<uint64_t>(items[i].FmtValue.largeValue);   // a linked card has one row a node
             }
-            // This process may hold nothing yet, and then has no row: its share is 0.
-            if (!rows.empty() && counterArray(array, own, buffer, &items, &count)) {
-                for (DWORD i = 0; i < count; ++i) {
-                    uint32_t id = 0;
-                    uint32_t high = 0;
-                    uint32_t low = 0;
-                    if (!usableValue(items[i]) || !parseProcessInstance(items[i].szName, id, high, low) || id != pid) continue;
-                    adapterRow(rows, high, low).ownBytes += static_cast<uint64_t>(items[i].FmtValue.largeValue);
+            // This process may hold nothing yet, and then has no row (or the counter is Empty): its share is 0.
+            // A real read error cannot leave ownBytes at 0, because the read overlaps device creation and Elite may already hold VRAM.
+            if (!rows.empty()) {
+                const CounterArrayResult ownRes = counterArray(array, own, buffer, &items, &count);
+                if (ownRes == CounterArrayResult::Error) {
+                    rows.clear();
+                    *why = "could not read GPU Process Memory counter";
+                } else if (ownRes == CounterArrayResult::Ok) {
+                    for (DWORD i = 0; i < count; ++i) {
+                        uint32_t id = 0;
+                        uint32_t high = 0;
+                        uint32_t low = 0;
+                        if (!usableValue(items[i]) || !parseProcessInstance(items[i].szName, id, high, low) || id != pid) continue;
+                        addProcessUsage(rows, high, low, static_cast<uint64_t>(items[i].FmtValue.largeValue));
+                    }
                 }
             }
         }

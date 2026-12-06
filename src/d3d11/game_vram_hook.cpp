@@ -76,9 +76,17 @@ bool g_budgetIgnored = false;
 // another card takes its row from the same reading. Null under Wine, or when the pool refused the work.
 AdapterUsageRead* g_othersRead = nullptr;
 bool g_othersStarted = false;
-// finishAuto has run for the adapter prepareAuto keyed. Until then the hook waits for it; prepareAuto clears it.
+// finishAuto has run for the adapter prepareAuto keyed. Until then the hook waits for it; prepareAuto clears it under
+// g_readyLock so a re-key from gameVramNoteDevice cannot race with a concurrent hookedGetDesc call.
 std::atomic<bool> g_autoReady{false};
 SRWLOCK g_readyLock = SRWLOCK_INIT;
+
+struct ReadyExclusiveLock {
+    ReadyExclusiveLock() { AcquireSRWLockExclusive(&g_readyLock); }
+    ~ReadyExclusiveLock() { ReleaseSRWLockExclusive(&g_readyLock); }
+    ReadyExclusiveLock(const ReadyExclusiveLock&) = delete;
+    ReadyExclusiveLock& operator=(const ReadyExclusiveLock&) = delete;
+};
 
 constexpr uint32_t kLoggedCalls = 32;
 constexpr uint32_t kLearnEverySamples = 60;   // one learning pass per minute of samples, and one at the session's first spill
@@ -90,7 +98,7 @@ struct AutoLearn {
     bool active = false;           // installed in auto with a store to write
     bool stopped = false;          // the AA mode or the profile changed: nothing more is learned this session
     bool haveGpu = false;          // install read a real adapter desc; the device is checked against it
-    bool deviceNoted = false;      // gameVramNoteDevice has run; samples wait so they are not filed under the wrong key
+    std::atomic<bool> deviceNoted{false};  // gameVramNoteDevice has run; samples wait so they are not filed under the wrong key
     uint32_t vendorId = 0;
     uint32_t deviceId = 0;
     LUID luid{};                   // the card itself: two of the same kind share the ids, and what other programs hold differs
@@ -177,14 +185,21 @@ HRESULT STDMETHODCALLTYPE hookedGetDesc(IDXGIAdapter* self, DXGI_ADAPTER_DESC* d
     const ExeImage& exe = exeImage();
     const uintptr_t callerRva = caller - exe.base;
     if (FAILED(hr) || !desc || callerRva >= exe.size) return hr;
-    if (g_setting.mode == gamevram::Mode::Auto) ensureAutoReady();
+    for (;;) {
+        if (g_setting.mode == gamevram::Mode::Auto) ensureAutoReady();
+        AcquireSRWLockShared(&g_readyLock);
+        if (g_setting.mode != gamevram::Mode::Auto || g_autoReady.load(std::memory_order_acquire)) break;
+        ReleaseSRWLockShared(&g_readyLock);
+    }
 
     gamevram::Inputs in;
     in.realDedicatedBytes = static_cast<uint64_t>(desc->DedicatedVideoMemory);
     in.osBudgetBytes = (g_setting.mode == gamevram::Mode::Auto && !g_budgetIgnored) ? osLocalBudget(self) : 0;
     in.reserveMb = g_reserveMb;
     // Elite also asks about other adapters. What other programs hold, and what the budget falls to, are the keyed one's.
-    const bool keyed = gamevram::sameAdapterIdentity(g_learn.vendorId, g_learn.deviceId, desc->VendorId, desc->DeviceId);
+    const bool keyed = gamevram::sameAdapterIdentity(g_learn.vendorId, g_learn.deviceId, desc->VendorId, desc->DeviceId) &&
+                       g_learn.haveGpu && desc->AdapterLuid.LowPart == g_learn.luid.LowPart &&
+                       desc->AdapterLuid.HighPart == g_learn.luid.HighPart;
     if (keyed) {
         in.othersKnown = g_othersKnown;
         in.othersBytes = g_othersBytes;
@@ -196,6 +211,7 @@ HRESULT STDMETHODCALLTYPE hookedGetDesc(IDXGIAdapter* self, DXGI_ADAPTER_DESC* d
         uint64_t none = 0;
         g_startBudgetBytes.compare_exchange_strong(none, r.startBytes, std::memory_order_acq_rel);
     }
+    ReleaseSRWLockShared(&g_readyLock);
     if (r.change) {
         desc->DedicatedVideoMemory = static_cast<SIZE_T>(r.reportedBytes);
         // Below 4 GB Elite does not use dedicated memory alone (build 334925): under 1 GB the larger of
@@ -310,6 +326,7 @@ void readOthers() {
 // the record once that reading is in. Sets g_learn.storePath only when there is a store to learn into. Runs again from
 // gameVramNoteDevice when the device's adapter is not the one install keyed, so it starts from a clean slate each time.
 void prepareAuto(IDXGIAdapter* obj, gamevram::AaSlot aa) {
+    ReadyExclusiveLock readyLock;
     g_autoReady.store(false, std::memory_order_release);
     g_learn.active = false;
     g_learn.adopt = false;
@@ -404,8 +421,11 @@ void finishAuto() {
     if (gamevram::adoptRecord(store, g_learn.key, bounds, g_learn.facts, found)) {
         g_reserveMb = found.reserveMb;
         const gamevram::Record* stored = gamevram::findRecord(store, g_learn.key);
-        // A record without one (an old one, or an engine that never met the fall) starts like a new engine does.
-        g_flightMb = found.flightBudgetMb != 0 ? found.flightBudgetMb : gamevram::seedFlightBudgetMb(store, g_learn.key);
+        // Seed from another engine only for an old v0.23.0 record that never tracked a flight budget; a clean new-format
+        // record that intentionally holds 0 must not inherit another engine's stale fall.
+        g_flightMb = found.flightBudgetMb != 0
+                         ? found.flightBudgetMb
+                         : (stored->old ? gamevram::seedFlightBudgetMb(store, g_learn.key) : 0u);
         Log::get().note("game vram: auto for %s: reserve %u MB (limits %u to %u), flight budget %u MB (0: no fall seen), from %u earlier session(s) "
                         "(reserve raised %u, lowered %u times).",
                         g_learn.key.c_str(), static_cast<unsigned>(g_reserveMb), static_cast<unsigned>(bounds.minMb),
@@ -627,12 +647,15 @@ void gameVramNoteDevice(ID3D11Device* device) {
         }
         if (adapter) adapter->Release();
     }
-    g_learn.deviceNoted = true;
+    g_learn.deviceNoted.store(true, std::memory_order_release);
 }
 
 // The render thread, once a second, from the graphics memory watch (vram_tick.cpp). Feeds the session's figures and,
 // at each minute of samples or a spill over the budget, learns the reserve for the next session and saves it.
 void gameVramObserve(uint64_t nowMs, uint64_t usageBytes, uint64_t budgetBytes) {
+    // The device's adapter is known only after create returns. Until then a sample would read state that a re-key in
+    // gameVramNoteDevice is still replacing, or teach the install key instead of the device's.
+    if (!g_learn.deviceNoted.load(std::memory_order_acquire)) return;
     // Elite has not asked yet, so it was not sized: nothing to measure against. Read first: finishAuto's writes to g_learn
     // come before this budget is published.
     const uint64_t startBudget = g_startBudgetBytes.load(std::memory_order_acquire);
@@ -658,9 +681,6 @@ void gameVramObserve(uint64_t nowMs, uint64_t usageBytes, uint64_t budgetBytes) 
                         "The next start sizes it for whichever mode is selected then.", was, was);
         return;
     }
-    // The device's adapter is known only after create returns. Until then a sample would teach the install key,
-    // which on a high-performance GPU is not the device. (A store that could not be read at install left active false.)
-    if (!g_learn.deviceNoted) return;
 
     static gamevram::SessionWatch watch;
     const uint64_t plannedMb = gamevram::plannedBudgetMb(startBudget >> 20, g_flightMb);
