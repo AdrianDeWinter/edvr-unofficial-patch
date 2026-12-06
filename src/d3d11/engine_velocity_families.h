@@ -12,8 +12,8 @@ struct Family {
     bool flatOnly = false;
     uint64_t flatPs = 0;
     bool vrOnly = false;   // keyed in the VR profiles alone (see the 2026-10-08 rows below)
-    // F2 (dxbc_skin_clone.h): the vertex shader has the game's skinning chain and takes the second skin in VR; the pairs that also
-    // export E to target 7 are kSkinPairs below. Never in the flat profile.
+    // F2 (dxbc_skin_clone.h): the vertex shader has the game's skinning chain and takes the second skin, in VR and flat alike; the
+    // pairs that also export E to target 7 are kSkinPairs below.
     bool skinned = false;
     // The register the second skin's E travels in, for a pair whose pixel shader already reads it: the vertex and pixel stages must agree on the
     // register (a pixel-side remap gives wrong E on WARP, skin_clone_test K4b), and the vertex shader's own next free one (one past its last
