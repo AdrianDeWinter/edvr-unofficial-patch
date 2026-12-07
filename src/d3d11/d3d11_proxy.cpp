@@ -33,6 +33,7 @@
 #include "../common/proxy.h"
 #include "../common/system_d3d11.h"   // chooseSystemD3D11: the DllMain handle, checked by path
 #include "device_hook.h"
+#include "dxgi_vendor_fix_hook.h"  // advanced.amd_vendor_fix: restore AMD 0x1002 under Wine/DXVK before gameVramInstall
 #include "game_vram_hook.h"   // advanced.game_vram: the game's GetDesc answer, installed before its device
 #include "native_resolution.h"   // the flat game's DPI awareness, set before its device
 #include "flat_wrapper_note.h"
@@ -876,6 +877,7 @@ extern "C" HRESULT WINAPI edvr_impl_D3D11CreateDevice(
     if (reentrant) {
         reportLoopOnce();
     } else {
+        edvr::dxgiVendorFixInstall(adapter);
         edvr::gameVramInstall(adapter);
     }
 
@@ -885,6 +887,7 @@ extern "C" HRESULT WINAPI edvr_impl_D3D11CreateDevice(
     // Only hook on the way out of the OUTERMOST call. Hooking the device a
     // second time on the way back up would install our vtable copy twice.
     if (SUCCEEDED(hr) && ppDevice && *ppDevice && !reentrant) {
+        edvr::dxgiVendorFixNoteDevice(*ppDevice);
         edvr::gameVramNoteDevice(*ppDevice);
         attachToDevice(*ppDevice, nullptr, driverType, flags, hr);
     }
@@ -907,6 +910,7 @@ extern "C" HRESULT WINAPI edvr_impl_D3D11CreateDeviceAndSwapChain(
     if (reentrant) {
         reportLoopOnce();
     } else {
+        edvr::dxgiVendorFixInstall(adapter);
         edvr::gameVramInstall(adapter);
     }
 
@@ -914,6 +918,7 @@ extern "C" HRESULT WINAPI edvr_impl_D3D11CreateDeviceAndSwapChain(
         adapter, driverType, software, flags, featureLevels, numFeatureLevels, sdkVersion,
         swapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppContext);
     if (SUCCEEDED(hr) && ppDevice && *ppDevice && !reentrant) {
+        edvr::dxgiVendorFixNoteDevice(*ppDevice);
         edvr::gameVramNoteDevice(*ppDevice);
         attachToDevice(*ppDevice, ppSwapChain ? *ppSwapChain : nullptr, driverType, flags, hr);
     }

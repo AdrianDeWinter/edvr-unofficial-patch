@@ -187,12 +187,15 @@ inline bool runtimeScopeIncludesVr() {
 //                                 saying so (flight 2026-11-20).
 //   advanced.context_hook_mode -- immediate-context hook override (d3d11_proxy.cpp): read by every profile so flat
 //                                 sessions do not log a false IGNORED warning for "off" and can force shared/live (#254).
+//   advanced.amd_vendor_fix    -- Wine/Proton DXVK vendor unspoof (dxgi_vendor_fix_hook.cpp): hidden key read by every
+//                                 profile so flat and VR AMD sessions both honor an opt-out (default on).
 inline bool runtimeProfileAllowsKey(const char* key) {
     static const char* const kEveryProfileKeys[] = {
         "advanced.real_dll",
         "advanced.game_update_check",
         "advanced.game_vram",
         "advanced.context_hook_mode",
+        "advanced.amd_vendor_fix",
     };
     if (runtimeVrProfile()) return true;
     if (!key) return false;
