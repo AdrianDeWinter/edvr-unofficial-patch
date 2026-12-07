@@ -1955,6 +1955,7 @@ HRESULT STDMETHODCALLTYPE hookedPresent(IDXGISwapChain* self, UINT syncInterval,
         Log::get().note("%s", line);
     }
     if (flatProfileNow && !(flags & DXGI_PRESENT_TEST)) concoursePaneBakePresent(self);   // TEMPORARY (the concourse bake): keeps the back buffer, or puts the kept image back. One load otherwise
+    if (flatProfileNow && !xessFgOwns(self)) xessFgDebugViewUnbridged();   // advanced.xess_fg_debug_view: with no bridge, the log says once why the debug view does nothing
     const int64_t presentT0 = qpcNow();
     // A bridged swap chain (xess_fg.h) lives on a hidden window and is never presented: its frame goes to the XeSS-FG proxy.
     const HRESULT hr = xessFgOwns(self) ? xessFgPresent(self, presentSync, flags)
@@ -2322,7 +2323,7 @@ void configureDiagnosticHotkeys() {
         {&s.blendProbeKey, &s.blendProbeKeyText, Config::get().getString("hotkey.blend_probe", ""),
          "hotkey.blend_probe", "blend probe",
          "hotkey: blend_probe is set but bound nothing, so the blend probe cannot be armed this session.",
-         " Captures 3 frames (the draws that blend or write no depth at the view centre, and the temporal pass's motion grid) to the log. Costs nothing until pressed."},
+         " Captures 3 frames (the draws that blend or write no depth at the view centre; in VR also the temporal pass's motion grid) to the log. Costs nothing until pressed."},
         // The eye dump key: both eyes as the headset receives them, to edvr_logs\eyes as BMP --
         // what the player sees, readable off the desk (asked for 2026-09-09, with a debug view
         // up). The census key's shape: empty is off, and a bind is said.

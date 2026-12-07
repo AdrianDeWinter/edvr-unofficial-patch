@@ -36,6 +36,10 @@ namespace edvr {
 //                                          the flat XeSS-SR resolve ran
 //   fix.xess_generated_frames  1 | 2 | 3   generated frames per rendered frame,
 //                                          clamped to the GPU's maximum
+//   advanced.xess_fg_debug_view  off | tag | generated_only | generated_only_black
+//                                          XeSS-FG's own debug features (mark generated
+//                                          frames, show only them), a row of the flat
+//                                          panel's Debug tab
 // Turning the first on when the bridge was not made at launch takes effect at
 // the next launch: the bridge can only be made when Elite creates its swap chain.
 
@@ -67,6 +71,13 @@ uint32_t xessFgActiveGeneratedFrames();
 bool xessFgPresentStats(uint64_t* presented, uint64_t* qpc, const char** source);
 // Why no presented count is available, a static string; "" while it is only not sampled yet.
 const char* xessFgPresentUnavailableWhy();
+// advanced.xess_fg_debug_view (docs\xess-fg-artifacts-2026-11-28.md): XeSS-FG's own debug features (xess_fg_debug_view.h), applied by the bridged Present (xessFgPresent).
+// The panel's view: null while the view can act (a bridge whose XeSS-FG context is live and whose library exports
+// xefgSwapChainEnableDebugFeature), else why not, a short static string. Any thread.
+const char* xessFgDebugViewUnavailable();
+// device_hook.cpp's Present hook, flat profile, for a swap chain the bridge does not own: says, once per change of the key, why the view
+// does nothing. Never calls XeSS-FG. The render thread's.
+void xessFgDebugViewUnbridged();
 
 // device_hook.cpp, the game factory's swap chain creation, before the real
 // call. When the bridge is wanted and its D3D12 side could be made, returns

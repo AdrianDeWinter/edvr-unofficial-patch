@@ -40,7 +40,8 @@
     submitted; L6b, XeLL sees only D3D12 work, and Elite renders on D3D11.
   - Not pursued for now (2026-11-12).
 - **Known limit:** UI ghosting. The UI mode is NONE because no HUD-less image
-  exists at Present, so the HUD is interpolated with the scene.
+  exists at Present, so the HUD is interpolated with the scene. Triage and a
+  HUD-less route: `docs/xess-fg-artifacts-2026-11-28.md`.
 - **Never checked directly:** F2, whether XeSS-FG expects the view/projection
   split we pass. Nothing has swum on rotation in any flight.
 - **Unflown (review fixes, 2026-11-12):** own fences, the D3D11 fallback,
