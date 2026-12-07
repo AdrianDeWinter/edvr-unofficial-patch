@@ -2,14 +2,12 @@
 
 ## Status
 
-- **State (2026-12-05): TRIAGE.** No fix is built here. T1-T3 flew (## Tooling).
+- **State (2026-12-05):** the HUD-less fix is built and flown (Flights 50-57).
 - **Reported (flat, XeSS-FG on):**
   - S1, S2: side panels, the docked starport menu (Flight 31), terminals.
-  - S3: full-screen menus (Mission board, station services, Esc) ghost when
-    the focus moves: entries seem to fly up and trade places.
+  - S3: full-screen menus ghost on a focus move: entries fly up and swap.
   - S4: the ship HUD trails, or nearly vanishes, while the ship rotates.
-  - S5: holo-adverts that move sideways across the screen, or sit near its
-    edge, show artifacts.
+  - S5: holo-adverts moving sideways, or near the screen edge, show artifacts.
   - S6: the Vista Genomics force field, the Restricted Area banners (Flight
     28), the docking slot's holo arrows (30) and pad numbers drag and smear.
   - S7: main menu and Continue cards: a focus move leaves orange splashes.
@@ -21,10 +19,13 @@
   - S14: strafing past a parked SRV, its edge snaps as it comes into view.
   - S15: the Genetic Sampler ghosts on the sky, most as it is raised or lowered.
   - S16: radar contacts smear. S18: the SRV panels' backdrop drags on a drive.
+  - S17 (with the HUD-less fix): on foot, radar and compass dragged the scene.
   - S19: after a load into a settlement, frame generation stays off.
   - S20: a planet's surface and scanner overlay smear in supercruise.
-- **A1 (S1, S4, S13, part of S2-S3):** XeSS-FG runs with UI mode NONE, so
-  the UI is interpolated. Route: the HUD-less mode. Risks A3, A4: not seen.
+- **A1 (S1, S4, S13, part of S2-S3):** UI interpolated. CONFIRMED (Flight 50).
+  Fix (## Design): HOLD the HUD while the view is still, FOLLOW it while it
+  turns. Clean at 1.0 degree per frame (Flight 54). Risks A3, A4: not seen.
+- **A8 (S17):** see-through HUD dragged (Flight 57). Fixed by the on-foot replay.
 - **Open hypotheses:**
   - A2 (S2, S3, S7): frame generation stays on under full-screen UI (Intel's
     guide says off). Supported: generated frames show what no frame had.
@@ -39,26 +40,25 @@
     XeSS-SR alone. Each is a dark pass (95D01BA6/067CBE05), then a colour pass.
   - B3 (S6, S9): no depth of its own, so generated frames warp it with the
     background's motion. CONFIRMED (Flights 2-3, 13, 28, 30).
-  - B4 (S8): the ads' surface has depth, but their content moves without
-    motion. CONFIRMED (Flights 10, 33), terminal lists too (Flight 62).
+  - B4 (S8): content moves on a surface with depth, with no motion (10, 33, 62).
   - B5 (S10): the visor is head-locked but its pixels carry the world's
     motion. CONFIRMED (Flight 20). The droplets are likely the same draw.
   - B6 (S12): the NPC is skinned records with no marker, so it takes the
     camera term, 0 for a still camera. CONFIRMED (Flight 23, 2026-12-05).
-  - B7 (S14): a stale-slot pixel whose previous position is off screen gets
-    motion 0, even under frame generation. CONFIRMED (Flight 29).
+  - B7 (S14): a stale slot with an off-screen previous place gets motion 0 (29).
   - B8 (S15): the claw's identical prongs match each other's priors and are
     refused as `ambiguous`, motion 0. CONFIRMED (Flight 47, 2026-12-04).
   - B9 (S16): radar contacts carry the dash's motion. CONFIRMED (Flight 55).
   - B10 (S18): the game's backdrop quad has the ground's depth and motion.
+  - B11 (S13, with the fix): labels in the UI texture step at the rendered rate.
   - B12 (S20): planet pixels get the camera term with no supercruise travel.
-  - C1 (S19): the stand-down's probe refuses each settlement frame for a
-    second camera, so it never resumes. Inferred (2026-12-04).
-- **Ruled out:** B2, because the edge strip is B1 where an advert enters
-  the view (Flight 7). **Issues:** A6 is #260. S17 and B11 are unused.
+  - C1 (S19): the probe refuses settlement frames (second camera). Inferred.
+- **Ruled out:** B2 (B1 where an advert enters, Flight 7). **Issues:** A6 is #260.
 - **Keys:** `hotkey.blend_probe` in flat (T2, TEMPORARY, leaves with this
-  arc) and `advanced.xess_fg_debug_view` (T3, a lasting Debug-tab row).
-- **Next flight:** the HUD-less flight, once the next PR builds that mode.
+  arc), `advanced.xess_fg_debug_view` (T3, a lasting Debug-tab row) and
+  `advanced.xess_fg_hud_motion_threshold` (lasting, no menu row).
+- **Next flight:** PR 341's review fixes with frame generation: on foot, and
+  the cockpit HUD with `fix.hud_antialiasing` light and sharp.
 
 ## Environment
 
@@ -113,6 +113,11 @@ The game's own full-screen UI draws straight onto the picture after the
 output copy, so no UI texture holds it. A HUD-less image taken before those
 draws covers it.
 
+Built as `BACKBUFFER_HUDLESS_UITEXTURE`, with no setting. The HUD-less
+picture still covers the menus. On HOLD, the UI layer's HUD also goes to
+XeSS-FG as a UI texture with alpha. On foot, the game's HUD draws are issued
+once more into that texture, so the ground behind them keeps its place (A8).
+
 ### The limit: XeSS-FG's UI does not move
 
 With UI composition on, XeSS-FG interpolates the picture without the UI and
@@ -158,15 +163,25 @@ them in both cases.
 - **The rule.** One frame over the threshold starts FOLLOW. Six frames in a row
   under half of it end FOLLOW. A frame with no measurement keeps the state, and
   the seventh such frame in a row means HOLD. On foot is always HOLD.
-- **The threshold** starts at 1.0 degree per rendered frame. It must be above
-  any small movement of the view in the ship that is not a look, for example a
-  camera that tilts with the G-forces of a turn, and below the speed of a look.
+- **The threshold** is `advanced.xess_fg_hud_motion_threshold`, in degrees per
+  rendered frame, default 1.0, live, with no menu row (head tracking may want
+  another value). 0 always follows and 45 or more always holds. In ship turns
+  the view does not stay quite still in the ship: it moves, mostly under 0.2
+  degrees a frame. This fits the camera tilting with the G-forces of the turn,
+  which is not proven. At 0.05 this caused FOLLOW in ship turns, and the side
+  panel artifacts came back (Flight 52). At 1.0 none was seen (Flights 53,
+  54). Quick looks measured 3.9 to 17 degrees a frame at their peak.
+- **Code:** `xess_fg_hud_motion.h` (the measurement and the rule), rig
+  `tools\xess_fg_hud_motion_test`.
 - **Frames with no HUD-less copy** (the copy declined or refused) are tagged
   from the back buffer. XeSS-FG then finds no UI and still generates.
-- **Init.** Start the proxy with `XEFG_SWAPCHAIN_UI_MODE_BACKBUFFER_HUDLESS`
-  and turn on UI composition with `xefgSwapChainSetUiCompositionState` (off is
-  the default). Share the copy with the D3D12 device, as the back buffer copy
-  is shared today, and tag it `XEFG_SWAPCHAIN_RES_HUDLESS_COLOR`.
+- **Init.** Start the proxy with
+  `XEFG_SWAPCHAIN_UI_MODE_BACKBUFFER_HUDLESS_UITEXTURE` and turn on UI
+  composition with `xefgSwapChainSetUiCompositionState` (off is the default).
+  If that call fails, frame generation does not start. Share the copy and the
+  UI texture with the D3D12 device, as the back buffer
+  copy is shared, and tag them `XEFG_SWAPCHAIN_RES_HUDLESS_COLOR` and
+  `XEFG_SWAPCHAIN_RES_UI`.
 
 Constraints from the guide (`doc/xess_fg_developer_guide_english.md` in `intel/xess` v3.0.2, ## HUD-less Color
 Texture and ## Present Status): the HUD-less colour has the back buffer's
@@ -182,11 +197,12 @@ and only rendered frames are shown. The bridge logs that status today.
   turns while the player looks around, because the stars behind the HUD then
   move differently from it.
 - A view that turns slower than the threshold is held, so the HUD moves in
-  steps no larger than the threshold. Check a very slow look.
+  steps no larger than the threshold. A slow look was flown on the 2026-11-30
+  check flight and showed no stepping. A lower threshold is the remedy.
 - A threshold per rendered frame reads the same head speed differently at
   another frame rate.
 - At a switch, XeSS-FG compares a HUD-less picture with the HUD against one
-  without it. Check for a flicker.
+  without it. No flicker was reported.
 - Only a turn of the view is measured. A head that moves without turning is
   not.
 - It switches only what the UI layer takes. With `fix.ui_quality` off, the
@@ -194,6 +210,8 @@ and only rendered frames are shown. The bridge logs that status today.
 - Without the cockpit rig's pose (checked on game build 334925), the state
   is HOLD, and the HUD jumps on a look around.
 - A7 (the HUD's bloom halo in the scene) is unchanged.
+- Floating labels on foot are UI, so they step at the rendered rate (B11,
+  Journal 2026-12-04).
 - The guide (## UI Handling) warns that layered see-through UI is hard to
   extract. The
   frosted panel backgrounds can show this.
@@ -344,7 +362,18 @@ What each answer decides:
 
 ## HUD-less flight
 
-To be written when the HUD-less mode is built.
+Flown as Flights 50 to 54, then on later flights (## Journal).
+
+| Check | Result |
+|---|---|
+| Main menu | fixed (Flight 50) |
+| Side panels, view and ship still | clean (Flights 50, 52) |
+| Side panels, ship turning, view still | clean at threshold 1.0 (Flights 53, 54) |
+| Looking around | HUD jumps with HOLD only (Flight 50); no artifact seen at 1.0 (Flights 53, 54) |
+| `hud-less 30s` in flight | all from the output copy, none refused or failed |
+| Station menus from a landed ship (S2, S3) | fixed (check flight, 2026-11-30) |
+| Terminals (S2) | mostly fixed; scrolling lists still smear, with XeSS-SR and TAA too (B4, Flights 61 to 66) |
+| On foot: helmet UI and tool labels (S13) | no tearing (check flight); the radar and compass dragged the scene (S17), fixed by the UI texture replay on 2026-12-03 |
 
 ## Journal
 
@@ -1426,6 +1455,56 @@ To be written when the HUD-less mode is built.
   cockpit's holograms use VS `46546443` with PS `7A0CBF59`, and some
   passes also draw into a 256x256 target (Offline evidence, E8). The fix
   keys on full pairs, in the scene target only.
+- **2026-11-30, Flight 50 (HUD-less mode, HOLD only):** Steam, Arc B580,
+  3840x2160 at 144 Hz, 3 generated frames, `fix.ui_quality` 100. The cockpit
+  HUD was always left out of the HUD-less picture. An earlier try flew an
+  older DLL by mistake and tested nothing.
+  - By eye: the main menu is fixed, and in the ship the artifacts are gone,
+    the side panels included. New: while the view turns to the side panels or
+    back, the whole ship HUD jumps and shows artifacts.
+  - Log: `hud-less picture on`; the 30 s windows around the turn have every
+    frame from the output copy, none refused or failed.
+  - Pixel capture at 09:53:19: the view turns about 3.5 degrees in one frame
+    (the capture was slowing the game). It holds the resolve's textures only,
+    no generated frame.
+- **2026-11-30, Flight 51 (the same, `fix.ui_quality` off):** the HUD is then
+  in the scene and in the HUD-less picture. By eye: the jumping on free look
+  is gone. The upscaler also processed the HUD, so this is not a clean
+  comparison. Also by eye: motion in turns feels like 25 to 30 frames a second
+  under a high frame counter. Not examined: the log has 48 rendered frames a
+  second with 3 generated each on 144 Hz, and many 5 s windows with long
+  frames. Set aside.
+- **2026-11-30, Flight 52 (HOLD/FOLLOW at 0.05):**
+  - By eye: side panel highlight changes are clean while the ship is steady.
+    While the ship turns with the view still, the old artifacts show. The
+    reporter's guess: the camera's tilt under the turn's G-forces trips the
+    switch.
+  - Log: with the ship still, the view measures under 0.01 degrees a frame.
+    In ship turns it is often 0.05 to 0.2, so FOLLOW was on in most of those
+    frames (821 of 898 in one 30 s window).
+- **2026-11-30, Flight 53 (HOLD/FOLLOW at 1.0, set through the
+  threshold key):** by eye, no remaining artifacts.
+  - `hud_motion_20261130_112710.csv`, 16090 frames, all at 1.0.
+  - FOLLOW came on 25 times. 24 had a peak of 3.9 to 17 degrees a frame (taken
+    to be quick looks). One peaked at 1.41 during a ship turn and lasted 18
+    frames, probably a false switch.
+  - Of 13757 measured frames in HOLD, 229 moved more than 0.2 degrees and 13
+    more than 0.4. The largest was 0.89.
+  - The quaternion's sense is the right one: with the ship turning 1 to 2
+    degrees a frame, the view in the ship has a median of 0.04 degrees; with
+    the other sense, 2.1. The remaining movement does not grow in step with
+    the ship's turn.
+  - 15144 frames were measured. Of the rest, most had no camera in that
+    frame, and 64 had a camera but no ship pose.
+- **2026-11-30, Flight 54 (HOLD/FOLLOW, 1.0 as the built-in default):** by
+  eye, the fix is successful.
+  - `hud_motion_20261130_120841.csv` (a per-frame file of the flight builds),
+    9597 frames, 8402 measured.
+  - FOLLOW came on 18 times, each at a peak of 8.3 to 14.1 degrees a frame
+    (taken to be quick looks). No false switch.
+  - In HOLD the view never moved more than 0.4 degrees a frame.
+  - The flight builds of Flights 52-54 logged each frame's measurement and the
+    switches. That logging is not in the committed code.
 - **2026-11-30, Flight 55 (S16, radar contacts, Shift+NumLock):** log
   `edvr_gfx_20261130_120817`, build `v0.23.0-131-ga176563a-dirty`, XeSS with
   frame generation, render 2496x1404, output 2560x1440. Pixel capture frames
@@ -1471,6 +1550,46 @@ To be written when the HUD-less mode is built.
     keeps each contact's vertices together. The fix design must prove the
     pairing first. An F10 draw-window capture at a contact pixel proves
     which pair paints it.
+- **2026-11-30, Flight 57 (S17, on foot with the HUD-less fix, two
+  Shift+NumLock presses):** log `edvr_gfx_20261130_144929`, the Flight 54
+  build (HOLD/FOLLOW at 1.0), XeSS with frame generation, render 2496x1404,
+  output 2560x1440. Pixel captures `20261130_135120_852_25204_1` (frames
+  8220 and 8221) and `20261130_135803_159_25204_5` (frames 14516 and 14517,
+  14:58:06, during a fast turn).
+  - By eye: on foot, the geometry behind the radar and the compass snaps and
+    is dragged along with them. Close geometry drags most. With frame
+    generation off and XeSS-SR on, it is gone. In the SRV, the dark
+    backdrop of the side panels drags too, but the panel text does not.
+    Flight 58 shows that the SRV case has another cause (B10).
+  - The log: the HUD-less picture is on (`BACKBUFFER_HUDLESS`), with no
+    refused or failed frames. On foot the switch is always HOLD (526 of 526
+    frames in one 30-second window), so the HUD stays UI.
+  - The radar and the compass are not in the resolve input or in XeSS-SR's
+    output. They are UI, drawn after the scene.
+  - The scene's motion behind them is right. Frame 14516, moved by frame
+    14517's vectors, matches frame 14517 with a mean error of 1.0 under the
+    compass (29.2 with no motion) and 4.4 under the radar (8.2 with no
+    motion). The median motion is 218 px a frame, so the turn was fast.
+    Frames 8220 and 8221 give the same result under the radar (5.4, against
+    10.5 with no motion).
+  - A8's cause (inferred, because no generated frame is captured): in
+    `BACKBUFFER_HUDLESS` mode XeSS-FG gets no UI alpha. It finds the UI as
+    the difference between the back buffer and the HUD-less picture. Under
+    a see-through dark backdrop, that difference also holds the scene that
+    shows through, so a rendered frame's scene is pasted into each
+    generated frame. Close geometry moves most between frames, so its copy
+    is the most visible. The design warned of this (## Design).
+  - A fix direction, not checked: mode
+    `BACKBUFFER_HUDLESS_UITEXTURE`, with the flat UI layer given to
+    XeSS-FG as a UI texture with alpha. The layer keeps a colour multiply
+    for each channel, which one alpha value cannot hold, so tinted
+    backdrops need an approximation.
+- **2026-11-30, the check flight (log `edvr_gfx_20261130_142022`, build
+  `6B0D5411`, frame generation on):** main menu and Continue clean. In the
+  cockpit, including a slow look, no stepping and the glow fine. On foot, the
+  helmet UI and the tool labels do not tear, and the visor reflections still
+  jump (B5). Station menus from a landed ship are fixed. Terminals are mostly
+  fixed. `hud-less 30s` shows no refused or failed take.
 - **2026-11-30 to 2026-12-02, Flights 58-60 and 67-68 and two F2 captures
   (S18, the SRV side panel backdrop):** logs `edvr_gfx_20261130_144929`
   (58-60), `edvr_gfx_20261130_231654` (67-68) and
@@ -1617,6 +1736,81 @@ To be written when the HUD-less mode is built.
   9216 window pixels. Blend SRC_ALPHA / INV_SRC_ALPHA, write mask RGB, depth test
   GREATER_EQUAL, no depth write. The centre's blue is 0.32, 1.78 and 1.03 in
   the three frames, so the number flickers by itself. It is a B3 case.
+- **2026-12-03, the on-foot HUD replay (S17), by eye and by log:** logs
+  `edvr_gfx_20261203_194509` (key on) and `edvr_gfx_20261203_200216` (key
+  off), build `6B10113B`. The test version replays the on-foot radar and
+  compass draws into XeSS-FG's UI texture, with alpha as coverage.
+  - By eye: on foot, the ground behind the radar and the compass no longer
+    snaps. The A/B with `advanced.xess_fg_ui_texture` off (a key until
+    2026-12-07) shows the snapping,
+    so the replay causes the fix. The main menu, a station menu and the ship
+    HUD show no change.
+  - Log: each on-foot frame replays all 6 draws (`frames=1006 draws=6036
+    replayed=6036`), with `size-mismatch`, `no-rtv` and `no-blend` at 0. The
+    UI texture counters show `copy-failed=0 tag-failed=0`. The menus replay
+    nothing, so the on-foot flag keeps them out.
+  - Not measured: the texture's alpha values. Two bare NumLock presses made
+    draw censuses #1 (22:29:26) and #2 (22:32:07) in log
+    `edvr_gfx_20261203_222734`. A census lists draws, not pixels. A later
+    Shift+NumLock press made pixel capture `20261203_213651_196_31932_1`
+    (frames 6543 and 6544, log `edvr_gfx_20261203_223528`). Its files are
+    colour, depth, motion, rejection, raw, final, slots and pool: the UI
+    texture is not among them, so its alpha under the radar and the compass
+    is still not read. Reading it needs a capture of the UI texture in the
+    dump. Log rotation
+    cut both censuses: #1 keeps 10319 draws of frame 0 (the HUD is in the
+    lost frame 1), and #2 keeps only the end of frame 1 (draws 6071 on).
+  - What census #2 frame 1 shows (draws 14994 to 15006, all into the
+    display picture `r=@595`, 2560x1440):
+    - The output draw `20F383BB/DED87960`, then six `D46473DB/602C97FB`
+      draws, then the six on-foot HUD draws: `C4B4B334/0146ABCC` (3600
+      indices), `B10B032B/DB899F4B` (6, 3600 and 624) and `A888D510/015EF934`
+      (6, twice). That is the table in the plan, except that `C4B4B334` comes
+      before the first `B10B032B` draw.
+    - Every one of them has colour write mask `bm=7`: RGB, no alpha. This
+      confirms that the game drops the HUD's alpha through the mask.
+    - `A888D510` writes the stencil (`so=r00/w04`, write mask 4, read mask
+      0). With no read mask, its stencil test cannot depend on the buffer's
+      contents, so the replay loses nothing by leaving the stencil writes off.
+    - The census lists only the game's six draws, so the replay's own six are
+      not in it.
+  - Design decision: the replay issues each draw a second time. Another way
+    is to draw the six HUD draws only into the UI texture, then lay that
+    texture over the display picture in one pass (`out = ui.rgb + screen *
+    (1 - ui.a)`). It gives the same picture, apart from 8-bit rounding. It is
+    not built, for three reasons:
+    - The one pass reads and writes the whole 2560x1440 frame. The six
+      replay draws touch only the HUD's pixels, so the saving may be zero or
+      negative.
+    - The game's draws would have to be redirected away from the screen. The
+      six opaque `D46473DB/602C97FB` draws between the output draw and the
+      HUD sample the picture and must stay untouched. The stencil test of
+      `A888D510` must behave the same. Until the pass runs, anything that
+      reads the picture sees no HUD. The replay never changes the game's own
+      frame.
+    - The ship HUD's UI layer composite costs about 0.25 ms a frame in all
+      (GPU census). The replay's six small draws are expected to be well
+      below that, but they are not timed.
+  - Revisit it if a GPU timing of the replay shows more than about 0.1 ms a
+    frame. The replay then needs its own timing owner in the GPU census.
+- **2026-12-04, floating labels step at the rendered rate (B11, a follow-up
+  to S13):** log `edvr_gfx_20261204_231326`, on foot, frame generation at 4x.
+  - By eye: at a low frame rate, the floating labels over NPCs, tools and
+    objects move only on rendered frames. The world under them moves at the
+    presented rate, so the labels look jumpy. The tool's own screens are
+    scene draws with the right motion (frame 32650), and they are fine.
+  - Log at 23:21:03: `on-foot hud 30s: frames=459 draws=3289
+    replayed=3289`, about 15 rendered and 61 presented frames a second.
+  - Cause: the labels are part of the on-foot HUD (`B10B032B/DB899F4B`,
+    `C4B4B334/0146ABCC`, `A888D510/015EF934`, which draws is not known). The
+    replay puts them into the UI texture, and XeSS-FG lays that texture
+    unchanged over every generated frame. Flight 24 predicted this trade.
+    Before the fix the labels were interpolated with the motion of what is
+    under them, and they tore. Now they step.
+  - A fix needs each label's own screen motion. Labels are quads inside
+    batched draws, so the motion must be found for each quad or group of
+    quads. A pixel capture cannot show the labels, because its planes are
+    taken before the game's UI draws.
 - **2026-12-04, B8's cause, from a probe build (S15):** two Shift+NumLock
   captures (frames 18049 and 8118), and a probe that logged each repeated
   draw for 32 frames after a press, in five windows of two sessions.

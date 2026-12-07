@@ -5708,6 +5708,7 @@ void STDMETHODCALLTYPE hookedDraw(ID3D11DeviceContext* self, UINT count, UINT st
             if (blendProbing) flatBlendProbeOffer(self, 'D', count, 1, args);   // TEMPORARY: before the flat runtime's scope, every AA mode
         }
         FlatRuntimeDrawScope flatDraw(self, 1, 'D', count, 0, static_cast<int32_t>(start));
+        flatDraw.fgHudlessDraw = g_state->realDraw;   // XeSS-FG's HUD-less picture is issued through the real Draw (flat_runtime.h)
         if (flatDraw.needsActualDraw()) flatDraw.beginActualDraw();
         FlatStationSunGate sun(self, flatDraw, stationSkip, hideSkip);   // built 2026-10-21: only a skipped sun draw is changed (no real call, or a masked one)
         bool drew = false;
@@ -5945,6 +5946,7 @@ void STDMETHODCALLTYPE hookedDrawInstanced(ID3D11DeviceContext* self, UINT perIn
         }
         FlatRuntimeDrawScope flatDraw(self, instances, 'N', perInstance, 0,
                                       static_cast<int32_t>(startVertex), startInstance);
+        flatDraw.fgHudlessDraw = g_state->realDraw;   // as in hookedDraw: for one instance from instance 0, a Draw is the same draw
         if (flatDraw.needsActualDraw()) flatDraw.beginActualDraw();
         FlatStationSunGate sun(self, flatDraw, stationSkip, hideSkip);
         bool drew = false;
