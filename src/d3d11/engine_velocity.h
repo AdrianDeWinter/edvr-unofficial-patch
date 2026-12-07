@@ -241,7 +241,13 @@ void engineVelocityNotePresentFrame(uint32_t presentFrame) noexcept;
 // The present-frame clock the emit folds into its markers and the scene snapshots carry as EN[276].x (the value NotePresentFrame last set). Any thread.
 uint32_t engineVelocityPresentClock() noexcept;
 // The owner thread's frame boundary (vscreen): rotation, the periodic lines.
-void engineVelocityFrameBoundary(ID3D11DeviceContext*);
+// `clockAlreadyAdvanced` is true when engineVelocityNotePresentFrame() already advanced the
+// present clock for the upcoming frame before this boundary ran (production Present order in
+// device_hook.cpp), so the frame whose draws just finished is the previous clock value.
+void engineVelocityFrameBoundary(ID3D11DeviceContext*, bool clockAlreadyAdvanced = false);
+// Flat profile's current swapchain output extent (from flatRuntimePresent), so flat marker-plane
+// eviction exempts native-output-sized depths from size-mismatch churn at SS != 1.0x.
+void engineVelocityNoteFlatOutputExtent(uint32_t width, uint32_t height) noexcept;
 // The flat runtime's per-draw restore before the lazy form below: substituted shaders/blend back, the draw cache reset,
 // and the caller put the game's render targets back. The runtime no longer calls it (engineVelocityFlatEndDraw and
 // engineVelocityFlatFlush do this, and the targets too); the lifecycle rig drives it as its model of a draw that restores

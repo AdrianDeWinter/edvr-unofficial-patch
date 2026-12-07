@@ -434,6 +434,8 @@ const char* const kSourceDeclineNames[kSourceDeclineCount] = {
 uint32_t g_sourceDeclineFrame = ~0u;   // the present frame whose first decline was counted
 
 std::atomic<uint32_t> g_frame{0};
+std::atomic<uint32_t> g_prevFrame{0};   // present clock before the latest engineVelocityNotePresentFrame() tick
+std::atomic<uint64_t> g_flatOutputExtent{0};   // packed (width << 32) | height from flatRuntimePresent
 
 // --- The emit side (job threads) ---------------------------------------------
 std::unique_ptr<emit::Table> g_table;
@@ -2933,6 +2935,7 @@ void clearLocked() {
     g_sourceDepth.Reset();
     g_sourceWidth = g_sourceHeight = 0;
     g_sourceNoted = ~0u;
+    g_flatOutputExtent.store(0, std::memory_order_release);
     g_sourceCamera = SourceCamera{};
     g_sourceDeclineFrame = ~0u;
     for (auto& w : watch) w.store(nullptr);
@@ -3869,13 +3872,18 @@ void psShadowProbeSampled(ID3D11DeviceContext* ctx) {
 } // namespace engine_velocity_detail
 
 void engineVelocityNotePresentFrame(uint32_t presentFrame) noexcept {
-    g_frame.store(presentFrame, std::memory_order_release);
+    const uint32_t prev = g_frame.exchange(presentFrame, std::memory_order_acq_rel);
+    g_prevFrame.store(prev, std::memory_order_release);
     flatOriginWitnessFrameBoundary(presentFrame,flatOriginCaptureEnabled() && runtimeFlatProfile(),g_emitLive.load(std::memory_order_acquire));
+}
+
+void engineVelocityNoteFlatOutputExtent(uint32_t width, uint32_t height) noexcept {
+    g_flatOutputExtent.store((static_cast<uint64_t>(width) << 32) | height, std::memory_order_release);
 }
 
 uint32_t engineVelocityPresentClock() noexcept { return g_frame.load(std::memory_order_acquire); }
 
-void engineVelocityFrameBoundary(ID3D11DeviceContext* ctx) {
+void engineVelocityFrameBoundary(ID3D11DeviceContext* ctx, bool clockAlreadyAdvanced) {
     // Runs while live, and once more after a stand-down that left EDVR state
     // bound: configure(false) may come from the config thread, which must not
     // touch the context, so the owner thread puts the game's back.
@@ -3953,13 +3961,22 @@ void engineVelocityFrameBoundary(ID3D11DeviceContext* ctx) {
         g_sourceCamera = SourceCamera{};
     }
     // Evict flat marker planes (and any aliased source-eye reference) whose depth has gone untouched past
-    // kSourceIdleFrames or no longer matches the active scene depth's size (e.g. after a supersampling change).
+    // kSourceIdleFrames or no longer matches the active scene depth's size past the grace window (e.g. after a
+    // supersampling change), while exempting the current native output extent so intermittent native-size depths
+    // at SS != 1.0x do not churn. When `clockAlreadyAdvanced` is true (production Present order in device_hook.cpp),
+    // engineVelocityNotePresentFrame() already advanced g_frame to the upcoming frame, so the frame whose draws just
+    // finished is g_prevFrame.
     {
-        const uint32_t frame = frameNow();
-        const uint32_t activeW = (g_sourceDepth && frame - g_sourceNoted <= 2u) ? g_sourceWidth : 0u;
-        const uint32_t activeH = (g_sourceDepth && frame - g_sourceNoted <= 2u) ? g_sourceHeight : 0u;
-        if (runtimeFlatProfile() && source.depth && source.width && source.height && activeW && activeH &&
-            (source.width != activeW || source.height != activeH) && source.frame != frame) {
+        const uint32_t frame = clockAlreadyAdvanced ? g_prevFrame.load(std::memory_order_acquire) : frameNow();
+        const uint32_t activeW = (g_sourceDepth && frame >= g_sourceNoted && frame - g_sourceNoted <= 2u) ? g_sourceWidth : 0u;
+        const uint32_t activeH = (g_sourceDepth && frame >= g_sourceNoted && frame - g_sourceNoted <= 2u) ? g_sourceHeight : 0u;
+        const uint64_t packedOut = g_flatOutputExtent.load(std::memory_order_acquire);
+        const uint32_t outputW = static_cast<uint32_t>(packedOut >> 32);
+        const uint32_t outputH = static_cast<uint32_t>(packedOut & 0xFFFFFFFFu);
+        if (runtimeFlatProfile() && source.depth &&
+            flatDepthSlotEvictReason(frame, source.frame, source.width, source.height, activeW, activeH,
+                                     outputW, outputH, kSourceIdleFrames,
+                                     kFlatDepthSlotSizeMismatchGraceFrames) == FlatDepthEvictReason::SizeMismatch) {
             source = Eye{};
             for (unsigned w = 4; w < kWatchSlots; ++w) { watch[w].store(nullptr); g_watchInfo[w] = WatchInfo{}; }
         }
@@ -3967,7 +3984,8 @@ void engineVelocityFrameBoundary(ID3D11DeviceContext* ctx) {
             FlatMarkerPlane& plane = g_flatMarkerPlanes[i];
             if (!plane.depth) continue;
             const FlatDepthEvictReason why = flatDepthSlotEvictReason(
-                frame, plane.frame, plane.width, plane.height, activeW, activeH, kSourceIdleFrames);
+                frame, plane.frame, plane.width, plane.height, activeW, activeH,
+                outputW, outputH, kSourceIdleFrames, kFlatDepthSlotSizeMismatchGraceFrames);
             if (why == FlatDepthEvictReason::None) continue;
             const uint32_t age = frame > plane.frame ? frame - plane.frame : 0u;
             const double mb = double(plane.width) * plane.height *

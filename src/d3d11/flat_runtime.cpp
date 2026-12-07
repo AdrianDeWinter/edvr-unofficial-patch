@@ -5280,12 +5280,16 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
         reportHdrProjectionCapture(s,"frame-end");s.hdrProjectionCapture.finishFrame();
         if(s.hdrProjectionCapture.exhausted())reportHdrProjectionCapture(s,"budget-complete");
     }
-    // Evict stale foreground depth candidates (old supersampling sizes or untouched past the idle limit)
-    // so old-resolution game depth textures and their motion maps are released immediately.
+    // Evict stale foreground depth candidates (old supersampling sizes past the grace window,
+    // or untouched past the idle limit) so old-resolution game depth textures and their motion
+    // maps are released promptly without churning intermittent native-size depths.
     {
         const uint32_t activeW=s.haveResolvePlan?s.plannedResolve.renderWidth:0u;
         const uint32_t activeH=s.haveResolvePlan?s.plannedResolve.renderHeight:0u;
-        s.foregroundRoute.evict(frame,activeW,activeH,[&](const FlatDomainDepthRoute<State::kDomainCandidateCap>::Evicted& ev) {
+        const uint32_t outputW=d.Width;
+        const uint32_t outputH=d.Height;
+        engineVelocityNoteFlatOutputExtent(outputW, outputH);
+        s.foregroundRoute.evict(frame,activeW,activeH,outputW,outputH,[&](const FlatDomainDepthRoute<State::kDomainCandidateCap>::Evicted& ev) {
             retireDomainCandidate(s,s.foregroundCandidates[ev.slot]);
             Log::get().note("flat foreground candidate: evicted slot %u depth %p (%ux%u) at frame %llu (%s; age %llu, active %ux%u).",
                 static_cast<unsigned>(ev.slot),ev.depth,ev.width,ev.height,static_cast<unsigned long long>(frame),

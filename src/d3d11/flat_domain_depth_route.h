@@ -7,6 +7,10 @@ namespace edvr {
 // Shared idle limit for flat depth-keyed slots (foreground candidates and flat marker planes),
 // matching the on-foot source's idle release threshold (kSourceIdleFrames = 120).
 constexpr uint64_t kFlatDepthSlotIdleFrames = 120;
+// Untouched frames required before a non-matching size triggers size-mismatch eviction,
+// preventing transient skips from churning secondary depths while releasing old supersampling
+// buffers within a fraction of a second.
+constexpr uint64_t kFlatDepthSlotSizeMismatchGraceFrames = 4;
 
 enum class FlatDepthEvictReason : uint8_t {
     None = 0,
@@ -16,16 +20,28 @@ enum class FlatDepthEvictReason : uint8_t {
 
 // Whether a retained depth-keyed slot (untouched in `currentFrame`) should be evicted to release VRAM:
 //   - Idle: untouched for more than `idleFrames` frames (matching kSourceIdleFrames).
-//   - SizeMismatch: the active scene depth has a known size that differs from the slot's stored dimensions
-//     (e.g. after a supersampling scale change).
+//   - SizeMismatch: untouched for more than `sizeMismatchGraceFrames` frames and the active scene
+//     depth has a known size that differs from the slot's stored dimensions (e.g. after a
+//     supersampling scale change), unless the slot matches the current swapchain output extent
+//     (`outputW x outputH`, which native-size passes at SS != 1.0x may touch intermittently and
+//     instead age out through the idle cap).
 inline FlatDepthEvictReason flatDepthSlotEvictReason(
     uint64_t currentFrame, uint64_t lastFrame, uint32_t slotW, uint32_t slotH,
-    uint32_t activeW, uint32_t activeH, uint64_t idleFrames = kFlatDepthSlotIdleFrames) noexcept {
+    uint32_t activeW, uint32_t activeH,
+    uint32_t outputW = 0, uint32_t outputH = 0,
+    uint64_t idleFrames = kFlatDepthSlotIdleFrames,
+    uint64_t sizeMismatchGraceFrames = kFlatDepthSlotSizeMismatchGraceFrames) noexcept {
     if (lastFrame == currentFrame) return FlatDepthEvictReason::None;
-    if (idleFrames > 0 && currentFrame > lastFrame && (currentFrame - lastFrame) > idleFrames)
+    const uint64_t age = currentFrame > lastFrame ? currentFrame - lastFrame : 0u;
+    if (idleFrames > 0 && age > idleFrames)
         return FlatDepthEvictReason::Idle;
-    if (activeW > 0 && activeH > 0 && slotW > 0 && slotH > 0 && (slotW != activeW || slotH != activeH))
+    if (age > sizeMismatchGraceFrames &&
+        activeW > 0 && activeH > 0 && slotW > 0 && slotH > 0 &&
+        (slotW != activeW || slotH != activeH)) {
+        if (outputW > 0 && outputH > 0 && slotW == outputW && slotH == outputH)
+            return FlatDepthEvictReason::None;
         return FlatDepthEvictReason::SizeMismatch;
+    }
     return FlatDepthEvictReason::None;
 }
 
@@ -65,14 +81,16 @@ public:
         slots_[choice]={depth,frame,width,height};return {static_cast<int>(choice),true};
     }
     template<class Fn>
-    unsigned evict(uint64_t currentFrame,uint32_t activeW,uint32_t activeH,Fn&& onEvict,
-                   uint64_t idleFrames=kFlatDepthSlotIdleFrames) {
+    unsigned evict(uint64_t currentFrame,uint32_t activeW,uint32_t activeH,
+                   uint32_t outputW,uint32_t outputH,Fn&& onEvict,
+                   uint64_t idleFrames=kFlatDepthSlotIdleFrames,
+                   uint64_t sizeMismatchGraceFrames=kFlatDepthSlotSizeMismatchGraceFrames) {
         unsigned evicted=0;
         for(std::size_t i=0;i<Capacity;++i) {
             if(!slots_[i].depth)continue;
             const FlatDepthEvictReason why=flatDepthSlotEvictReason(
                 currentFrame,slots_[i].lastFrame,slots_[i].width,slots_[i].height,
-                activeW,activeH,idleFrames);
+                activeW,activeH,outputW,outputH,idleFrames,sizeMismatchGraceFrames);
             if(why==FlatDepthEvictReason::None)continue;
             const Evicted info{
                 i,slots_[i].depth,slots_[i].width,slots_[i].height,
