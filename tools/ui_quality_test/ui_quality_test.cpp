@@ -2015,8 +2015,8 @@ void testFlatLayerRules() {
     check(flatUiLayerDoorArms(true, 3780, 2455, 3024, 1964), "flat layer: a resolved picture larger than D (SS above 1.0) arms the next frame");
     check(flatUiLayerDoorArms(true, 2880, 1620, 2560, 1440), "flat layer: a resolved 1.125x supersampled picture arms the next frame");
     check(!flatUiLayerDoorArms(false, 3780, 2455, 3024, 1964), "flat layer: a refused frame larger than D arms nothing");
-    check(!flatUiLayerDoorArms(true, 3780, 1963, 3024, 1964), "flat layer: a picture narrower than D in height arms nothing");
-    check(!flatUiLayerDoorArms(true, 3023, 2455, 3024, 1964), "flat layer: a picture narrower than D in width arms nothing");
+    check(!flatUiLayerDoorArms(true, 3780, 1963, 3024, 1964), "flat layer: a picture shorter than D arms nothing");
+    check(!flatUiLayerDoorArms(true, 3023, 2455, 3024, 1964), "flat layer: a picture narrower than D arms nothing");
     check(!flatUiLayerDoorArms(true, 3840, 2160, 0, 2160) && !flatUiLayerDoorArms(true, 3840, 2160, 3840, 0),
           "flat layer: a zero display axis arms nothing");
     // The HUD's bloom feed (2026-10-21): H' goes to the draw that writes a half-size target of H, the bloom chain's first level.

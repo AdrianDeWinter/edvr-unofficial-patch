@@ -2,9 +2,7 @@
 
 ## Status
 
-- **2026-12-03: the layer composes above display size (#260), FLOWN OK.**
-  The door arms for a picture at least D on both axes, so the `U = R`
-  branch below is built. Entry at the end.
+- **2026-12-03: the layer composes above display size (#260), FLOWN OK.** The door arms for a picture at least D on both axes, so the `U = R` branch below is built (entry at the end).
 - **2026-10-28: the Sharp weapons setting is RETIRED** (`fix.sharp_weapons`): its flat row is gone, and the HUD Anti-Aliasing row no longer sits under it.
 - **State: SHIPPED (2026-10-09); B390 cockpit proof gap fixed locally (10-11).**
   Steam flat XeSS/UI 125: user reports HUD and menus stable. Correct 4b7bfec4
@@ -18,11 +16,7 @@
     every counter, Sean: "works great"). Copy route last flown on 75cd495c;
     eced5813's flat admission change not yet flown there.
   - Not flown: 100% at SS 1.0.
-- **2026-10-15, RC1 flat report (EDHM chained): built, not flown.** The cockpit
-  tone PS 0D4329BDF65DE8F7 was in no table, so the layer never armed and the
-  panels ghosted. It joins E894 in `flatUiSourceTonePair`, and (Sean) any unknown
-  pair on a tone VS that passes the full physical shape now grants proof
-  (`flatUiLayerShapeToneCandidate`). Entries at the end.
+- **2026-10-15, RC1 flat report (EDHM chained): built, not flown.** Cockpit tone PS 0D4329BDF65DE8F7 was in no table, so the layer never armed and panels ghosted; it joins E894 in `flatUiSourceTonePair`, and any unknown pair on a tone VS passing the full physical shape now grants proof (`flatUiLayerShapeToneCandidate`). Entries at the end.
 - **The key:** `fix.ui_quality = off | 100 | 125 | 150 | 200`, default 100 in
   flat (the code's fallback and the flat ini template), the fourth flat F8 row.
   100: the panels at display size and the cockpit HUD out of temporal history,
