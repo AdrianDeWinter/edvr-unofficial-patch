@@ -13,80 +13,33 @@
 // made a 2560x1440 borderless window in the top left corner of the 3840x2160 screen. Elite measures with user32
 // imports of its executable (GetSystemMetrics, GetMonitorInfoA, EnumDisplayMonitors, EnumDisplaySettingsA,
 // EnumDisplayDevicesA; dumpbin /imports, build 334925). So DllMain swaps those import slots, and CreateWindowExW's,
-// for hooks: the first to run starts ED-UP (settings, profile, log and this call: edvrGraphicsEnsureInitialised, as
-// vr_ssaa_hold.cpp does from the game's settings loader) before Windows answers. The hooks forward from then on. The
-// start-up pins the module; an unload before it puts the slots back (nativeResolutionUninstallEarly, DllMain's detach).
+// for hooks: the first to run evaluates only the launch profile (runtime_profile.h: edup_profile.ini, Settings.xml,
+// command line) and calls SetProcessDpiAwarenessContext in the flat profile, stashing the result for
+// nativeResolutionStartup() to log once ED-UP's log opens. Full ED-UP start-up (proxy chaining, plugins, signature
+// threads, LoadLibrary/cursor hooks) stays at its normal entry point, leaving VR and chained-proxy start-up order
+// unchanged. An unload puts the slots back (nativeResolutionUninstallEarly, DllMain's detach).
 #include "native_resolution.h"
 
 #include <windows.h>
 
 #include <atomic>
+#include <string>
 
+#include "../common/config.h"            // executableDirectory
 #include "../common/game_build_core.h"   // gamesig::isGameExecutable
 #include "../common/iat_hook.h"
 #include "../common/log.h"
 #include "../common/native_resolution.h"
 #include "../common/runtime_profile.h"
 
-void edvrGraphicsEnsureInitialised();   // d3d11_proxy.cpp: the first export call's start-up, once
-
 namespace edvr {
 namespace {
 
-// ---- the early start: the executable's screen queries (see WHEN above) ----
+// ---- the early DPI check: the executable's screen queries (see WHEN above) ----
 IatPatch g_patchMetrics, g_patchMonitorInfo, g_patchEnumMonitors, g_patchEnumSettings, g_patchEnumDevices,
     g_patchCreateWindow;
+const wchar_t* g_moduleDir = nullptr;             // persistent pointer from loaderPhase() in DllMain
 unsigned g_patchesApplied = 0;                    // written in DllMain, read after the log opens
-std::atomic<bool> g_started{false};               // ED-UP's start-up has run, by this path or an export call
-std::atomic<const char*> g_firstQuery{nullptr};   // the game's call that started it; null: a d3d11 export did
-
-// Every hook: start ED-UP once, before Windows answers. edvrGraphicsEnsureInitialised blocks a second thread until
-// the first finishes, so no call is answered unaware while the start-up runs.
-void startBefore(const char* api) {
-    if (g_started.load(std::memory_order_acquire)) return;
-    const char* none = nullptr;
-    g_firstQuery.compare_exchange_strong(none, api, std::memory_order_acq_rel);
-    edvrGraphicsEnsureInitialised();
-    g_started.store(true, std::memory_order_release);
-}
-
-int WINAPI hookGetSystemMetrics(int index) {
-    startBefore("GetSystemMetrics");
-    return reinterpret_cast<int(WINAPI*)(int)>(g_patchMetrics.original)(index);
-}
-BOOL WINAPI hookGetMonitorInfoA(HMONITOR monitor, LPMONITORINFO info) {
-    startBefore("GetMonitorInfoA");
-    return reinterpret_cast<BOOL(WINAPI*)(HMONITOR, LPMONITORINFO)>(g_patchMonitorInfo.original)(monitor, info);
-}
-BOOL WINAPI hookEnumDisplayMonitors(HDC dc, LPCRECT clip, MONITORENUMPROC proc, LPARAM data) {
-    startBefore("EnumDisplayMonitors");
-    return reinterpret_cast<BOOL(WINAPI*)(HDC, LPCRECT, MONITORENUMPROC, LPARAM)>(g_patchEnumMonitors.original)(
-        dc, clip, proc, data);
-}
-BOOL WINAPI hookEnumDisplaySettingsA(LPCSTR device, DWORD mode, DEVMODEA* devMode) {
-    startBefore("EnumDisplaySettingsA");
-    return reinterpret_cast<BOOL(WINAPI*)(LPCSTR, DWORD, DEVMODEA*)>(g_patchEnumSettings.original)(device, mode, devMode);
-}
-BOOL WINAPI hookEnumDisplayDevicesA(LPCSTR device, DWORD index, PDISPLAY_DEVICEA out, DWORD flags) {
-    startBefore("EnumDisplayDevicesA");
-    return reinterpret_cast<BOOL(WINAPI*)(LPCSTR, DWORD, PDISPLAY_DEVICEA, DWORD)>(g_patchEnumDevices.original)(
-        device, index, out, flags);
-}
-HWND WINAPI hookCreateWindowExW(DWORD exStyle, LPCWSTR className, LPCWSTR windowName, DWORD style, int x, int y,
-                                int width, int height, HWND parent, HMENU menu, HINSTANCE instance, LPVOID param) {
-    startBefore("CreateWindowExW");
-    using Fn = HWND(WINAPI*)(DWORD, LPCWSTR, LPCWSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
-    return reinterpret_cast<Fn>(g_patchCreateWindow.original)(exStyle, className, windowName, style, x, y, width,
-                                                              height, parent, menu, instance, param);
-}
-
-// The process is the game: its main module is EliteDangerous64.exe, by the build resolver's own rule. A rig or the
-// installer that loads this DLL keeps its own imports.
-bool processIsGame() {
-    wchar_t path[MAX_PATH] = {};
-    const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
-    return n > 0 && n < MAX_PATH && edvr::gamesig::isGameExecutable(path);
-}
 
 using DpiContext = HANDLE;   // DPI_AWARENESS_CONTEXT
 // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, as winuser.h defines it.
@@ -119,7 +72,7 @@ User32Dpi resolveUser32() {
 }
 
 // The calling thread's awareness, which is the process's unless the thread set its own: this runs on the thread of
-// Elite's first hooked screen query or first d3d11 call, which sets none.
+// Elite's first hooked screen query or ED-UP start-up, which sets none.
 nativeres::Awareness processAwareness(const User32Dpi& u) {
     if (!u.threadContext || !u.awarenessOf) return nativeres::Awareness::Unknown;
     return nativeres::awarenessFrom(u.awarenessOf(u.threadContext()));
@@ -149,13 +102,103 @@ WindowCount gameWindows() {
     return c;
 }
 
+struct EarlyDpiResult {
+    const char* firstQuery = nullptr;   // null: nativeResolutionStartup ran before any hooked screen query
+    RuntimeProfile profile = RuntimeProfile::LegacyVr;
+    nativeres::Awareness before = nativeres::Awareness::Unknown;
+    nativeres::Awareness after = nativeres::Awareness::Unknown;
+    nativeres::Action action = nativeres::Action::NotFlat;
+    WindowCount windows{};
+    bool hasSetProcess = false;
+    bool setOk = false;
+    DWORD setError = 0;
+};
+
+INIT_ONCE g_dpiOnce = INIT_ONCE_STATIC_INIT;
+std::atomic<bool> g_dpiDone{false};
+EarlyDpiResult g_dpiResult{};
+
+// Runs once, on whichever arrives first: Elite's first hooked user32 screen query, or nativeResolutionStartup() in
+// initOnceCallback(). InitOnceExecuteOnce blocks any concurrent thread until the awareness call completes and passes
+// the winning caller's API name via `param`, avoiding any race on firstQuery.
+BOOL CALLBACK dpiOnceCallback(PINIT_ONCE, PVOID param, PVOID*) {
+    const char* api = static_cast<const char*>(param);
+    EarlyDpiResult r{};
+    r.firstQuery = api;
+    if (api) {
+        const std::wstring modDir = g_moduleDir ? std::wstring(g_moduleDir) : std::wstring();
+        r.profile = runtimeProfileEvaluate(modDir, executableDirectory()).active;
+    } else {
+        r.profile = runtimeProfileValue();
+    }
+    const User32Dpi u = resolveUser32();
+    r.before = processAwareness(u);
+    r.action = nativeres::decide(r.profile == RuntimeProfile::Flat, r.before);
+    if (r.action == nativeres::Action::Set) {
+        r.windows = gameWindows();
+        r.hasSetProcess = u.setProcess != nullptr;
+        if (u.setProcess) {
+            r.setOk = u.setProcess(kPerMonitorAware) != FALSE;
+            if (r.setOk) r.after = processAwareness(u);
+            else r.setError = GetLastError();
+        }
+    }
+    g_dpiResult = r;
+    g_dpiDone.store(true, std::memory_order_release);
+    return TRUE;
+}
+
+void ensureEarlyDpi(const char* api) {
+    if (g_dpiDone.load(std::memory_order_acquire)) return;
+    InitOnceExecuteOnce(&g_dpiOnce, dpiOnceCallback, const_cast<char*>(api), nullptr);
+}
+
+int WINAPI hookGetSystemMetrics(int index) {
+    ensureEarlyDpi("GetSystemMetrics");
+    return reinterpret_cast<int(WINAPI*)(int)>(g_patchMetrics.original)(index);
+}
+BOOL WINAPI hookGetMonitorInfoA(HMONITOR monitor, LPMONITORINFO info) {
+    ensureEarlyDpi("GetMonitorInfoA");
+    return reinterpret_cast<BOOL(WINAPI*)(HMONITOR, LPMONITORINFO)>(g_patchMonitorInfo.original)(monitor, info);
+}
+BOOL WINAPI hookEnumDisplayMonitors(HDC dc, LPCRECT clip, MONITORENUMPROC proc, LPARAM data) {
+    ensureEarlyDpi("EnumDisplayMonitors");
+    return reinterpret_cast<BOOL(WINAPI*)(HDC, LPCRECT, MONITORENUMPROC, LPARAM)>(g_patchEnumMonitors.original)(
+        dc, clip, proc, data);
+}
+BOOL WINAPI hookEnumDisplaySettingsA(LPCSTR device, DWORD mode, DEVMODEA* devMode) {
+    ensureEarlyDpi("EnumDisplaySettingsA");
+    return reinterpret_cast<BOOL(WINAPI*)(LPCSTR, DWORD, DEVMODEA*)>(g_patchEnumSettings.original)(device, mode, devMode);
+}
+BOOL WINAPI hookEnumDisplayDevicesA(LPCSTR device, DWORD index, PDISPLAY_DEVICEA out, DWORD flags) {
+    ensureEarlyDpi("EnumDisplayDevicesA");
+    return reinterpret_cast<BOOL(WINAPI*)(LPCSTR, DWORD, PDISPLAY_DEVICEA, DWORD)>(g_patchEnumDevices.original)(
+        device, index, out, flags);
+}
+HWND WINAPI hookCreateWindowExW(DWORD exStyle, LPCWSTR className, LPCWSTR windowName, DWORD style, int x, int y,
+                                int width, int height, HWND parent, HMENU menu, HINSTANCE instance, LPVOID param) {
+    ensureEarlyDpi("CreateWindowExW");
+    using Fn = HWND(WINAPI*)(DWORD, LPCWSTR, LPCWSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
+    return reinterpret_cast<Fn>(g_patchCreateWindow.original)(exStyle, className, windowName, style, x, y, width,
+                                                              height, parent, menu, instance, param);
+}
+
+// The process is the game: its main module is EliteDangerous64.exe, by the build resolver's own rule. A rig or the
+// installer that loads this DLL keeps its own imports.
+bool processIsGame() {
+    wchar_t path[MAX_PATH] = {};
+    const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    return n > 0 && n < MAX_PATH && edvr::gamesig::isGameExecutable(path);
+}
+
 std::atomic<bool> g_windowNoted{false};
 
 }  // namespace
 
-void nativeResolutionInstallEarly() {
+void nativeResolutionInstallEarly(const wchar_t* moduleDir) {
     // DllMain, under the loader lock: only the executable's own import slots, one pointer each. No config, no log, no
     // load. The count is said by nativeResolutionStartup once the log is open.
+    g_moduleDir = moduleDir;
     if (!processIsGame()) return;
     struct Slot { const char* name; void* hook; IatPatch* patch; };
     const Slot slots[] = {
@@ -180,41 +223,44 @@ void nativeResolutionUninstallEarly() {
 }
 
 void nativeResolutionStartup() {
-    const char* first = g_firstQuery.load(std::memory_order_acquire);
-    Log::get().note("native resolution: ED-UP started at the game's first %s (%u of 6 screen-query imports hooked "
-                    "from DllMain).", first ? first : "d3d11 call, before any hooked screen query", g_patchesApplied);
-    const User32Dpi u = resolveUser32();
-    const nativeres::Awareness before = processAwareness(u);
-    const bool flat = runtimeFlatProfile();
-    switch (nativeres::decide(flat, before)) {
+    ensureEarlyDpi(nullptr);
+    const EarlyDpiResult& r = g_dpiResult;
+    if (r.firstQuery) {
+        Log::get().note("native resolution: checked at the game's first %s (%u of 6 screen-query imports hooked "
+                        "from DllMain); full ED-UP start-up stayed deferred to its normal entry point.",
+                        r.firstQuery, g_patchesApplied);
+    } else {
+        Log::get().note("native resolution: checked at ED-UP start-up, before any hooked screen query (%u of 6 "
+                        "screen-query imports hooked from DllMain).",
+                        g_patchesApplied);
+    }
+    switch (r.action) {
     case nativeres::Action::NotFlat:
         Log::get().note("native resolution: not the flat profile (%s); the game stays %s, as Windows starts it.",
-                        runtimeProfileName(), nativeres::awarenessName(before));
+                        runtimeProfileNameOf(r.profile), nativeres::awarenessName(r.before));
         return;
     case nativeres::Action::AlreadyAware:
         Log::get().note("native resolution: the game is already %s (the Compatibility tab's high DPI setting, or the "
-                        "game's own manifest); nothing to change.", nativeres::awarenessName(before));
+                        "game's own manifest); nothing to change.", nativeres::awarenessName(r.before));
         return;
     case nativeres::Action::Set:
         break;
     }
-    const WindowCount windows = gameWindows();
-    if (!u.setProcess) {
+    if (!r.hasSetProcess) {
         Log::get().note("native resolution: on, but this Windows has no SetProcessDpiAwarenessContext (Windows 10 1703 or "
-                        "later); the game stays %s.", nativeres::awarenessName(before));
+                        "later); the game stays %s.", nativeres::awarenessName(r.before));
         return;
     }
-    if (!u.setProcess(kPerMonitorAware)) {
-        const DWORD error = GetLastError();
+    if (!r.setOk) {
         Log::get().note("native resolution: on, but SetProcessDpiAwarenessContext failed (Win32 %lu); the game stays %s.",
-                        static_cast<unsigned long>(error), nativeres::awarenessName(before));
+                        static_cast<unsigned long>(r.setError), nativeres::awarenessName(r.before));
         return;
     }
     Log::get().note("native resolution: on: the game is now %s (was %s), so its window and back buffer take the "
                     "display's own size. The game had %u top-level window(s) (%u visible) already; a window made before "
                     "this keeps Windows' scaling (the first-frame line below says which the game window is).",
-                    nativeres::awarenessName(processAwareness(u)), nativeres::awarenessName(before), windows.all,
-                    windows.visible);
+                    nativeres::awarenessName(r.after), nativeres::awarenessName(r.before), r.windows.all,
+                    r.windows.visible);
 }
 
 void nativeResolutionNoteWindow(void* hwnd) {

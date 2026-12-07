@@ -944,9 +944,9 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
             edvr::oculusRouteInstallEarly(true);
             loaderPhase();
             edvr::inputGateInstallEarly();
-            // The flat game's native resolution: the executable's screen-query imports, so ED-UP starts (and sets the flat
-            // game's DPI awareness) before Elite measures the monitor. Pointer swaps only, the game process only.
-            edvr::nativeResolutionInstallEarly();
+            // The flat game's native resolution: the executable's screen-query imports, so flat DPI awareness is set
+            // before Elite measures the monitor without pulling full ED-UP start-up earlier. Pointer swaps only, game process only.
+            edvr::nativeResolutionInstallEarly(g_moduleDir ? g_moduleDir->c_str() : nullptr);
             // The VR Supersampling hold's hooks (vr_ssaa_hold.h): pure memory reads and writes, the build gate first. In a
             // process whose main module is not EliteDangerous64.exe (the installer, say) the resolver resolves nothing, so they
             // refuse silently; on an unknown build of the game they wait for the signature resolve, which never runs here

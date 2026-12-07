@@ -1682,7 +1682,7 @@ if not exist "%OBJ%\nativeres" mkdir "%OBJ%\nativeres"
     "tools\native_resolution_test\native_resolution_test.cpp" ^
     /link /INCREMENTAL:NO
 if errorlevel 1 ( echo [edup] ERROR: native_resolution_test build failed & exit /b 1 )
-"%OBJ%\nativeres\native_resolution_test.exe" --self-test || exit /b 1
+"%OBJ%\nativeres\native_resolution_test.exe" --self-test "%ROOT%" || exit /b 1
 exit /b 0
 
 :rig_skin_ledger_test
