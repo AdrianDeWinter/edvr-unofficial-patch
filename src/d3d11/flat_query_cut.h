@@ -109,7 +109,8 @@ public:
     }
 
     bool fellBack(FlatQuery q) const noexcept { return cells_[static_cast<unsigned>(q)].fellBack; }
-    // For a rig, and for a diagnostic that wants every question asked.
+    // For a missing hook, a rig, or a diagnostic that wants one or every question asked.
+    void fallBack(FlatQuery q) noexcept { cells_[static_cast<unsigned>(q)].fellBack = true; }
     void fallBackAll() noexcept { for (Cell& c : cells_) c.fellBack = true; }
     void reset() noexcept { *this = FlatQueryCutT{}; }
 

@@ -328,6 +328,7 @@ void flatQueryGameColorTargets(ID3D11DeviceContext* ctx, ID3D11RenderTargetView*
 void flatOmNoteBlend(ID3D11BlendState* state, const float factor[4], unsigned int mask);
 void flatOmNoteGameBlend(ID3D11BlendState* state, const float factor[4], unsigned int mask);
 void flatOmNoteDepthState(ID3D11DepthStencilState* state);
+void flatOmForgetDepthState();
 void flatOmNoteTargets(unsigned n, ID3D11RenderTargetView* const* rtvs);
 void flatOmForget();
 void engineVelocityFlatLazy(bool on) noexcept;

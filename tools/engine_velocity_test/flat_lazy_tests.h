@@ -1180,21 +1180,52 @@ inline bool opaqueDepthlessScene(const Harness& h, std::string* why) {
         e.producer("opaque depthless (flat): read-only EQUAL opaque draw stays substituted");
         e.gameSetDepthState(g.depthState.Get(), 0);
         e.producer("opaque depthless (flat): depth-writing opaque draw substitutes again");
+        // Internal work changing depth state without moving BindSlot::DepthStencil: flatOmForgetDepthState clears
+        // the cached state so the next slowPath asks OMGetDepthStencilState without tripping a false fallback.
+        e.otherDraw("opaque depthless (flat): flush before simulated internal depth change");
+        e.gameSetDepthStateUnhooked(depthDisabled.Get(), 0);
+        edvr::flatOmForgetDepthState();
+        edvr::flatQueryCut().beginFrame(0);
+        e.declinedProducer("opaque depthless (flat): after flatOmForgetDepthState, live depth-off state is read and declined");
+        e.gameSetDepthStateUnhooked(g.depthState.Get(), 0);
+        edvr::flatOmForgetDepthState();
+        e.producer("opaque depthless (flat): after internal restore and forget, depth-writing draw substitutes again");
+        const edvr::FlatQueryCounts afterForget = edvr::flatQueryCut().take();
+        if (afterForget.fellBack & (1u << static_cast<unsigned>(edvr::FlatQuery::DepthState))) {
+            if (why) *why = "opaque depthless (flat): flatOmForgetDepthState tripped a false DepthState fallback";
+            return false;
+        }
+        // Missing depthHook (DepthState fallen back up front): DrawCache is bypassed on keyed draws so an unhooked
+        // depth-state change cannot slip past a hot cache, and the 30 s summary reports the bypass count.
+        e.otherDraw("opaque depthless (flat): flush before fallen-back run");
+        edvr::flatQueryCut().fallBack(edvr::FlatQuery::DepthState);
+        e.producer("opaque depthless (flat, fallen back): depth-writing draw runs slowPath and leaves evGen=0");
+        e.gameSetDepthStateUnhooked(depthDisabled.Get(), 0);
+        e.declinedProducer("opaque depthless (flat, fallen back): unhooked depth-off draw is caught despite hot DrawCache");
+        e.gameSetDepthStateUnhooked(g.depthState.Get(), 0);
         e.present();
         g.endFrame(true);
+        edvr::flatQueryCut().reset();
         if (!e.ok) { if (why) *why = e.why; return false; }
         const std::string line = lifecycle_tests::lastLine("engine motion: flat keyed draws that write no depth", mark);
-        if (line.empty() || lifecycle_tests::number(line, "): ") != 2) {
-            if (why) *why = "opaque depthless (flat): expected 2 depthless declines in summary, got: " + line;
+        if (line.empty() || lifecycle_tests::number(line, "): ") != 4) {
+            if (why) *why = "opaque depthless (flat): expected 4 depthless declines in summary, got: " + line;
+            return false;
+        }
+        const std::string bypassLine = lifecycle_tests::lastLine("engine motion: flat depth-stencil shortcut fell back; bypassed DrawCache on", mark);
+        if (bypassLine.empty() || lifecycle_tests::number(bypassLine, "bypassed DrawCache on ") < 2) {
+            if (why) *why = "opaque depthless (flat): expected >=2 DrawCache bypasses in summary, got: " + bypassLine;
             return false;
         }
     }
 
-    // VR profile: opaque blend (nullptr), depth-writing draw followed by depth-state-only change to depthless.
+    // VR profile: opaque blend (nullptr), depth-writing draw followed by depth-state-only change to depthless,
+    // plus missing-depthHook fallback catching an unhooked depth change past a hot DrawCache.
     {
         lifecycle_fake::g_hookLive = true;
         edvr::g_clockForTest = &lifecycle_fake::fakeClock;
         edvr::g_runtimeProfile = edvr::RuntimeProfile::Vr;
+        edvr::flatQueryCut().reset();
         Game g(h);
         g.setup();
         SceneCleanup cleanup(g.ctx);
@@ -1217,11 +1248,23 @@ inline bool opaqueDepthlessScene(const Harness& h, std::string* why) {
         g.setDepthState(depthReadEqual.Get(), 0);
         edvr::engineVelocityBeforeDraw(g.ctx, true);
         const bool subEqual = edvr::engineVelocityDrawSubstituted();
+        // Simulate missing depthHook in VR: DepthState falls back up front, so an unhooked depth-off change
+        // bypasses DrawCache and is still declined.
+        edvr::flatQueryCut().fallBack(edvr::FlatQuery::DepthState);
+        g.setDepthState(g.depthState.Get(), 0);
+        edvr::engineVelocityBeforeDraw(g.ctx, true);
+        const bool subBeforeUnhooked = edvr::engineVelocityDrawSubstituted();
+        g.ctx->OMSetDepthStencilState(depthDisabled.Get(), 0);
+        edvr::engineVelocityBeforeDraw(g.ctx, true);
+        const bool subAfterUnhooked = edvr::engineVelocityDrawSubstituted();
         g.endFrame();
+        edvr::flatQueryCut().reset();
         edvr::g_runtimeProfile = edvr::RuntimeProfile::Flat;
         if (subGreater) { if (why) *why = "opaque depthless (VR): read-only GREATER opaque draw was substituted"; return false; }
         if (psAfterDecline.Get() != g.ps.Get()) { if (why) *why = "opaque depthless (VR): declined draw did not restore the game's pixel shader"; return false; }
         if (!subEqual) { if (why) *why = "opaque depthless (VR): read-only EQUAL opaque draw was declined"; return false; }
+        if (!subBeforeUnhooked) { if (why) *why = "opaque depthless (VR, fallen back): baseline depth-writing draw was not substituted"; return false; }
+        if (subAfterUnhooked) { if (why) *why = "opaque depthless (VR, fallen back): unhooked depth-off draw slipped past hot DrawCache"; return false; }
     }
     return true;
 }

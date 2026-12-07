@@ -472,6 +472,7 @@ struct DrawStats {
     uint64_t overlayCopies = 0, overlayBytes = 0, overlayGuardedDraws = 0;
     uint64_t overlayDeclinedState = 0, overlayDeclinedCreate = 0, overlayDeclinedShader = 0;
     uint64_t depthlessDeclined = 0, depthlessVs = 0, depthlessPs = 0;   // keyed draws that write no depth, drawn as the game's (depthWritesOff)
+    uint64_t depthFallbackCacheBypasses = 0;   // keyed draws that bypassed DrawCache after FlatQuery::DepthState fell back
     const char* blendRefusedWhy = nullptr;
     uint64_t viewsAsked = 0, viewsGiven = 0;
     // Why a view request was refused, first failing test: the emit side stood
@@ -938,12 +939,7 @@ struct HookDepthState {
     bool valid = false;
 };
 HookDepthState g_hookDepthState;
-struct DepthStateMemo {
-    Ptr<ID3D11DepthStencilState> state;
-    uint32_t gen = 0;
-    bool valid = false;
-};
-DepthStateMemo g_depthStateMemo;
+HookDepthState g_depthStateMemo;
 struct HookBlend {
     Ptr<ID3D11BlendState> state;
     float factor[4] = {1.f, 1.f, 1.f, 1.f};
@@ -2869,6 +2865,9 @@ void summaryLocked(uint64_t now, ID3D11DeviceContext* ctx) {
         Log::get().note("engine motion: %skeyed draws that write no depth, drawn as the game's (their slot would not be the depth's surface): %llu, "
                         "last vs %016llX ps %016llX.",
                         runtimeFlatProfile() ? "flat " : "", u(g_draw.depthlessDeclined), u(g_draw.depthlessVs), u(g_draw.depthlessPs));
+    if (g_draw.depthFallbackCacheBypasses)
+        Log::get().note("engine motion: %sdepth-stencil shortcut fell back; bypassed DrawCache on %llu keyed draws (re-asking OMGetDepthStencilState).",
+                        runtimeFlatProfile() ? "flat " : "", u(g_draw.depthFallbackCacheBypasses));
     if (g_draw.selfMarkSeen || g_draw.selfMarkBinds)
         Log::get().note("engine motion: self-marking pixel shaders at the draw path: %llu draws seen, %llu with no "
                         "eye attributable (not the eye's colour at slot 0, and the depth probe named none), %llu "
@@ -2952,7 +2951,7 @@ void clearLocked() {
     g_gameBlendMemo = GameBlendMemo{};   // a held reference to the game's blend state must not outlive the session
     g_hookGameBlend = HookBlend{};
     g_hookDepthState = HookDepthState{};
-    g_depthStateMemo = DepthStateMemo{};
+    g_depthStateMemo = HookDepthState{};
     g_stateAnswers = StateAnswerCache{};
     g_keptMemo = KeptMemo{};
     g_sourceDepthMemo = SourceDepthMemo{};
@@ -2989,7 +2988,7 @@ void flatOmForget() {
     g_hookBlend = HookBlend{};
     g_hookGameBlend = HookBlend{};
     g_hookDepthState = HookDepthState{};
-    g_depthStateMemo = DepthStateMemo{};
+    g_depthStateMemo = HookDepthState{};
     g_hookTargets = HookTargets{};
 }
 
@@ -3015,7 +3014,13 @@ void flatOmNoteDepthState(ID3D11DepthStencilState* state) {
     g_hookDepthState.state = state;
     g_hookDepthState.gen = bindingGeneration(BindSlot::DepthStencil);
     g_hookDepthState.valid = true;
-    g_depthStateMemo = DepthStateMemo{};
+    g_depthStateMemo = HookDepthState{};
+}
+
+void flatOmForgetDepthState() {
+    g_hookDepthState = HookDepthState{};
+    g_depthStateMemo = HookDepthState{};
+    cache.evGen = 0;
 }
 
 void flatOmNoteTargets(unsigned n, ID3D11RenderTargetView* const* rtvs) {
@@ -3557,7 +3562,7 @@ void engineVelocityFlatFrameEnd() noexcept {
     if (g_flatPending.load(std::memory_order_relaxed)) return;   // still bound: the flush is owed first, and does this
     g_flatGame = FlatGame{};
     g_gameBlendMemo = GameBlendMemo{};
-    g_depthStateMemo = DepthStateMemo{};
+    g_depthStateMemo = HookDepthState{};
     g_keptMemo = KeptMemo{};
     g_sourceDepthMemo = SourceDepthMemo{};
     g_flatDomainVerifiedMask = 0;
@@ -3571,7 +3576,7 @@ void engineVelocityFlatAbandon() noexcept {
     g_anyBound.store(false, std::memory_order_release);
     g_flatGame = FlatGame{};
     g_gameBlendMemo = GameBlendMemo{};
-    g_depthStateMemo = DepthStateMemo{};
+    g_depthStateMemo = HookDepthState{};
     g_keptMemo = KeptMemo{};
     g_sourceDepthMemo = SourceDepthMemo{};
     g_flatDomainCtx1 = FlatDomainCtx1Cache{};
@@ -3680,10 +3685,16 @@ void beforeDrawSlow(ID3D11DeviceContext* ctx, bool rtv0Eye) {
     // is a few compares and is not clocked.
     emcpu::Scope drawSide(emcpu::kDraw);
     std::lock_guard<std::recursive_mutex> lock(g_mutex);
-    if (live.load(std::memory_order_acquire)) slowPath(ctx, rtv0Eye);
-    // Once FlatQuery::DepthState has fallen back, an unhooked path is changing depth-stencil state without moving
-    // BindSlot::DepthStencil, so DrawCache cannot skip slowPath on bindingEvKeyGeneration() alone.
-    if (runtimeFlatProfile() && flatQueryCut().fellBack(FlatQuery::DepthState)) cache.evGen = 0;
+    if (live.load(std::memory_order_acquire)) {
+        slowPath(ctx, rtv0Eye);
+        // Once FlatQuery::DepthState has fallen back (from a sampled mismatch or a missing OMSetDepthStencilState hook),
+        // depth-stencil state can change without moving BindSlot::DepthStencil, so DrawCache cannot skip slowPath on
+        // bindingEvKeyGeneration() alone.
+        if (flatQueryCut().fellBack(FlatQuery::DepthState)) {
+            cache.evGen = 0;
+            ++g_draw.depthFallbackCacheBypasses;
+        }
+    }
     g_draw.slowTicks += static_cast<uint64_t>(qpcNow() - t0);
 }
 
