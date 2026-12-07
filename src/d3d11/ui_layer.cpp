@@ -4854,6 +4854,7 @@ void uiLayerConfigure(Config& cfg) {
     // with the back-offs they were waiting out): the player asked.
     if (g_keyNoted && (text != g_keyText || target != g_target)) {
         g_stoodDown = false;
+        g_eyeStoodDown = false;
         g_crispStoodDown = false;
         g_weaponsStoodDown = false;
         g_flatBackOffUntilMs = g_crispBackOffUntilMs = g_weaponsBackOffUntilMs = g_layerBackOffUntilMs = 0;

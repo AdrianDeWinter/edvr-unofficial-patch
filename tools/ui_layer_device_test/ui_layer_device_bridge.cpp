@@ -434,10 +434,26 @@ const char* vrLayerStandDownBacksOffAndRearms(ID3D11DeviceContext* ctx) {
     g_backOffSkewMs += 60000;
     uiLayerFrameBoundary(ctx);
     const bool stayedSwapped = g_stoodDown && g_eyeStoodDown;
-    g_eyeStoodDown = false;
+    if (!stayedSwapped) {
+        g_eyeStoodDown = false;
+        g_stoodDown = false;
+        refreshLive();
+        return "swapped-eye stand-down re-armed on a blind timer instead of waiting for render-mode edge";
+    }
+    // Live fix.ui_quality toggle clears g_eyeStoodDown immediately (before the next frame boundary),
+    // so a subsequent transient standDown arms the back-off timer normally.
+    Config& cfg = Config::get();
+    cfg.set("fix.ui_quality", "off");
+    uiLayerConfigure(cfg);
+    cfg.set("fix.ui_quality", "100");
+    uiLayerConfigure(cfg);
+    if (g_stoodDown || g_eyeStoodDown) return "fix.ui_quality toggle did not clear g_eyeStoodDown immediately";
+    standDown("transient fault right after toggle");
+    const bool armedAfterToggle = g_stoodDown && !g_eyeStoodDown && g_layerBackOffUntilMs != 0;
+    g_layerBackOffUntilMs = 0;
     g_stoodDown = false;
     refreshLive();
-    if (!stayedSwapped) return "swapped-eye stand-down re-armed on a blind timer instead of waiting for render-mode edge";
+    if (!armedAfterToggle) return "transient standDown after toggle did not arm back-off timer";
     return nullptr;
 }
 
