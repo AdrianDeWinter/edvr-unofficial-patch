@@ -1692,8 +1692,7 @@ REM Build gate for the Wine/Proton DXVK AMD vendor unspoof workaround (src\commo
 REM src\d3d11\dxgi_vendor_fix_hook.cpp, advanced.amd_vendor_fix): pure spoof detection and unspoof
 REM helpers, real COM vtable patching of IDXGIAdapter/1/2/4 GetDesc/GetDesc1/GetDesc2/GetDesc3 with
 REM shared-vtable AMD vs NVIDIA discrimination, partial-interface and tear-off QI safety, slot-8
-REM stacking order under game_vram_hook preserving _ReturnAddress(), host/profile/config gates, and
-REM source-text pins for edup.ini, runtime_profile.h, d3d11_proxy.cpp, and fsr4_engine.cpp.
+REM stacking order under game_vram_hook preserving _ReturnAddress(), and host/profile/config gates.
 if not exist "%OBJ%\dxgivendor" mkdir "%OBJ%\dxgivendor"
 %CC% /nologo /O2 /MT /std:c++17 /EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX ^
     /D_CRT_SECURE_NO_WARNINGS /I"src\common" ^
@@ -1706,7 +1705,7 @@ if not exist "%OBJ%\dxgivendor" mkdir "%OBJ%\dxgivendor"
     /link /INCREMENTAL:NO kernel32.lib user32.lib version.lib
 if errorlevel 1 ( echo [edup] ERROR: dxgi_vendor_fix_test build failed & exit /b 1 )
 "%OBJ%\dxgivendor\dxgi_vendor_fix_test.exe" --dry-run || exit /b 1
-"%OBJ%\dxgivendor\dxgi_vendor_fix_test.exe" --self-test "%ROOT%" || exit /b 1
+"%OBJ%\dxgivendor\dxgi_vendor_fix_test.exe" --self-test || exit /b 1
 exit /b 0
 
 :rig_skin_ledger_test

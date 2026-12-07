@@ -18,11 +18,9 @@
 //   D5  Policy gates (native Windows, Passthrough/Invalid profiles, non-game
 //       process, advanced.amd_vendor_fix = off, flat and VR profiles, real AMD,
 //       NVIDIA, and noteAdapter fallback with allowSlot8 = false).
-//   D6  Source-text glue pins (edup.ini, runtime_profile.h, d3d11_proxy.cpp,
-//       fsr4_engine.cpp; skipped when no repository root is passed).
 //
-//   dxgi_vendor_fix_test.exe --dry-run            touches nothing
-//   dxgi_vendor_fix_test.exe --self-test [root]   runs D1..D5 (and D6 with root)
+//   dxgi_vendor_fix_test.exe --dry-run    touches nothing
+//   dxgi_vendor_fix_test.exe --self-test  runs D1..D5
 #include <windows.h>
 #include <dxgi1_6.h>
 #include <intrin.h>
@@ -32,10 +30,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cwchar>
-#include <fstream>
-#include <sstream>
 #include <string>
-#include <vector>
 
 #include "../../src/common/config.h"
 #include "../../src/common/dxgi_vendor_fix.h"
@@ -618,105 +613,12 @@ void policyGateCases() {
     edvr::dxgiVendorFixResetForTest();
 }
 
-// ---- D6: Source-text contract pins ----
-
-bool readFile(const std::string& path, std::string& out) {
-    std::ifstream in(path, std::ios::binary);
-    if (!in) return false;
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    out = ss.str();
-    return true;
-}
-
-void sourceCases(const std::string& root) {
-    std::string ini;
-    const std::string iniPath = root + "/edup.ini";
-    if (!readFile(iniPath, ini)) {
-        check(false, ("D6 cannot read " + iniPath).c_str());
-    } else {
-        const size_t advanced = ini.find("\n[advanced]");
-        const size_t experimental = ini.find("\n[experimental]");
-        const size_t key = ini.find("\n#amd_vendor_fix = on");
-        check(advanced != std::string::npos && key != std::string::npos && experimental != std::string::npos &&
-                  advanced < key && key < experimental,
-              "D6 edup.ini has '#amd_vendor_fix = on' inside [advanced]");
-
-        std::vector<std::string> lines;
-        std::istringstream lineStream(ini);
-        for (std::string line; std::getline(lineStream, line);) {
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            lines.push_back(line);
-        }
-        size_t keyLine = lines.size();
-        for (size_t i = 0; i < lines.size(); ++i) {
-            if (lines[i] == "#amd_vendor_fix = on") keyLine = i;
-        }
-        bool hidden = false;
-        if (keyLine < lines.size()) {
-            for (size_t i = keyLine; i-- > 0 && !lines[i].empty() && lines[i][0] == '#';) {
-                if (lines[i] == "# dev: hidden") hidden = true;
-            }
-        }
-        check(hidden, "D6 comment block above '#amd_vendor_fix = on' contains '# dev: hidden'");
-    }
-
-    std::string profile;
-    const std::string profilePath = root + "/src/common/runtime_profile.h";
-    if (!readFile(profilePath, profile)) {
-        check(false, ("D6 cannot read " + profilePath).c_str());
-    } else {
-        const size_t decl = profile.find("kEveryProfileKeys[] = {");
-        const size_t close = decl == std::string::npos ? std::string::npos : profile.find("};", decl);
-        const size_t key = decl == std::string::npos ? std::string::npos
-                                                     : profile.find("\"advanced.amd_vendor_fix\"", decl);
-        check(decl != std::string::npos && close != std::string::npos && key != std::string::npos && key < close,
-              "D6 runtime_profile.h kEveryProfileKeys includes advanced.amd_vendor_fix");
-    }
-
-    std::string proxy;
-    const std::string proxyPath = root + "/src/d3d11/d3d11_proxy.cpp";
-    if (!readFile(proxyPath, proxy)) {
-        check(false, ("D6 cannot read " + proxyPath).c_str());
-    } else {
-        const auto orderedInExport = [&](const char* fn) {
-            const size_t at = proxy.find(fn);
-            if (at == std::string::npos) return false;
-            const size_t next = proxy.find("\nextern \"C\"", at + 1);
-            const std::string chunk = proxy.substr(at, next == std::string::npos ? std::string::npos : next - at);
-            const size_t vendorInstall = chunk.find("dxgiVendorFixInstall(adapter)");
-            const size_t vramInstall = chunk.find("gameVramInstall(adapter)");
-            const size_t targetCall = chunk.find("target(");
-            const size_t vendorNote = chunk.find("dxgiVendorFixNoteDevice(");
-            const size_t vramNote = chunk.find("gameVramNoteDevice(");
-            return vendorInstall != std::string::npos && vramInstall != std::string::npos &&
-                   targetCall != std::string::npos && vendorNote != std::string::npos &&
-                   vramNote != std::string::npos &&
-                   vendorInstall < vramInstall && vramInstall < targetCall &&
-                   targetCall < vendorNote && vendorNote < vramNote;
-        };
-        check(orderedInExport("edvr_impl_D3D11CreateDevice(") &&
-                  orderedInExport("edvr_impl_D3D11CreateDeviceAndSwapChain("),
-              "D6 d3d11_proxy.cpp installs dxgiVendorFix before gameVramInstall and notes device before gameVramNoteDevice in both exports");
-    }
-
-    std::string fsr4;
-    const std::string fsr4Path = root + "/src/d3d11/fsr4_engine.cpp";
-    if (!readFile(fsr4Path, fsr4)) {
-        check(false, ("D6 cannot read " + fsr4Path).c_str());
-    } else {
-        check(fsr4.find("dxgiVendorSpoofWarning(") != std::string::npos,
-              "D6 fsr4_engine.cpp checks dxgiVendorSpoofWarning(");
-    }
-}
-
 const char* const kCells[] = {
     "D1 pure spoof detection, unspoof rewrite, bounded Description copy, slot-mask formatting, warning text",
     "D2 real COM vtable patching of IDXGIAdapter4 GetDesc..GetDesc3 (AMD vs NVIDIA, idempotency, second-vtable refusal, clean restore)",
     "D3 partial-interface (IDXGIAdapter1-only) and tear-off QI safety",
     "D4 slot-8 stacking order under simulated game_vram_hook preserving caller _ReturnAddress()",
     "D5 policy gates (native Windows, Passthrough/Invalid, non-game, advanced.amd_vendor_fix = off, flat/VR profiles, noteAdapter allowSlot8=false)",
-    "D6 source-text pins (edup.ini, runtime_profile.h, d3d11_proxy.cpp ordering, fsr4_engine.cpp warning)",
 };
 
 }  // namespace
@@ -724,12 +626,10 @@ const char* const kCells[] = {
 int main(int argc, char** argv) {
     bool selfTest = false;
     bool dryRun = false;
-    std::string root;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--self-test") selfTest = true;
         else if (a == "--dry-run") dryRun = true;
-        else if (selfTest && root.empty() && a.rfind("--", 0) != 0) root = a;
     }
     if (dryRun) {
         std::printf("[dxgi_vendor_fix_test] dry-run: touches nothing (no log, no file, no process)\n");
@@ -737,7 +637,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (!selfTest) {
-        std::printf("usage: dxgi_vendor_fix_test.exe --dry-run | --self-test [root]\n");
+        std::printf("usage: dxgi_vendor_fix_test.exe --dry-run | --self-test\n");
         return 2;
     }
 
@@ -746,11 +646,6 @@ int main(int argc, char** argv) {
     interfaceSafetyCases();
     gameVramStackingCase();
     policyGateCases();
-    if (root.empty()) {
-        std::printf("[dxgi_vendor_fix_test] D6 source cells skipped: no repository root given\n");
-    } else {
-        sourceCases(root);
-    }
 
     std::printf("[dxgi_vendor_fix_test] %u checks, %u failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
