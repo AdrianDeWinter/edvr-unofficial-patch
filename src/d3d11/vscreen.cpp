@@ -37,6 +37,7 @@
 #include "billboard_fix.h"
 #include "binding_shadow.h"
 #include "flat_issue_epoch.h"
+#include "flat_query_cut.h"
 #include "panel_curve.h"
 #include "screen_motion.h"
 #include "weapon_motion.h"
@@ -3371,11 +3372,16 @@ void STDMETHODCALLTYPE hookedSetPredication(ID3D11DeviceContext* self, ID3D11Pre
 void STDMETHODCALLTYPE hookedOMSetDepthStencilState(ID3D11DeviceContext* self, ID3D11DepthStencilState* state, UINT ref) {
     if (g_flatComputeInternal) {
         g_state->realOMSetDepthStencilState(self, state, ref);
-        if (!foreignContext(self)) flatOmNoteDepthState(state);
+        // The shadow does not move during internal work; forget the cached depth state rather than stamping the game's generation.
+        if (!foreignContext(self)) flatOmForgetDepthState();
         return;
     }
     if (!foreignContext(self)) {
         if (flatIssueEpochNoteDepthState(state)) flatIssueEpochBumpDepth();
+        if (bindShadowsSkipped(g_aaOffDraw.load(std::memory_order_relaxed), engineVelocityLiveNow()))
+            g_shadowsSkipped.store(true, std::memory_order_relaxed);
+        else
+            bindingSet(BindSlot::DepthStencil, state);
         flatOmNoteDepthState(state);
     }
     g_state->realOMSetDepthStencilState(self, state, ref);
@@ -7104,6 +7110,7 @@ void vScreenFrameBoundary() {
         !bindShadowsSkipped(g_aaOffDraw.load(std::memory_order_relaxed), engineVelocityLiveNow())) {
         bindingInvalidate(BindSlot::VsSrv33);
         bindingInvalidate(BindSlot::Blend);
+        bindingInvalidate(BindSlot::DepthStencil);
         g_shadowsSkipped.store(false, std::memory_order_relaxed);
     }
     // The quad probe's readback: a capture taken a few frames ago is decoded
@@ -8177,6 +8184,7 @@ void installVScreenFixes(ID3D11Device* device, HookMode mode) {
     const bool issueHooks = depthHook && gsHook && hsHook && dsHook && predicateHook && cb1Hook &&
         copy1Hook && update1Hook && discardResourceHook && discardViewHook && swapHook;
     if (!issueHooks) flatIssueEpochFreeze();
+    if (!depthHook) flatQueryCut().fallBack(FlatQuery::DepthState);
     Log::get().note("flat geometry issue reuse hooks: prefix=%zu depth=%u gs=%u hs=%u ds=%u predicate=%u vs-cb1=%u copy1=%u update1=%u discard-resource=%u discard-view=%u swap=%u frozen=%u",
                     s.hook.executablePrefix(), depthHook ? 1u : 0u, gsHook ? 1u : 0u, hsHook ? 1u : 0u, dsHook ? 1u : 0u,
                     predicateHook ? 1u : 0u, cb1Hook ? 1u : 0u, copy1Hook ? 1u : 0u, update1Hook ? 1u : 0u,
