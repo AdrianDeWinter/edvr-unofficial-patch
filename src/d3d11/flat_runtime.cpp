@@ -1091,8 +1091,8 @@ static void retireDomainCandidate(State& s,State::DomainCandidate& candidate) {
     s.foregroundRetiredCaptureStats.add(candidate.motion.stats());
     candidate=State::DomainCandidate{};
 }
-static State::DomainCandidate* observeDomainCandidate(State& s,const void* depth) {
-    const auto found=s.foregroundRoute.observe(depth,s.prefix.frame);
+static State::DomainCandidate* observeDomainCandidate(State& s,const void* depth,uint32_t width,uint32_t height) {
+    const auto found=s.foregroundRoute.observe(depth,s.prefix.frame,width,height);
     if(found.slot<0)return nullptr;
     auto& candidate=s.foregroundCandidates[found.slot];
     if(found.created)retireDomainCandidate(s,candidate);
@@ -5280,6 +5280,23 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
         reportHdrProjectionCapture(s,"frame-end");s.hdrProjectionCapture.finishFrame();
         if(s.hdrProjectionCapture.exhausted())reportHdrProjectionCapture(s,"budget-complete");
     }
+    // Evict stale foreground depth candidates (old supersampling sizes past the grace window,
+    // or untouched past the idle limit) so old-resolution game depth textures and their motion
+    // maps are released promptly without churning intermittent native-size depths.
+    {
+        const uint32_t activeW=s.haveResolvePlan?s.plannedResolve.renderWidth:0u;
+        const uint32_t activeH=s.haveResolvePlan?s.plannedResolve.renderHeight:0u;
+        const uint32_t outputW=d.Width;
+        const uint32_t outputH=d.Height;
+        engineVelocityNoteFlatOutputExtent(outputW, outputH);
+        s.foregroundRoute.evict(frame,activeW,activeH,outputW,outputH,[&](const FlatDomainDepthRoute<State::kDomainCandidateCap>::Evicted& ev) {
+            retireDomainCandidate(s,s.foregroundCandidates[ev.slot]);
+            Log::get().note("flat foreground candidate: evicted slot %u depth %p (%ux%u) at frame %llu (%s; age %llu, active %ux%u).",
+                static_cast<unsigned>(ev.slot),ev.depth,ev.width,ev.height,static_cast<unsigned long long>(frame),
+                ev.reason==FlatDepthEvictReason::Idle?"idle":"size-mismatch",
+                static_cast<unsigned long long>(ev.age),activeW,activeH);
+        });
+    }
     if (s.work != FlatWork::Paused) s.prefix = FlatRuntimePrefix{};
     s.prefix.frame = frame + 1;
     s.prefix.temporalOff = temporalOff;   // the frame's one GuiFocus read, as the treatment at the copy asks it (flatRuntimeMapTemporalOff)
@@ -7583,7 +7600,7 @@ FlatRuntimeDrawScope::FlatRuntimeDrawScope(ID3D11DeviceContext* context, uint32_
     // still the pixel's. A draw that cannot write depth changes no surface.
     const bool nativeDepthExtent=k.depthWidth==s.prefix.width && k.depthHeight==s.prefix.height;
     if(s.engine!=FlatMonoResolveMode::Taa && s.work==FlatWork::Full && k.depth && (sceneExtent || nativeDepthExtent)) {
-        auto* candidate=observeDomainCandidate(s,k.depth);
+        auto* candidate=observeDomainCandidate(s,k.depth,k.depthWidth,k.depthHeight);
         domainProtectedOverlay=overlayPlanned && d.overlayProtected && !d.effectiveDepthWrite &&
             (!d.effectiveStencilWrite || effectiveDepth.StencilWriteMask==0x04u);
         if(domainProtectedOverlay) {

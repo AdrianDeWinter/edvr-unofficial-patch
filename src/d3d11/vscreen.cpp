@@ -7155,7 +7155,9 @@ void vScreenFrameBoundary() {
             vscreenFootprintFrameBoundary(g_state->ownerCtx, onFoot);
         });
         tkScreenMotion.run([&] { screenMotionFrameBoundary(g_state->ownerCtx); });
-        tkEngineVelocity.run([&] { engineVelocityFrameBoundary(g_state->ownerCtx); });
+        // presentFrameBoundary() already called engineVelocityNotePresentFrame() with the upcoming frame, so pass
+        // clockAlreadyAdvanced=true so flat marker-plane eviction evaluates against the frame whose draws just ran.
+        tkEngineVelocity.run([&] { engineVelocityFrameBoundary(g_state->ownerCtx, /*clockAlreadyAdvanced=*/true); });
         // Planet patch motion's stamp and 5 s census line (celestial_motion.h): the stamp pairs each eye's frames, and the pass's
         // consumer for a frame has run by the time this does, as every consumer of the frame's draws has.
         tkCelestialMotion.run([&] { celestialMotionFrameBoundary(); });
