@@ -1039,6 +1039,7 @@ static void fillVehicleFrame(FlatMonoResolveFrame& f) {
     bool onFoot=false;
     const bool known=journalFlatOnFoot(&onFoot);
     g_vehicleGateSeen=vframe::gate(known,onFoot);
+    f.onFootKnown=known && onFoot;
     f.vehicleFrame=false;
     if(g_vehicleGateSeen!=vframe::Gate::kOn)return;
     VehicleFrameRead frame;
