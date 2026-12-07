@@ -487,13 +487,13 @@ void loadLauncherSettings() {
 
 void showLauncherSettingsFolder() {
     if (g.screen != Screen::Settings || g.settingsFolder.empty()) return;
-    if (openFolderInFileManager(g.window, g.settingsFolder)) return;
-
-    std::wstring message = tr(L"Could not open the settings folder. You can open this path in your file manager:");
-    message += L"\n\n" + fromUtf8(hostPathFor(g.settingsFolder));
-    const std::wstring title = tr(L"Open settings folder");
-    refreshLauncherSettingsFolder();
-    MessageBoxW(g.window, message.c_str(), title.c_str(), MB_OK | MB_ICONWARNING);
+    openFolderFromGui(g.settingsFolder, [folder = g.settingsFolder]() {
+        std::wstring message = tr(L"Could not open the settings folder. You can open this path in your file manager:");
+        message += L"\n\n" + fromUtf8(hostPathFor(folder));
+        const std::wstring title = tr(L"Open settings folder");
+        refreshLauncherSettingsFolder();
+        MessageBoxW(g.window, message.c_str(), title.c_str(), MB_OK | MB_ICONWARNING);
+    });
 }
 
 std::wstring launcherPresetName() {

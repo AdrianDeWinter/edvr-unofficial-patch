@@ -87,9 +87,10 @@ struct SettingRow {
 // Every setting, in the order the ini defines them, grouped by section.
 const std::vector<SettingDef>& settingDefs();
 
-// The existing per-install mirror, or the folder supplying unmigrated settings.
-// A custom launcher data root disables legacy fallback. An empty result means
-// there is no folder to open. This lookup never writes settings or directories.
+// The folder to open. An existing mirror takes precedence because it holds
+// presets and receives writes. A custom launcher data root confines this lookup
+// to that mirror even when the editor reads legacy settings outside it.
+// An empty result means there is no folder to open. This lookup never writes.
 std::wstring settingsFolderFor(const std::wstring& gameDir, const std::wstring& mirrorDir,
                                const std::string& profile, bool allowLegacyFallback);
 

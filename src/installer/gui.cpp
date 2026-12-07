@@ -20,7 +20,10 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cwctype>
+#include <functional>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -88,6 +91,7 @@ enum : int {
 };
 
 const UINT kMsgFirstScan = WM_APP + 1;
+constexpr UINT_PTR kTimerOpenFolder = 2002;
 
 #ifndef EDUP_LAUNCHER   // the launcher has no tip link
 const wchar_t* kTipUrl = L"https://ko-fi.com/seancharacterecho";
@@ -197,6 +201,9 @@ struct Gui {
     std::string  savedReport;      // the report Save logs showed, which the two buttons add a line to
     std::string  savedHostPath;    // the zip's path as the host sees it
     std::wstring savedFolder;      // the folder it went into, as Windows sees it
+    size_t reportRevision = 0;
+    std::future<bool> folderOpen;
+    std::function<void()> reportFolderOpenFailure;
 #ifdef EDUP_LAUNCHER
     HWND tabPlay = nullptr;
     HWND openSettingsFolder = nullptr;
@@ -427,6 +434,7 @@ LRESULT CALLBACK reportProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpara
 }
 
 void setReport(const std::string& utf8) {
+    ++g.reportRevision;
     setText(g.report, utf8);
     // Scrolled to the END: outcomes are appended below the plan, and the
     // pane is the only place they are said now -- the freshest line must
@@ -435,6 +443,40 @@ void setReport(const std::string& utf8) {
     SendMessageW(g.report, EM_SETSEL, static_cast<WPARAM>(len), static_cast<LPARAM>(len));
     SendMessageW(g.report, EM_SCROLLCARET, 0, 0);
     invalidateReportGutter();
+}
+
+void openFolderFromGui(const std::wstring& folder, std::function<void()> reportFailure) {
+    if (!runningUnderWine()) {
+        if (!openFolderInFileManager(g.window, folder)) reportFailure();
+        return;
+    }
+    if (g.folderOpen.valid()) return;
+    if (SetTimer(g.window, kTimerOpenFolder, 25, nullptr) != 0) {
+        try {
+            // Only the Wine handoff runs off-thread. It never accesses the window.
+            g.folderOpen = std::async(std::launch::async, [folder]() {
+                return openFolderInFileManager(nullptr, folder);
+            });
+            g.reportFolderOpenFailure = std::move(reportFailure);
+            return;
+        } catch (const std::exception&) {
+            KillTimer(g.window, kTimerOpenFolder);
+        }
+    }
+    reportFailure();
+}
+
+void finishFolderOpen() {
+    if (!g.folderOpen.valid() ||
+        g.folderOpen.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready) return;
+    KillTimer(g.window, kTimerOpenFolder);
+    auto reportFailure = std::move(g.reportFolderOpenFailure);
+    try {
+        if (g.folderOpen.get()) return;
+    } catch (const std::exception&) {
+        // An exception from the worker is a failed handoff too.
+    }
+    reportFailure();
 }
 
 // ---------------------------------------------------------------------------
@@ -1661,9 +1703,10 @@ void copySavedPath() {
 }
 
 void showSavedFolder() {
-    if (!openFolderInFileManager(g.window, g.savedFolder)) {
-        setReport(g.savedReport + "\r\nCould not open the folder. The zip is at " + g.savedHostPath + "\r\n");
-    }
+    openFolderFromGui(g.savedFolder, [revision = g.reportRevision, path = g.savedHostPath]() {
+        if (g.reportRevision == revision)
+            setReport(g.savedReport + "\r\nCould not open the folder. The zip is at " + path + "\r\n");
+    });
 }
 
 // One zip on the Desktop with the logs, the breadcrumbs, any fatal note, the
@@ -2289,11 +2332,17 @@ LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         case kMsgSettingsEdited:
             updateLauncherPresetManager();
             return 0;
+#endif
 
         case WM_TIMER:
+            if (wparam == kTimerOpenFolder) {
+                finishFolderOpen();
+                return 0;
+            }
+#ifdef EDUP_LAUNCHER
             if (launcherTimer(wparam)) return 0;
-            break;
 #endif
+            break;
 
         case kMsgFirstScan: {
 #ifdef EDUP_LAUNCHER
@@ -2410,6 +2459,8 @@ int runGui(HINSTANCE instance, const AppArgs& args) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
+    // Finish any pending Wine handoff and clean up its request after the window closes.
+    if (g.folderOpen.valid()) g.folderOpen.wait();
     ui::shutdown();
     CoUninitialize();
     return 0;
