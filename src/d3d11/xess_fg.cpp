@@ -13,6 +13,7 @@
 #include "../common/config.h"
 #include "../common/log.h"
 #include "../common/runtime_profile.h"
+#include "flat_compute_readback.h"   // FlatComputeInternalScope: bridge D3D11 copies and clears step past vscreen's hooks
 #include "flat_cpu_trace.h"   // the flat profile's XeSS-FG and XeLL spans (0x201-0x207)
 #include "xess_fg_presented.h"
 #include "xess_fg_debug_view.h"   // advanced.xess_fg_debug_view: the XeSS-FG debug view's pure logic
@@ -852,8 +853,10 @@ HRESULT plainPresent(Bridge& b, IDXGISwapChain* hidden, UINT syncInterval, UINT 
     ComPtr<ID3D11Texture2D> back, target;
     D3D11_TEXTURE2D_DESC source{};
     if (sourceBuffer(hidden, back, &source) && syncPlain(b, source.Width, source.Height, source.Format) &&
-        SUCCEEDED(b.plain->GetBuffer(0, IID_PPV_ARGS(target.GetAddressOf()))))
+        SUCCEEDED(b.plain->GetBuffer(0, IID_PPV_ARGS(target.GetAddressOf())))) {
+        FlatComputeInternalScope internal;
         b.context->CopyResource(target.Get(), back.Get());
+    }
     target.Reset();
     back.Reset();
     return b.plain->Present(syncInterval, presentFlagsFor(b, syncInterval, flags));
@@ -1124,6 +1127,7 @@ void tagUi(Bridge& b, ID3D12GraphicsCommandList* list) {
 // proxy buffer from an earlier frame).
 bool copyIn(Bridge& b, ID3D11Texture2D* back, const char** skipReason) {
     if (!b.shared11) { *skipReason = "no shared texture"; return false; }
+    FlatComputeInternalScope internal;
     const HRESULT key = takeKey(b.sharedKey.Get());
     if (key != S_OK) {
         *skipReason = key == static_cast<HRESULT>(WAIT_TIMEOUT) ? "keyed mutex timeout" :
@@ -1152,6 +1156,7 @@ bool copyIn(Bridge& b, ID3D11Texture2D* back, const char** skipReason) {
 // The HUD-less picture's copy, on the D3D11 queue, as copyIn does it. Nothing is signalled or flushed here: copyIn signals
 // `in11` later in the same frame, after this copy. False when this frame gets no picture.
 bool copyHudless(Bridge& b, ID3D11Texture2D* output) {
+    FlatComputeInternalScope internal;
     if (takeKey(b.hudlessKey.Get()) != S_OK) return false;
     // The last copy's D3D12 read of the shared texture must finish before this write (as in copyIn).
     HRESULT hr = b.lastOut ? b.ctx4->Wait(b.out11.Get(), b.lastOut) : S_OK;
@@ -1818,6 +1823,7 @@ void xessFgNoteUiTexture() {
 void xessFgClearUiTexture() {
     Bridge* b = g_bridge;
     if (!b || !b->uiScratchRtv || !b->context || b->uiId == b->frameId) return;   // already this frame's: the layer's, or cleared
+    FlatComputeInternalScope internal;
     const FLOAT zero[4] = {0.f, 0.f, 0.f, 0.f};
     b->context->ClearRenderTargetView(b->uiScratchRtv.Get(), zero);
     b->uiId = b->frameId;

@@ -22,7 +22,7 @@ void check(bool ok, const char* what) {
     }
 }
 
-bool near(double a, double b, double tol) { return std::fabs(a - b) <= tol; }
+bool approxEq(double a, double b, double tol) { return std::fabs(a - b) <= tol; }
 
 // Quaternion (x, y, z, w) for an angle about an axis.
 void quatAxis(double ax, double ay, double az, double deg, float out[4]) {
@@ -58,7 +58,7 @@ Mat3 mul(const Mat3& a, const Mat3& b) {
 bool sameMat(const Mat3& a, const Mat3& b, double tol) {
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
-            if (!near(a.m[i][j], b.m[i][j], tol)) return false;
+            if (!approxEq(a.m[i][j], b.m[i][j], tol)) return false;
     return true;
 }
 
@@ -133,7 +133,7 @@ void testShipTurn() {
     Meter m;
     m.measure(10, r1, qBase, qBase);
     const Sample s = m.measure(11, r2, qTurn, qBase);
-    check(near(angleDeg(basisOf(qBase), basisOf(qTurn)), 1.0, 0.001), "ship turn: the ship turns 1.0 degree");
+    check(approxEq(angleDeg(basisOf(qBase), basisOf(qTurn)), 1.0, 0.001), "ship turn: the ship turns 1.0 degree");
     check(s.measured && s.relDeg < 0.001, "ship turn: the view stays still in the ship");
 }
 
@@ -151,7 +151,7 @@ void testViewTurn() {
     Meter m;
     m.measure(20, r1, qBase, qBase);
     const Sample s = m.measure(21, r2, qBase, qBase);
-    check(s.measured && near(s.relDeg, 0.5, 0.001), "view turn: the view turns 0.5 degree in the ship");
+    check(s.measured && approxEq(s.relDeg, 0.5, 0.001), "view turn: the view turns 0.5 degree in the ship");
 }
 
 void testAngle() {
@@ -160,7 +160,7 @@ void testAngle() {
         float q[4];
         quatAxis(0.37, -0.52, 0.77, d, q);
         const double got = angleDeg(Mat3{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}}, basisOf(q));
-        check(near(got, d, 0.0005), "angle: the angle of a rotation is right");
+        check(approxEq(got, d, 0.0005), "angle: the angle of a rotation is right");
     }
 }
 

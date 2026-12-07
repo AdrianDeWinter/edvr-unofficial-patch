@@ -507,7 +507,8 @@ struct UiLayerEdgeSmoothingResult {
 void uiLayerFlatSetEdgeSmoothing(HudAaMode mode);
 // XeSS-FG's UI texture (xess_fg.h xessFgUiTarget): the flat HUD layer composited for `frame`, as premultiplied colour with alpha,
 // into `out` (w x h, the composite's output size). Alpha is 1 - transmittance x the luminance of the multiply plane: a coloured
-// multiply cannot be put into one alpha. The layer's own edge smoothing is not applied. False: nothing was written.
+// multiply cannot be put into one alpha. Reads the layer's edge-smoothed output when HUD anti-aliasing ran for this frame, else
+// the layer itself. False: nothing was written.
 bool uiLayerFlatUiTexture(ID3D11DeviceContext* ctx, uint64_t frame, ID3D11UnorderedAccessView* out, uint32_t w, uint32_t h);
 inline void uiLayerFlatSetEdgeSmoothing(bool on) { uiLayerFlatSetEdgeSmoothing(on ? HudAaMode::kSmaa : HudAaMode::kOff); }
 UiLayerEdgeSmoothingResult uiLayerFlatEdgeSmoothingResult();
