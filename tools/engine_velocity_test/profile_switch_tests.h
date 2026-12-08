@@ -6,7 +6,7 @@
 // (and a VR-only family's created under flat) were never kept, and the family read "not created by the game this session"
 // while its vertex shader drew every frame. The cases:
 //   W1  a flat-only family's shaders created under VR are remembered, run nowhere in VR, and substitute once flat
-//   W2  a VR-only family's shaders created under flat are remembered, run nowhere in flat, and substitute once VR
+//   W2  (retired: no family is VR-only since 2026-12-05)
 //   W3  a family derived under one profile is derived again under the other (the patched pixel shaders are the
 //       profile's own), in both directions, and substitutes in each
 //   W4  the second skin arms once per session and stays armed across a switch
@@ -113,22 +113,7 @@ inline void run(const lifecycle_tests::Harness& h) {
         h.check(!drawPair(p), "W1: ... and stops again when VR returns");
     }
 
-    // W2: a VR-only family, created while flat is active.
-    {
-        const int f = familyOfVs(0x67AE6A496923EFE7ull);
-        h.check(f >= 0 && kFamilies[f].vrOnly, "W2: vs_8B58 is the VR-only family the case needs");
-        const size_t vsBefore = engineVelocityRememberedForRig(false), psBefore = engineVelocityRememberedForRig(true);
-        const Pair p = create(kFamilies[f].vs, kFamilies[f].ps[0]);
-        g_runtimeProfile = RuntimeProfile::Flat;
-        remember(p);
-        h.check(engineVelocityRememberedForRig(false) == vsBefore + 1 && engineVelocityRememberedForRig(true) == psBefore + 1,
-                "W2: a VR-only family's shaders created under flat are remembered");
-        h.check(!drawPair(p), "W2: ... and the family does not run under flat");
-        g_runtimeProfile = RuntimeProfile::Vr;
-        h.check(drawPair(p), "W2: ... but substitutes once the profile is VR");
-        g_runtimeProfile = RuntimeProfile::Flat;
-        h.check(!drawPair(p), "W2: ... and stops again when flat returns");
-    }
+    // W2 had a VR-only family's shaders created under flat. No family is VR-only since 2026-12-05 (8B58 and the eyes keyed on flat).
 
     // W3: a family that runs in both profiles is derived again after a switch, in both directions.
     {
@@ -192,8 +177,7 @@ inline void run(const lifecycle_tests::Harness& h) {
 
     engineVelocityShutdown();
     g_runtimeProfile = previous;
-    std::printf("  profile switch: a flat-only family's shaders created under VR, and a VR-only family's created under flat, "
-                "are remembered and substitute in their own profile only; a family derived under one profile is derived again "
+    std::printf("  profile switch: a flat-only family's shaders created under VR are remembered and substitute in flat only; a family derived under one profile is derived again "
                 "under the other; the second skin arms once per session, in flat or VR\n");
 }
 }  // namespace profile_switch_tests
