@@ -61,20 +61,21 @@ pre-existing open PR branches as named.
 1. Pick `<type>`, `<area>`, and `<slug>` from
    [CONTRIBUTING.md](../CONTRIBUTING.md) ("Branch naming").
 2. If your session started on a harness-assigned branch or one carrying an
-   agent, tool, or model-provider name, rename it locally before pushing:
-   ```bash
-   git branch -m <type>/<area>/<slug>
-   ```
+   agent, tool, or model-provider name, rename it locally with
+   `git branch -m <type>/<area>/<slug>` before pushing, unless your environment
+   requires that branch name; then say so in the PR description.
 
-*Done when:* `git branch --show-current` matches `<type>/<area>/<slug>` with no
-agent, tool, or provider name before any `git push` or PR creation.
+*Done when:* before any `git push` or PR creation, `git branch --show-current`
+matches `<type>/<area>/<slug>` with no agent, tool, or provider name — or the
+environment requires the assigned branch name and the PR description says so.
 
 ### Deleting merged branches
 
 ED-UP merges via merge commits (`--no-ff` or GitHub merge commit), so branch
 commit hashes cited in flight logs and `docs\` stay reachable on `development`
 after the branch ref is deleted. Clean up every merged work branch you own as
-soon as its merge into `development` lands:
+soon as its merge into `development` lands, unless your environment reuses or
+recreates that branch:
 
 1. Fetch and confirm the branch tip is merged into `development` (`--is-ancestor`
    exits 0 when merged; check `upstream/development` when a fork's
@@ -102,12 +103,14 @@ soon as its merge into `development` lands:
    ```
 
 Delete only merged work branches you own. Leave `development`, `main`,
-`l10n_development`, active `codex/release-*` hotfix branches, unmerged
-branches, and other contributors' branches intact.
+`l10n_development`, active `codex/release-*` hotfix branches,
+environment-reused or recreated branches, unmerged branches, and other
+contributors' branches intact.
 
 *Done when:* `git worktree list` no longer lists the branch's worktree,
 `git branch --list <branch>` is empty, and
-`git ls-remote --heads <remote> <branch>` returns nothing.
+`git ls-remote --heads <remote> <branch>` returns nothing — or your environment
+reuses or recreates that branch.
 
 ## Build and verify before commit
 

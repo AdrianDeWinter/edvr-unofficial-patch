@@ -66,9 +66,12 @@ Read the matching guide before acting on its branch:
   ready for review, since a draft runs no CI.
 - **Name new PR branches `<type>/<area>/<slug>` and delete them after merge.**
   Choose `<type>` and `<area>` from [CONTRIBUTING.md](CONTRIBUTING.md); rename
-  any harness- or provider-prefixed branch (`git branch -m`) before pushing.
-  Once a branch merges into `development`, remove its worktree and delete the
-  merged local and remote branch ([.agents/build-and-tools.md](.agents/build-and-tools.md)).
+  any harness- or provider-prefixed branch to `<type>/<area>/<slug>`
+  (`git branch -m`) before pushing, unless your environment requires that
+  branch name; then say so in the PR description. Once a branch merges into
+  `development`, remove its worktree and delete the merged local and remote
+  branch unless the environment reuses or recreates it
+  ([.agents/build-and-tools.md](.agents/build-and-tools.md)).
 
 ## Agent material
 
