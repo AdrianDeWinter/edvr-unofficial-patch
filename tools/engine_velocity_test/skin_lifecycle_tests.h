@@ -47,6 +47,10 @@
 #include "../skin_clone_test/synthetic_skin.h"
 #include "../skin_join_test/skin_join_world.h"
 
+namespace edvr {
+void engineVelocityWithholdExportForRig(uint64_t ps);   // engine_velocity.cpp, rig only
+}
+
 namespace skin_lifecycle_tests {
 using Microsoft::WRL::ComPtr;
 namespace lt = lifecycle_tests;
@@ -54,7 +58,9 @@ namespace sct = skin_clone_tests;
 namespace sjw = skin_join_world;
 
 constexpr uint64_t kPairVs = 0x3A1F9455F5460BC6ull, kPairPs = 0xBDEC75BB5FD84820ull;    // a skinned family and its E-exporting pixel shader
-constexpr uint64_t kPlainVs = 0xFABC4C3582ECC7D8ull, kPlainPs = 0x4351BB298DD54DB0ull;  // another skinned family, a pixel shader that exports no E
+// Another skinned family and a pixel shader that exports no E. Every keyed pixel shader of a real skinned family exports since 2026-11-14 (61AE with
+// FC43 and 4504 joined the list), so the rig withholds this one's export (engineVelocityWithholdExportForRig) to keep the no-history cases.
+constexpr uint64_t kPlainVs = 0xFABC4C3582ECC7D8ull, kPlainPs = 0x4351BB298DD54DB0ull;
 
 // What the draw bound, read from the context between the engine's call and the game's draw.
 struct Seen {
@@ -136,6 +142,7 @@ struct Fixture {
         edvr::engineVelocityRememberVs(vsPlain.Get(), kPlainVs, vsCode->GetBufferPointer(), vsCode->GetBufferSize(), false);
         edvr::engineVelocityRememberPs(psPair.Get(), kPairPs, psCode->GetBufferPointer(), psCode->GetBufferSize(), false);
         edvr::engineVelocityRememberPs(psPlain.Get(), kPlainPs, psCode->GetBufferPointer(), psCode->GetBufferSize(), false);
+        edvr::engineVelocityWithholdExportForRig(kPlainPs);
         const D3D11_INPUT_ELEMENT_DESC elements[] = {
             {"INSTANCEANDMODELDATAINDEX", 0, DXGI_FORMAT_R32G32_UINT, 1, 0, D3D11_INPUT_PER_INSTANCE_DATA, 1},
             {"PACKEDVERTEXDATAA", 0, DXGI_FORMAT_R32G32B32A32_UINT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -1397,6 +1404,7 @@ inline void run(const lt::Harness& h) {
     }
     std::printf("  skin lifecycle: %u frames through the engine, E exact in both eyes, the hook's list and the prefix, the guard on a small buffer\n", f.count);
     edvr::engineVelocityShutdown();
+    edvr::engineVelocityWithholdExportForRig(0);
     h.context->ClearState();
     lifecycle_fake::g_hookSnap = nullptr;
     lifecycle_fake::g_hookArmed = false;

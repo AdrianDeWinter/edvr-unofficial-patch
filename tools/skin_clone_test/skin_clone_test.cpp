@@ -449,6 +449,8 @@ void caseCorpus(ID3D11Device* dev, ID3D11DeviceContext* ctx, const std::string& 
     const Pair pairs[] = {
         {"vs_3A1F9455F5460BC6", "ps_BDEC75BB5FD84820", {}, false},
         {"vs_FABC4C3582ECC7D8", "ps_46B412B3CF0A542B", {}, false},
+        {"vs_FABC4C3582ECC7D8", "ps_4351BB298DD54DB0", {}, false},   // the body's other pixel shaders (2026-11-14)
+        {"vs_FABC4C3582ECC7D8", "ps_3EC912B4E2509CC2", {}, false},
         {"vs_9431170286419DBA", "ps_249A9F129BD0A4E9", {{23, 1000.0f}}, true},   // cb2[5].w: the discard threshold
         {"vs_B959D660CFF69FDF", "ps_634A942BBE49F2BD", {{23, 1000.0f}}, true},
         {"vs_67AE6A496923EFE7", "ps_A63F538442BEB4F0", {}, true},                // an all-zero b2 turns the alpha test off

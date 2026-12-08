@@ -111,12 +111,17 @@ constexpr Family kFamilies[] = {
     {0xDB14AF2F2F33D220ull, "vs_DB14AF2F2F33D220", {0x98B178C1002F5CBCull, 0, 0, 0}, false, 0, true, true},
 };
 constexpr int kFamilyCount = static_cast<int>(sizeof(kFamilies) / sizeof(kFamilies[0]));
-// F2: the five measured skinned pairs (the NPC's shading pairs, 2026-10-08 F10/F11): the pixel shader exports the vertex shader's E to
-// target 7. A skinned family's other keyed pixel shaders (61AE with FC43 and 4504) keep their slot export and write nothing to target 7.
+// F2: the measured skinned pairs (the NPC's shading pairs, 2026-10-08 F10/F11, and the ones below): the pixel shader exports the vertex shader's E to
+// target 7. A skinned family's keyed pixel shader not listed here keeps its slot export and writes "no history" to target 7.
+// 2026-11-14 (flat flight 23:20, an NPC shifting its weight): 61AE with FC43 and 4504 were 40-68% of the skinned binds (the documented coverage gap,
+// docs/kinematic-motion-injection-2026-09-19.md) and, writing no history, their pixels kept no history at all: aliased under FSR. Both export E.
+// skin_clone_test --corpus (K9) passes 61AE+FC43 on the game's 334925 bytecode; it is not run on 4504.
 struct SkinPair { uint64_t vs, ps; };
 constexpr SkinPair kSkinPairs[] = {
     {0x3A1F9455F5460BC6ull, 0xBDEC75BB5FD84820ull},
     {0xFABC4C3582ECC7D8ull, 0x46B412B3CF0A542Bull},
+    {0xFABC4C3582ECC7D8ull, 0x4351BB298DD54DB0ull},
+    {0xFABC4C3582ECC7D8ull, 0x3EC912B4E2509CC2ull},
     {0x9431170286419DBAull, 0x249A9F129BD0A4E9ull},
     {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
     {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull},
