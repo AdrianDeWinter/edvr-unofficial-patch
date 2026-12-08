@@ -156,4 +156,16 @@ uint64_t kinematicEvalRigEmulateFaults() noexcept;
 // The rig whose evaluation forward is running on this thread (0 outside one); the store's synchronous association reads it.
 uintptr_t kinematicEvalCurrentRig() noexcept;
 
+// --- Fleet Carrier bulkhead doorway occlusion scope (issue #343) ------------
+// While on foot aboard a Fleet Carrier, carrier_door_occlusion_hook.cpp scopes
+// matching doorway records across eval (0x4311C00, site = 0, arg = descriptor)
+// and bucketBuild (0x42B7040, site = 1, arg = nibbles = rec + 0x210) so
+// perspective main-view TestBox/TestSphere calls keep them visible. Raw
+// callbacks, no link dependency; null = off.
+using CarrierDoorScopeEnterFn = bool (*)(uintptr_t arg, uint8_t site) noexcept;
+using CarrierDoorScopeLeaveFn = void (*)() noexcept;
+void kinematicEvalSetCarrierDoorScope(CarrierDoorScopeEnterFn enter, CarrierDoorScopeLeaveFn leave) noexcept;
+const char* kinematicEvalCarrierDoorAttach() noexcept;
+void kinematicEvalCarrierDoorDetach() noexcept;
+
 } // namespace edvr
