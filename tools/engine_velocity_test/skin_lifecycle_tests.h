@@ -703,6 +703,9 @@ inline void run(const lt::Harness& h) {
         h.context->VSSetShaderResources(38, 1, &t38);
         g.setVs(f.vsPair.Get(), kPairVs);
         g.setPs(f.psPair.Get(), kPairPs);
+        // A sentinel the skinned pixel shader's target 7 output (E, or the "no history" zeros) never equals.
+        const float sentinel[4] = {0.25f, 0.5f, 0.75f, 1.0f};
+        h.context->ClearRenderTargetView(gameRtv.Get(), sentinel);
         edvr::engineVelocityBeforeDraw(h.context, true);
         ID3D11RenderTargetView* now[8] = {};
         h.context->OMGetRenderTargets(8, now, nullptr);

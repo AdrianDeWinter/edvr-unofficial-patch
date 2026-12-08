@@ -247,6 +247,7 @@ struct SkinStats {
     uint64_t unsafeDeclined = 0;   // skinned family draws NOT substituted because their pixel shader could take neither write (patchedPsFor says which, once)
     uint64_t eyeFrames = 0;        // eye-frames with target 7 bound
     uint64_t slotTaken = 0;        // pass bindings where target 7 already held the game's own target
+    bool game7Described = false;   // the game's target 7 was described in the log (noteGameTarget7Once); not reset each window
     uint64_t slotOurs = 0;         // B6: pass bindings where target 7 already held ED-UP's own (still bound from the flat bracket's run): kept, not the game's
     uint64_t readOurs = 0;         // B6: reads of the game's set that found ED-UP's own target 7 in it (readTargets takes it out, as it does MRT6)
     uint64_t viewsGiven = 0, viewsLive = 0;   // compose requests that got the skin view, and of those the ones with a live join
@@ -1890,6 +1891,24 @@ bool sourceCameraHolds(ID3D11DeviceContext* ctx, int f, uint32_t frame) {
     return false;
 }
 
+// Once until clearLocked resets SkinStats (not each window): what the game holds at target 7, so a log says whether the second skin
+// needs another slot.
+void noteGameTarget7Once(ID3D11RenderTargetView* gameRt7, const Eye& e) {
+    if (g_skinStats.game7Described) return;
+    g_skinStats.game7Described = true;
+    D3D11_RENDER_TARGET_VIEW_DESC d{};
+    gameRt7->GetDesc(&d);
+    Ptr<ID3D11Resource> res;
+    gameRt7->GetResource(&res);
+    Ptr<ID3D11Texture2D> tex;
+    D3D11_TEXTURE2D_DESC td{};
+    if (res && SUCCEEDED(res.As(&tex))) tex->GetDesc(&td);
+    Log::get().note("skin join: target 7 taken by the game (first): format %u, dimension %u, %ux%u (eye target %ux%u), profile %s; "
+                    "the second skin skips that pass binding and its patched draws write nothing to target 7.",
+                    unsigned(d.Format), unsigned(d.ViewDimension), td.Width, td.Height, e.width, e.height,
+                    runtimeFlatProfile() ? "flat" : "VR");
+}
+
 // Add MRT6 to the game's binding, once per pass binding, only where the
 // binding can take it (engine_velocity_state.h), and only if the runtime
 // kept it. False: not here.
@@ -1943,7 +1962,10 @@ bool bindTarget(ID3D11DeviceContext* ctx, Eye& e, ID3D11DepthStencilView* dsv) {
         // B6: EDVR's own target 7 still bound (the flat bracket's run) is not the game's: it stays, and this draw writes it.
         if (gameRt7 == e.skinRtv.Get()) { e.skinBound = true; ++g_skinStats.slotOurs; }
         else if (!gameRt7) { rt[kSkinTarget] = e.skinRtv.Get(); e.skinBound = true; }
-        else ++g_skinStats.slotTaken;
+        else {
+            ++g_skinStats.slotTaken;
+            noteGameTarget7Once(gameRt7, e);
+        }
     }
     // All eight slots: whatever the game has at 7 stays bound.
     vScreenSetRenderTargetsRaw(ctx, 8, rt, dsv);
@@ -2321,7 +2343,10 @@ void slowPath(ID3D11DeviceContext* ctx, bool rtv0Eye) {
     // writes it (a skinned family's pixel shader: E, or "no history") or not (a rigid family's, which would leave undefined values
     // there): when only that changed under a derived state still bound, it is derived again from the game's own state it kept.
     // A rigid family's substituted draw turns target 7's writes off: it would otherwise leave undefined values there, and pay the bandwidth of writing them.
-    const int skinMode = e.skinBound ? ((exportsE || zeroes) ? 2 : 1) : 0;
+    // A pixel shader that writes target 7 while EDVR's target is not there (the game holds slot 7, or the pass took none) has those writes
+    // turned off too, so a game target at 7 comes out of this draw as it went in.
+    const bool writes7 = exportsE || zeroes;
+    const int skinMode = e.skinBound ? (writes7 ? 2 : 1) : (writes7 ? 1 : 0);
     const bool derivedBound = g_bound.derivedBlend && bindingGeneration(BindSlot::Blend) == g_bound.blendGen;
     if (!derivedBound || g_bound.skinMode != skinMode) {
         Ptr<ID3D11BlendState> game;
