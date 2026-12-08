@@ -1039,6 +1039,7 @@ static void fillVehicleFrame(FlatMonoResolveFrame& f) {
     bool onFoot=false;
     const bool known=journalFlatOnFoot(&onFoot);
     g_vehicleGateSeen=vframe::gate(known,onFoot);
+    f.onFootKnown=known && onFoot;
     f.vehicleFrame=false;
     if(g_vehicleGateSeen!=vframe::Gate::kOn)return;
     VehicleFrameRead frame;
@@ -1317,10 +1318,11 @@ static void reportForegroundDomain(State& s) {
         (unsigned long long)n.worldUnmarked,
         (unsigned long long)n.surfacePreserving,(unsigned long long)n.surfacePreservingForeign,
         (unsigned long long)n.hAttempts,(unsigned long long)n.hQualified);
-    Log::get().note("flat foreground SDK domain (3/3): H-qualified-with-per-pixel-refusals=%llu per-pixel-refused-draws=%llu (occurrence-cap=%llu history-budget=%llu other=%llu) windowed-priors=%llu naming-vetoes=%llu naming-veto-releases=%llu naming-veto-bounded=%llu last-refusal=%s",
+    Log::get().note("flat foreground SDK domain (3/3): H-qualified-with-per-pixel-refusals=%llu per-pixel-refused-draws=%llu (occurrence-cap=%llu history-budget=%llu other=%llu) windowed-priors=%llu ordinal-paired=%llu ordinal-count-changed=%llu ordinal-shifted=%llu naming-vetoes=%llu naming-veto-releases=%llu naming-veto-bounded=%llu last-refusal=%s",
         (unsigned long long)n.hCoveredFrames,
         (unsigned long long)n.coveredDraws,(unsigned long long)captures.coveredOccurrence,(unsigned long long)captures.coveredBudget,
         (unsigned long long)captures.coveredOther,(unsigned long long)captures.windowed,
+        (unsigned long long)captures.ordinalPaired,(unsigned long long)captures.ordinalCountChanged,(unsigned long long)captures.ordinalShifted,
         (unsigned long long)s.namingVetoes,(unsigned long long)s.namingVetoReleases,(unsigned long long)s.namingVetoBounded,
         s.foregroundHRefusalWindow?s.foregroundHRefusalWindow:"none");
     // last-refusal is the most recent H refusal since the previous line. The per-frame field clears at every frame start, so it read
