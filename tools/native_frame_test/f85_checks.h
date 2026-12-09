@@ -1752,7 +1752,7 @@ inline void run87(Check&& check) {
         check(!g.compare(2e-5) && g.latchedOff && g.mismatches == 1 && std::fabs(g.maxDiff - 2e-5) < 1e-12, "F87f: one difference over 1e-5 latches the fallback off");
         check(!g.compare(0.0) && g.latchedOff, "F87f: and it stays off");
         check(f87::fallbackPair(f87::kFbVs, f87::kFbPs) && !f87::fallbackPair(f87::kFbVs, 0) && !f87::fallbackPair(0, f87::kFbPs) && f87::kFbVs == 0xA084ED9D2DBAC4CEull && f87::kFbPs == 0xB40B0462256E31C2ull,
-              "F87f: the fallback is the depth prepass pair F516BF02 / B40B0462");
+              "F87f: the fallback is the depth prepass pair A084ED9D / B40B0462");
     }
 
 #ifdef _WIN32

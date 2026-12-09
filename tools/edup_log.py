@@ -18337,6 +18337,7 @@ HEALTH_RULES = (
         # that outfit; the builds before read every 5 s and at each armed change, and their words are still read), and the coat's unclip writes
         ("clip", r"native on foot outfit clip \(F143\) #(?P<n>\d+) armed (?P<armed>unarmed|weapon|tool) \(read (?P<why>on the 5 s clock|when the armed state changed \(or at the first call\)|"
                  r"when the armed state first changed to this state in this outfit|at the first call|when the outfit changed)\): "
+                 r"(?=\[AMC\+0x321\] \S+ \[AMC\+0x322\]|\[AMC\+0x329\] \S+ \[AMC\+0x32A\])"   # the flag bytes' pair of one build: 334925 or 337337, never mixed
                  r"\[AMC\+0x32[19]\] (?P<f321>0x[0-9A-F]{2}|unread) \[AMC\+0x32[2A]\] (?P<f322>0x[0-9A-F]{2}|unread), (?P<parts>\d+) parts have instances, (?P<mods>\d+) of them a clip "
                  r"modifier; the parts follow$"),
         ("clipparts", r"native on foot outfit clip parts \(F143\) #(?P<n>\d+) armed (?P<armed>unarmed|weapon|tool): (?P<body>\[.+\])$"),
@@ -23757,6 +23758,18 @@ def self_test_health():
               has=["clip: 2 snapshot(s) (unarmed 1, weapon 1)", "read: first call 1, armed state changed 1", "AMC flag bytes 1/2 by state: unarmed 0x08/0x00, weapon 0x08/0x04",
                    "modifier differs between unarmed and armed on: EVASuit_Gear_Back (unarmed enable 1 amount 0.000, weapon enable 0 amount 0.000)",
                    "parts with a modifier: EVASuit_Gear_Back, EVASuit_Torso"], lacks=["UNPARSED", "EVASuit_Torso (unarmed"])
+        # The 334925 builds wrote the flag bytes as [AMC+0x321] / [AMC+0x322] (337337: +0x329 / +0x32A); both read, a line naming one of each does not.
+        def clip_hdr_334925(**kw):
+            return clip_hdr(**kw).replace("[AMC+0x329]", "[AMC+0x321]").replace("[AMC+0x32A]", "[AMC+0x322]")
+
+        check("F143 full outfit: a 334925 header (+0x321 / +0x322) reads as the 337337 one does",
+              [clip_hdr_334925(why="at the first call"), clip_parts(), clip_hdr_334925(n=2, armed="weapon", why="when the armed state first changed to this state in this outfit",
+                                                                                         f322="0x04"),
+               clip_parts(n=2, armed="weapon", body=CLIPBODY_OFF)], 0, [("IDLE", FO142)],
+              has=["clip: 2 snapshot(s) (unarmed 1, weapon 1)", "AMC flag bytes 1/2 by state: unarmed 0x08/0x00, weapon 0x08/0x04"], lacks=["UNPARSED"])
+        check("F143 full outfit: a header naming one build's first flag byte and the other's second is not read",
+              [clip_hdr(why="at the first call").replace("[AMC+0x32A]", "[AMC+0x322]"), clip_parts()], 0, [("IDLE", FO142)],
+              lacks=["clip: 1 snapshot(s)", "AMC flag bytes 1/2 by state"])
         check("F143 full outfit: no modifier differs between unarmed and armed", [clip_hdr(), clip_parts(), clip_hdr(n=2, armed="weapon"), clip_parts(n=2, armed="weapon")], 0,
               [("IDLE", FO142)], has=["no part's modifier (set, enable, amount) differs between unarmed and armed (read in unarmed, weapon)"], lacks=["UNPARSED"])
         check("F143 full outfit: only the unarmed state read", [clip_hdr(), clip_parts()], 0, [("IDLE", FO142)],

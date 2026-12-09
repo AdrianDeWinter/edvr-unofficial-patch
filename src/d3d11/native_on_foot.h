@@ -1,7 +1,7 @@
 #pragma once
 // Native on-foot VR, flight F0 (docs\design-native-onfoot-vr-2026-10-13.md; the decisions are native_on_foot_core.h).
 //
-// THE HOOK (VR profile only). A CodeHook on the game's render-mode setter (EliteDangerous64.exe+0x28BA540, build 334925), installed
+// THE HOOK (VR profile only). A CodeHook on the game's render-mode setter (EliteDangerous64.exe+0x28BA540, build 337337), installed
 // by the first frame boundary of the VR profile (F190: a session that starts flat waits, and installs on the first VR frame after a live
 // switch, taking the game's mode from Settings.xml because the setter call for the switch has already passed). It is installed whether or
 // not fix.native_on_foot is on, so every natural mode request is logged. An
@@ -408,8 +408,7 @@ inline bool nativeOnFootTeeFast(uint64_t vs) {
 // 'D' Draw and 'I' DrawIndexed with one instance from 0, 'Y' and 'Z' the indirect ones, whose instance range is not readable here).
 // F67d: and the draw's own range (the vertex or index count per instance, the first vertex or index, the base vertex), for the icon mesh; 0 count for
 // the indirect ones.
-void nativeOnFootMarkerProbeMap(ID3D11Resource* resource, void* data, int mapType,
-                                bool bufferDescKnown = false, uint32_t bufferBytes = 0, uint32_t bufferStride = 0);
+void nativeOnFootMarkerProbeMap(ID3D11Resource* resource, void* data, int mapType);
 void nativeOnFootMarkerProbeUnmap(const ID3D11Resource* resource);
 void nativeOnFootMarkerProbeDraw(ID3D11DeviceContext* ctx, uint32_t instances, uint32_t startInstance, char kind, uint32_t count = 0, uint32_t start = 0,
                                  int32_t base = 0);

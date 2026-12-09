@@ -28,7 +28,7 @@ namespace edvr {
 namespace nofoot {
 namespace f141 {
 
-// ---- build 334925 (EliteDangerous64-334925.exe, read with capstone 2026-10-27) ----------------------------------------------------------------------------
+// ---- build 337337 (read on 334925 with capstone 2026-10-27, retargeted 2026-12-09) ----------------------------------------------------------------------------
 // The bend: mov r11,rsp (4C 8B DC); push rsi (56); sub rsp,0xA0 (48 81 EC A0 00 00 00): 11 bytes, no relative operand. The verified run goes on through
 // mov rax,[rcx+0x10]; mov rsi,rcx; cmp byte [rax+0x10],0 (the act's data and its ADS handling byte).
 constexpr uintptr_t kBendRva = 0x1944170;

@@ -14,7 +14,7 @@
 namespace edvr {
 namespace avh {
 
-// ---- A. the skeleton interface, the pose walk and the slot checks (build 334925) -----------------------------------------------------------------------
+// ---- A. the skeleton interface, the pose walk and the slot checks (build 337337) -----------------------------------------------------------------------
 // The verified addresses of the build the census reads (found by the flights' skeleton instruments, since retired; the arc doc has the evidence).
 constexpr uintptr_t kRrVtableRva = 0x5658710, kAoVtableRva = 0x52312B8;
 constexpr uint32_t kHeadSlots = 4;                                                    // the slots used: +0x18, +0x30, +0x48, +0x58

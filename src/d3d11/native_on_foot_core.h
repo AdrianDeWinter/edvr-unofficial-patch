@@ -4,7 +4,7 @@
 // Pure decisions and bytes: no Windows, no game, no Config, so a rig could drive them. native_on_foot.cpp holds the hook, the key,
 // the journal reads and the log.
 //
-// THE SETTER. EliteDangerous64.exe build 334925 (retargeted from 332841; the build the avatar hooks pin; PE stamp and image size are avh::kExpectedTimestamp and
+// THE SETTER. EliteDangerous64.exe build 337337 (retargeted from 334925, and from 332841 before it; the build the avatar hooks pin; PE stamp and image size are avh::kExpectedTimestamp and
 // avh::kExpectedImageSize) has a render-mode setter, a virtual function reached only through the vtable at image RVA 0x539EE68, slot 5
 // (byte offset 0x28), at function RVA 0x28BA540. Its signature is void(__fastcall*)(void* selector, uint32_t mode). It records the mode
 // it was asked for in selector+0x20 (the source mode); selector+0x58 is the renderer owner, and owner+0x60 points back at selector.

@@ -37108,17 +37108,13 @@ std::string nativeOnFootMenuInputEnd(){
     return nofoot::menu_input::attachSurface(nofoot::menu_input::attachBridge(input,bridge),g_menuSurface.close());
 }
 
-void nativeOnFootMarkerProbeMap(ID3D11Resource* res, void* data, int mapType,
-                                bool bufferDescKnown, uint32_t bufferBytes, uint32_t bufferStride) {
+void nativeOnFootMarkerProbeMap(ID3D11Resource* res, void* data, int mapType) {
     if (!res || !data) return;
     if (nativeOnFootMarkerMeasure()) f44::v2Map(res, data, g_f44Frame.load(std::memory_order_relaxed));   // F57 part 2: a tracked b1's Map version (F100: the probe key alone)
-    // The description is read from the resource itself, and only when a Map hits a buffer watched here (each branch below asks for it):
-    // hookedMap's MapMemo keys the description by address and keeps it, so a buffer the game re-creates at a freed address arrives with
+    // The description is read from the resource itself (never hookedMap's MapMemo), and only when a Map hits a buffer watched here (each branch
+    // below asks for it): the memo keys the description by address and keeps it, so a buffer the game re-creates at a freed address arrives with
     // the old buffer's size. On 337337 the marker composite's instance stream grows by re-creation (557,056 to 655,360 bytes in one
     // session) and arrived as 21,400 bytes, so the stream copy held its first 2,675 entries and no draw was named.
-    (void)bufferDescKnown;
-    (void)bufferBytes;
-    (void)bufferStride;
     bool descQueried = false;
     bool isBuf = false;
     uint32_t byteWidth = 0;

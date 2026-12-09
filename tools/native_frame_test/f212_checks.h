@@ -99,7 +99,7 @@ inline void run212(Check&& check) {
         }
         check(gatedOk, "F212: native on foot active: both stores are +0.0 (bits 0) whatever the game asked, NaN, infinity and -0.0 included, and the call is gated");
         // Passed: the inputs, bit for bit.
-        const uint32_t patterns[] = {0x3E800000u, 0xBE64E3A4u, 0x00000000u, 0x80000000u, 0x00000001u, 0x00802DDFu, 0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x7FC00001u, 0x7F800001u, 0xFFFFFFFFu,
+        const uint32_t patterns[] = {0x3E800000u, 0xBE64E3A4u, 0x00000000u, 0x80000000u, 0x00000001u, 0x007FFFFFu, 0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x7FC00001u, 0x7F800001u, 0xFFFFFFFFu,
                                      0xFFC12345u, 0x7F7FFFFFu};
         bool passOk = true;
         for (const uint32_t y : patterns)

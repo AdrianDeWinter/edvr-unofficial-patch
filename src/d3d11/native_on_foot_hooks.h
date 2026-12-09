@@ -3,7 +3,7 @@
 // frame-thread half that installs them, opens their gates and holds the avatar dither-fade global for native stereo's body. avatar_hooks_core.h and
 // avatar_skeleton_core.h hold the decisions and the tables; this file's .cpp holds the hooks, the census and the log.
 //
-// THE HOOKS (build 334925 only; any PE or prologue mismatch stands that hook down with one line and patches nothing). Installed from launch while
+// THE HOOKS (build 337337 only; any PE or prologue mismatch stands that hook down with one line and patches nothing). Installed from launch while
 // fix.native_on_foot is on (native_on_foot.cpp says so through nativeOnFootHooksBody):
 //   +0x2E3E1D0  the camera controller's update (vtable only): the mode byte is read after the game's update, for the camera signal (F93d).
 //   +0x3E62180  the avatar's dither fade (rcx = the AvatarModelComponent), inside the submit job: HEAD HIDING runs in its post-call, zeroing the view masks

@@ -507,7 +507,7 @@ struct FbGuard {
 
 // ---- P: the prompt probes (read only) ------------------------------------------------------------------------------------------------------------
 // The interaction prompt's point is the interactable model's `Root!Ui_interact` node, else the centre of the model's bounding box (analysis\onfoot_prompt_anchor_334925.txt).
-// Build 334925, RVAs. The marker interface's vtable (comp+0x158) is at 0x52BC358; the probes swap three of its slots and three call stubs.
+// Build 337337, RVAs. The marker interface's vtable (comp+0x158) is at 0x52BC358; the probes swap three of its slots and three call stubs.
 constexpr uint32_t kSlotUpdateIndicator = 0x52BC3A0, kSlotSetMarker = 0x52BC3A8, kSlotUpdateMarker = 0x52BC3B8;   // +0x48, +0x50, +0x60
 constexpr uint32_t kFnUpdateIndicator = 0x1AEFBB0, kFnSetMarker = 0x1AEFB40, kFnUpdateMarker = 0x1AE39B0;
 constexpr uint32_t kGetterFocus = 0x195AEC0, kGetterNearby = 0x1A80190;

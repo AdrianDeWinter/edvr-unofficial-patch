@@ -8,7 +8,7 @@
 // from the UI interaction base whose Show (0x9C6900, vtable +0x70) sets the byte at +0x79 to 1 and whose Close (0x9C5240, +0x80) calls OnClose and clears it; 0x9C6230 (+0x78) is the game's own
 // IsOpen for that byte. CONFIRMED by the code: the byte; CANDIDATE until flown: that these screens are the showrooms the pilot saw.
 //
-// THE HOOKS (build 334925 only; the shared PE identity and the prologue bytes below gate each one; any mismatch stands that hook down with one line and patches nothing):
+// THE HOOKS (build 337337 only; the shared PE identity and the prologue bytes below gate each one; any mismatch stands that hook down with one line and patches nothing):
 //   Show     0x9C6900  shared by 40+ classes: the callback tests *(this) against the two vtables and returns on everything else; for ours it reads +0x79 before and after the original.
 //   Close    0x9C5240  likewise.
 //   SetState 0xA26750  (rcx = the state machine's handle, rdx = the new state's C string): records the new state when the handle's name is "SuitUIStateMachine".
@@ -35,7 +35,7 @@
 namespace edvr {
 namespace shop {
 
-// ---- build 334925's addresses and prologues ---------------------------------------------------------------------------------------------------------------------------------
+// ---- build 337337's addresses and prologues ---------------------------------------------------------------------------------------------------------------------------------
 constexpr uintptr_t kShowRva = 0x9C6900, kCloseRva = 0x9C5240, kSetStateRva = 0xA26750, kKioskStartRva = 0x19AF000, kKioskStopRva = 0x1951FE0;
 constexpr uintptr_t kSuitVtableRva = 0x5307920, kWeaponsVtableRva = 0x5307620, kKioskVtableRva = 0x529A668;
 constexpr uintptr_t kLiveryVtableRva = 0x56CDB78, kWeaponLiveryVtableRva = 0x56CEF70;   // F228: HumanoidLiveryActivity and HumanoidWeaponLiveryActivity (Show, IsOpen, Close and the byte +0x79 are the buy screens')
