@@ -3716,9 +3716,6 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
     if (mapData0 && type != D3D11_MAP_READ && mapui::systemOpen()) mapui::bodyConstantsMapped(res, mapped->pData);
     // Only the one buffer we care about, so this is a pointer compare on a very
     // hot path and nothing more.
-    bool knownBufDesc = false;
-    uint32_t knownBufBytes = 0;
-    uint32_t knownBufStride = 0;
     if (mapSub0 && res == s->compositeCb) {
         if (!runtimeVrProfile()) flatRuntimeMapBounceNoteKind(res,true);
         // GetType FIRST here too, for the reason spelled out in the branch below.
@@ -3733,20 +3730,13 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
         // warning and the fix; this one carried neither. mapBufferDesc asks
         // GetType first for every caller.
         UINT byteWidth = 0;
-        UINT stride = 0;
-        if (mapBufferDesc(res, &byteWidth, &stride)) {
-            knownBufDesc = true;
-            knownBufBytes = byteWidth;
-            knownBufStride = stride;
+        if (mapBufferDesc(res, &byteWidth)) {
             if (byteWidth <= sizeof(s->shadow)) {
                 s->mappedResource = res;
                 s->mappedData = mapped->pData;
                 s->mappedBytes = byteWidth;
             }
         } else {
-            knownBufDesc = true;
-            knownBufBytes = 0;
-            knownBufStride = 0;
             State::MapMemo& stale = s->mapMemo[mapMemoIndex(res)];
             if (stale.res == res) {
                 stale.byteWidth = 0;
@@ -3778,9 +3768,6 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
             mm.stride = 0;
             mapBufferDesc(res, &mm.byteWidth, &mm.stride);   // stays 0 for a texture
         }
-        knownBufDesc = true;
-        knownBufBytes = mm.byteWidth;
-        knownBufStride = mm.stride;
         if (!runtimeVrProfile()) flatRuntimeMapBounceNoteKind(res,mm.byteWidth != 0);
         if (mm.byteWidth && glitchFrameWantsBuffer(mm.byteWidth)) {
             s->camResource = res;
@@ -3797,7 +3784,7 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
     if (mapData0 && type != D3D11_MAP_READ) engineVelocityResourceMapped(res, mapped->pData, static_cast<int>(type));
     // F44 (TEMPORARY instrument, fix.native_on_foot_marker_probe): a watched t33 pool's mapped pointer and map type (two loads while off).
     if (mapData0 && type != D3D11_MAP_READ && nativeOnFootMarkerProbeLive())
-        nativeOnFootMarkerProbeMap(res, mapped->pData, static_cast<int>(type), knownBufDesc, knownBufBytes, knownBufStride);
+        nativeOnFootMarkerProbeMap(res, mapped->pData, static_cast<int>(type));
     // The billboard loan's target, independent of the chain above on
     // purpose: the buffer the glare train reads may BE the composite's or
     // the camera's, and must not steal either shadow's slot. Pointer compare
