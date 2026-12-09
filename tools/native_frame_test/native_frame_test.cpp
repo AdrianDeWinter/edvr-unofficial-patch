@@ -6359,7 +6359,10 @@ int wmain(int argc, wchar_t** argv) {
         g_onFoot = false;   // in a ship
         edvr::Config::get().set("fix.weapon_stability", "1");
         check(pacing() == 0, "turbo mode off (the default): a ship stays on the runtime's pacing");
+        const uint32_t beforeTurbo = edvr::Config::get().generation();
         edvr::Config::get().set("fix.turbo_mode", "on");
+        check(edvr::Config::get().generation() != beforeTurbo,
+              "setting turbo mode publishes a different config generation");
         check(pacing() == 1, "fix.turbo_mode = on defers pacing in a ship");
         edvr::Config::get().set("fix.weapon_stability", "0");
         check(pacing() == 1, "fix.turbo_mode does not depend on fix.weapon_stability");
@@ -6367,6 +6370,7 @@ int wmain(int argc, wchar_t** argv) {
         check(pacing() == 0, "fix.turbo_mode steps aside while native on foot is active");
         edvr::g_nativeOnFootActive.store(false);
         edvr::Config::get().set("fix.turbo_mode", "off");
+        check(pacing() == 0, "setting turbo mode off reaches the next native frame");
         edvr::Config::get().set("fix.weapon_stability", "1");
         g_journalActive = g_onFootKnown = g_onFoot = false;
     }
