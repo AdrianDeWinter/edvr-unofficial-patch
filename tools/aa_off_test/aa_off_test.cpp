@@ -551,6 +551,62 @@ void testMapMemo() {
     check(distinct64 == 64u && distinct256 >= 200u, "mapMemo: Fibonacci hash spreads stride-64 addresses without 64-slot wrap thrash");
 }
 
+// The memo's address is not an identity (draw_fast_path.h, MapMemoEntry): a buffer destroyed and re-created at the same address
+// must be described afresh at its next Map. The 337337 flight's numbers: a slot memoised at 21,400 bytes, the instance stream
+// re-created there at 655,360. mapMemoLookup is the function hookedMap calls; mapMemoForget is what the create hooks call.
+void testMapMemoForget() {
+    using namespace edvr;
+    static MapMemoEntry table[kMapMemoSlots];
+    uint32_t describedBytes = 21400u, describedStride = 0u;
+    int describes = 0;
+    const auto describe = [&](void*, uint32_t* bytes, uint32_t* stride) { ++describes; *bytes = describedBytes; *stride = describedStride; };
+    void* const a = reinterpret_cast<void*>(uintptr_t(0x2A7F0040u));
+    const MapMemoEntry& first = mapMemoLookup(table, a, describe);
+    check(describes == 1 && first.byteWidth == 21400u, "mapMemo forget: a first Map of an address asks the resource");
+    describedBytes = 999u;
+    const MapMemoEntry& hit = mapMemoLookup(table, a, describe);
+    check(describes == 1 && hit.byteWidth == 21400u, "mapMemo forget: a second Map of the same live resource is a hit (no COM call)");
+    // the game destroys that buffer and creates the instance stream at the same address
+    describedBytes = 655360u; describedStride = 64u;
+    mapMemoForget(table, a);
+    const MapMemoEntry& fresh = mapMemoLookup(table, a, describe);
+    check(describes == 2 && fresh.byteWidth == 655360u && fresh.stride == 64u,
+          "mapMemo forget: a create at a memoised address makes the next Map re-read the new buffer's ByteWidth and stride (was the destroyed buffer's 21,400)");
+    // a create at another address sharing the slot leaves the slot's own entry alone
+    void* b = nullptr;
+    for (uintptr_t i = 1; i < (1u << 20) && !b; ++i) {
+        void* const candidate = reinterpret_cast<void*>(uintptr_t(0x2A7F0040u) + i * 64u);
+        if (mapMemoIndex(candidate) == mapMemoIndex(a)) b = candidate;
+    }
+    check(b != nullptr, "mapMemo forget: found an address sharing the slot");
+    mapMemoForget(table, b);
+    mapMemoForget(table, nullptr);
+    const MapMemoEntry& kept = mapMemoLookup(table, a, describe);
+    check(describes == 2 && kept.byteWidth == 655360u, "mapMemo forget: a create at another address in the slot, or a null create, keeps the slot's entry");
+    // a texture (describe leaves both 0) re-created as a buffer at its address
+    void* const t = reinterpret_cast<void*>(uintptr_t(0x3B000080u));
+    describedBytes = 0u; describedStride = 0u;
+    mapMemoLookup(table, t, [&](void*, uint32_t*, uint32_t*) { ++describes; });
+    mapMemoForget(table, t);
+    describedBytes = 5360u;
+    const MapMemoEntry& asBuffer = mapMemoLookup(table, t, describe);
+    check(describes == 4 && asBuffer.byteWidth == 5360u, "mapMemo forget: a buffer created where a texture was memoised is a buffer at its next Map");
+}
+
+// The forget's wiring, by a scan of the sources: every create hook that can hand back a mappable resource (CreateBuffer,
+// CreateTexture1D, CreateTexture3D through hookedDevCreate; CreateTexture2D through its own hook) forgets the address, and
+// hookedMap reads the memo through mapMemoLookup over the one static table vScreenMapMemoForget clears.
+void testMapMemoForgetWiring() {
+    const std::string d = slurpFile("src/d3d11/device_hook.cpp"), v = slurpFile("src/d3d11/vscreen.cpp");
+    check(!d.empty() && !v.empty(), "mapMemo wiring: device_hook.cpp and vscreen.cpp open (run from the repository root)");
+    check(countOf(d, "if constexpr (Slot == kDevCreateBuffer || Slot == kDevCreateTexture1D || Slot == kDevCreateTexture3D) {") == 1 &&
+              countOf(d, "if (SUCCEEDED(hr) && out && *out) vScreenMapMemoForget(*out);") == 2,
+          "mapMemo wiring: the buffer, 1D, 2D and 3D create hooks forget the new resource's address");
+    check(countOf(v, "mapMemoLookup(g_mapMemo, res,") == 1 && countOf(v, "mapMemoForget(g_mapMemo, res)") == 1 &&
+              countOf(v, "MapMemoEntry g_mapMemo[kMapMemoSlots];") == 1,
+          "mapMemo wiring: hookedMap looks up, and vScreenMapMemoForget clears, the one static table");
+}
+
 int main(int argc, char** argv) {
     if (argc == 2 && std::strcmp(argv[1], "--dry-run") == 0) {
         std::puts("aa_off_test: dry run, nothing written");
@@ -577,6 +633,8 @@ int main(int argc, char** argv) {
     testVsMayWant();
     testDrawCallFlags();
     testMapMemo();
+    testMapMemoForget();
+    testMapMemoForgetWiring();
     std::printf("aa_off_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }

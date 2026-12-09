@@ -963,6 +963,8 @@ HRESULT STDMETHODCALLTYPE hookedCreateTexture2D(ID3D11Device* self,
         if (shrunk) desc = &netDesc;
     }
     const HRESULT hr = createTexture2DForwarded(self, desc, init, out);
+    // The Map hook's memo forgets the new texture's address, as hookedDevCreate does for the other resource creates.
+    if (SUCCEEDED(hr) && out && *out) vScreenMapMemoForget(*out);
     if (self == g_state->device) {
         if (FAILED(hr)) {
             noteDeviceCreateFailure(kDevCreateTexture2D, hr, desc, init, false);
@@ -1149,6 +1151,12 @@ template <size_t Slot, bool FirstIsResource>
 HRESULT STDMETHODCALLTYPE hookedDevCreate(ID3D11Device* self, const void* first,
                                           const void* second, void** out) {
     const HRESULT hr = g_state->realDevCreate[Slot](self, first, second, out);
+    // A new buffer or texture may sit where a destroyed resource lived: the Map hook's memo forgets the address
+    // (vscreen.h, vScreenMapMemoForget). Every device, not only ours: it is a load and a compare, and it leaves no
+    // address memoised across a create whatever device made it. Views are not resources and are never mapped.
+    if constexpr (Slot == kDevCreateBuffer || Slot == kDevCreateTexture1D || Slot == kDevCreateTexture3D) {
+        if (SUCCEEDED(hr) && out && *out) vScreenMapMemoForget(*out);
+    }
     // Patching in place hooks the CLASS, so another device sharing the table
     // arrives here too. It gets the same forward; only ours gets the line.
     if (self == g_state->device) {
