@@ -503,14 +503,8 @@ struct State : DrawHot {
     uint64_t auditNoted = 0, auditNoteMs = 0;
     uint64_t auditLastShadow = 0, auditLastGet = 0;
     uint64_t vsSets = 0, vsSetsNoHash = 0, psSets = 0, psSetsNoHash = 0;
-    // The Map hook's memo of a resource's kind, size and structured stride by address
-    // (hookedMap says why), 1024 slots Fibonacci-hashed (draw_fast_path.h).
-    struct MapMemo {
-        void*    res = nullptr;
-        uint32_t byteWidth = 0;
-        uint32_t stride = 0;
-    };
-    MapMemo mapMemo[kMapMemoSlots];
+    // The Map hook's memo of a resource's kind, size and structured stride by address is g_mapMemo, outside State:
+    // device_hook.cpp's create hooks forget addresses in it from any thread, whether or not State exists yet.
     PFN_Draw                 realDraw = nullptr;
     PFN_DrawAuto             realDrawAuto = nullptr;
     PFN_DrawIndexed          realDrawIndexed = nullptr;
@@ -1048,6 +1042,11 @@ struct State : DrawHot {
 
 State* g_state = nullptr;
 bool g_vScreenInstallAttempted = false;
+// hookedMap's memo of a resource's kind, size and structured stride by address (hookedMap says why), 1024 slots
+// Fibonacci-hashed, and forgotten at every create of a mappable resource (draw_fast_path.h, MapMemoEntry, says why
+// and on which threads). Static storage, zeroed before any code runs, so a create on a streaming thread never waits
+// on, or reads, the install's State.
+MapMemoEntry g_mapMemo[kMapMemoSlots];
 bool g_transportSelected = false;
 
 // One budget per thing that can fail, not one for the file.
@@ -3737,11 +3736,8 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
                 s->mappedBytes = byteWidth;
             }
         } else {
-            State::MapMemo& stale = s->mapMemo[mapMemoIndex(res)];
-            if (stale.res == res) {
-                stale.byteWidth = 0;
-                stale.stride = 0;
-            }
+            // Not a buffer now: the memo forgets the address too (draw_fast_path.h owns the slot).
+            mapMemoForget(g_mapMemo, res);
             // The address is no longer our buffer. Forget it so the next
             // composite draw can learn the real one.
             s->compositeCb = nullptr;
@@ -3760,14 +3756,12 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
         // first frame.
         // The kind, size and structured stride, memoised by address in 1024
         // Fibonacci-hashed slots (draw_fast_path.h): avoids repeated COM calls
-        // and 64-slot thrash when frames map hundreds of buffers.
-        State::MapMemo& mm = s->mapMemo[mapMemoIndex(res)];
-        if (mm.res != res) {
-            mm.res = res;
-            mm.byteWidth = 0;
-            mm.stride = 0;
-            mapBufferDesc(res, &mm.byteWidth, &mm.stride);   // stays 0 for a texture
-        }
+        // and 64-slot thrash when frames map hundreds of buffers. A create at
+        // a memoised address forgets it (vScreenMapMemoForget), so a buffer
+        // re-created where a destroyed one lived is asked again.
+        const MapMemoEntry& mm = mapMemoLookup(g_mapMemo, res, [](void* r, uint32_t* bytes, uint32_t* stride) {
+            mapBufferDesc(static_cast<ID3D11Resource*>(r), bytes, stride);   // stays 0 for a texture
+        });
         if (!runtimeVrProfile()) flatRuntimeMapBounceNoteKind(res,mm.byteWidth != 0);
         if (mm.byteWidth && glitchFrameWantsBuffer(mm.byteWidth)) {
             s->camResource = res;
@@ -7089,6 +7083,8 @@ void introCurveNoteRetired() {
                     static_cast<unsigned long long>(drawn), static_cast<unsigned long long>(introCurveInfo().armed));
 }
 }  // namespace
+
+void vScreenMapMemoForget(const void* res) { mapMemoForget(g_mapMemo, res); }
 
 void vScreenFrameBoundary() {
     // The AA-off path's skipped shadows (2026-10-13): once engine velocity is read again, VsSrv33 and Blend hold
