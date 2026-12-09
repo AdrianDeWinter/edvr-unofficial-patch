@@ -26,7 +26,7 @@
 // tools/diff_draw_census.py. The diff is the whole finding:
 //
 //   ADDED    X n=5760  vs=F8B8F9BD03EE64A5  samples=[16x16 BC1, 4259x2395]
-//   REMOVED  X n=5760  vs=4EF6DDB075A927FA  samples=[4259x2395]
+//   REMOVED  X n=5760  vs=E262B84818F23EF6  samples=[4259x2395]
 //
 // The same curved mesh, the same index count, a different vertex shader and
 // ONE EXTRA TEXTURE. When the wash appears the draw gains a sixteen-pixel BC1

@@ -58,7 +58,7 @@ using Mode = detail::ParticleMode;
 // vs:HASH term) after both offline methods failed: the differential census
 // had nothing to subtract, because a geyser field is never quiet in every
 // frame, and every size-level signature collided with terrain and props.
-constexpr uint64_t kPlumeVs = 0xEB787F983BC1F5A3ull;
+constexpr uint64_t kPlumeVs = 0x4F5EDD992B016C8Dull;
 
 // The SOLAR FLARE billboard, found the same way 2026-08-29: prominences
 // erupting off star surfaces, riding the head. Same construction, same
@@ -127,7 +127,7 @@ struct BillboardVariant {
 constexpr uint64_t kExplosionAVs = 0x5FE3BC280DFEFE15ull;
 constexpr uint64_t kExplosionBVs = 0x8176C9726939E516ull;
 
-// The fireball puffs (eye dump 2026-10-16): 655BAD446020636C is 9F4B's no-near-fade twin (PS 2BAE3742FEB916D9) and
+// The fireball puffs (eye dump 2026-10-16): 655BAD446020636C is 9F4B's no-near-fade twin (PS 785E3419173BCDBD) and
 // 801966BC89187690 is BBAD's no-fade twin (PS E54F2A902E5631F6). Each has its OWN transcription, written from its own
 // bytecode; AFBC resembles 9AEC more (0.864) than its true twin 9F4B (0.727), so hashes are matched exactly and nothing
 // else.
@@ -225,7 +225,7 @@ uint64_t boundVsHashFast(ID3D11DeviceContext* ctx) {
 // (the explosion), then 655BAD446020636C and 801966BC89187690 (the fireball puffs, found by the eye dump): a roll-free
 // basis kept the camera's forward, so the explosion flexed with head pitch.
 //
-// 2026-11-04: 12382D2EA45E9632, 94EA991C3A03DBD9 and C31238331D8AC3D4 left the table. They are the Galaxy Map's
+// 2026-11-04: F576B509683F05FC, 1C3DBDA36EC6E5C0 and 9B1195D037242B7A left the table. They are the Galaxy Map's
 // sprites (labels and grid, rings, icons). On the map world up (0,1,0) is galactic up and the camera is pitched 45
 // degrees down onto the plane, so billboard_rollfree.h's basis (right = cross((0,1,0), row 278)) rolled them against
 // the eye with every head yaw: measured within 0.4 degrees in three dumps (docs/galaxy-map-vr-2026-11-03.md, Fix 1).
@@ -233,10 +233,10 @@ uint64_t boundVsHashFast(ID3D11DeviceContext* ctx) {
 constexpr int kRollFreeCount = 8;
 constexpr uint64_t kRollFreeVs[kRollFreeCount] = {
     0x1B285CBC9F185D4Dull,
-    0x78F5F08D02EE38CCull,   // drew around the explosion
+    0xAD5A48A68F9E6C6Eull,   // drew around the explosion
     0x1FBA99C4911D7ACFull, 0x2BF557356A28AA0Dull, 0xDB113566B6A59C5Bull,
-    0x68DDDEF04D9894AFull,   // the stretched sky billboard (direct span)
-    0xF7A6E916F14A3B1Aull,   // direct span
+    0x31CB1843F539317Aull,   // the stretched sky billboard (direct span)
+    0xA939F527831BDC9Bull,   // direct span
     0xF1502353BE051A2Dull};  // pool-record sprite (direct span)
 constexpr bool rollFreeTableAgrees() {
     for (int i = 0; i < kRollFreeCount; ++i)

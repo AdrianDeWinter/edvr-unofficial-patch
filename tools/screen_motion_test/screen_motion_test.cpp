@@ -203,7 +203,7 @@ int main(int argc,char** argv){
         ctx->PSSetShader(up.Get(),nullptr,0);ctx->OMSetBlendState(blend.Get(),nullptr,~0u);ctx->OMSetDepthStencilState(uds.Get(),14);
         const float live[4]={.125f,.25f,.5f,1};ctx->ClearRenderTargetView(rt.Get(),live);auto liveBefore=read(dev.Get(),ctx.Get(),colour.Get());
         auto uiDraw=[&](){screenMotionUiDraw(ctx.Get(),draw,6,1,0,0,0);};
-        testVs=0xB10B032BDFD46700ull;testPs=0;uiDraw();check(!g.ui,"unknown material cannot allocate or mark source UI");
+        testVs=0x40A7736ED56EF38Full;testPs=0;uiDraw();check(!g.ui,"unknown material cannot allocate or mark source UI");
         testPs=0xDB899F4BD577F2E5ull;uiDraw();check(g.uiDraws==1,"known source GUI draw captured");
         auto coverage=read(dev.Get(),ctx.Get(),g.ui.Get());
         for(UINT y=0;y<H;++y)for(UINT x=0;x<W;++x)check(std::fabs(coverage[y*W+x]-(x<16||x>=48?1:x<32?191/255.f:0))<1e-6,"original alpha and discard determine coverage, independent of RGB");
@@ -215,7 +215,7 @@ int main(int argc,char** argv){
         ComPtr<ID3D11PixelShader> restoredPs;ctx->PSGetShader(&restoredPs,nullptr,nullptr);check(restoredPs.Get()==up.Get(),"UI reissue uses and preserves original shader");
         for(float z:read(dev.Get(),ctx.Get(),depth.Get()))check(std::fabs(z-.0025f)<1e-6,"UI coverage cannot write game depth");
         check(read(dev.Get(),ctx.Get(),colour.Get())==liveBefore,"UI coverage cannot change source colour");
-        for(auto pair:{std::pair{0xB10B032BDFD46700ull,0xDB899F4BD577F2E5ull},std::pair{0xB232077D472397FDull,0x72B92CF7CB0182D0ull},std::pair{0xF8B8F9BD03EE64A5ull,0x015EF9349EC097E8ull}}){
+        for(auto pair:{std::pair{0x40A7736ED56EF38Full,0xDB899F4BD577F2E5ull},std::pair{0xB232077D472397FDull,0x72B92CF7CB0182D0ull},std::pair{0xF8B8F9BD03EE64A5ull,0x015EF9349EC097E8ull}}){
             testVs=pair.first;testPs=pair.second;ub.RenderTarget[0].SrcBlend=D3D11_BLEND_ONE;
             ComPtr<ID3D11BlendState> premult;hr(dev->CreateBlendState(&ub,&premult));ctx->OMSetBlendState(premult.Get(),nullptr,~0u);
             unsigned before=g.uiDraws;uiDraw();check(g.uiDraws==before+1,"all observed GUI pairs support premultiplied alpha");

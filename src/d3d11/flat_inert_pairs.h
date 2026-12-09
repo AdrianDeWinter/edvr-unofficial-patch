@@ -21,7 +21,7 @@ inline bool flatProjectionDrawUnchanged(uint64_t vs, uint64_t ps) {
            // Epic ad7607c6: fullscreen color/effect composition. VS derives
            // clip coordinates from vertex ID; PS samples/distorts screen
            // color without scene-depth reconstruction or a camera matrix.
-           (vs == 0xB553BB479B7C0B97ull && ps == 0x68ABCB9FEF6CA66Cull);
+           (vs == 0xB553BB479B7C0B97ull && ps == 0x4699FD1D4843BE5Cull);
 }
 // Pairs whose shaders never read VS b1, so the camera a draw happens to have bound there says
 // nothing about how it was drawn: the inert pairs above, and the sun-shadow resolve, whose VS

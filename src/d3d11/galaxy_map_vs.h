@@ -2,7 +2,7 @@
 // quad fixed in the world and the overlays' positions held steady against the game's rounded eye, the mouse arrow's vertex shader at the stars' depth, and the arrow probe's vertex and
 // pixel shaders.
 //
-// THE FIVE TRANSCRIPTIONS (C31238331D8AC3D4, 12382D2EA45E9632, 4EF6DDB075A927FA, 94EA991C3A03DBD9, 3028E7C6E0E097F9) ARE TRANSCRIPTIONS, NOT REWRITES, AND EACH IS GRANTED TO ONE EXACT HASH
+// THE FIVE TRANSCRIPTIONS (9B1195D037242B7A, F576B509683F05FC, E262B84818F23EF6, 1C3DBDA36EC6E5C0, AB0532E54BDDCBED) ARE TRANSCRIPTIONS, NOT REWRITES, AND EACH IS GRANTED TO ONE EXACT HASH
 // (billboard_facing_vs.h says why that is the rule). Each was written from the disassembly of the game's own shader from `vs_5_0` down, and every float immediate was
 // taken from the token hex, never from the text: the disassembler prints 1/32767 (0x38000100), 1/32767.5 (0x38000080), 1/4095.9 (0x39800080) and 1/255 (0x3B808081) all
 // as 0.000031, 0.000031, 0.000244 and 0.003922 (visor_axis_vs.h learned that on F121). tools/galaxy_map_vs_test runs the transcriptions through stream output on WARP
@@ -26,7 +26,7 @@
 // identity, are spanned by b alone. MapCam reaches the shaders in a 96-byte constant buffer at vertex slot 10 (R, U, F, then the position and the two eyes' offsets, see THE WOBBLE;
 // galaxy_map_ui.cpp binds it; the game's 329 vertex shaders declare only slots 0, 1, 2, 3, 12, 13). Right x up = forward in this game's frame.
 //
-// THE ICONS (C31238331D8AC3D4 and 12382D2EA45E9632, which differs only in the uv: `o0 = uv * cb2[1].xy * 16 + cb2[1].zw`). Their records carry a quaternion the CPU
+// THE ICONS (9B1195D037242B7A and F576B509683F05FC, which differs only in the uv: `o0 = uv * cb2[1].xy * 16 + cb2[1].zw`). Their records carry a quaternion the CPU
 // writes facing the HEAD-FREE map camera (rotate(q, ex) = -baseRight, rotate(q, ey) = +baseUp, rotate(q, ez) = -baseForward). Three kinds of record:
 //   * W with |W|^2 <= 1e6: the UI frame's own records (map records sit at y of about 41070), left exactly as the game draws them, b span included;
 //   * a world record (|W|^2 > 1e6) that does not face: a quad flat on the galactic plane (rotate(q, ez).y within 0.0005 of 1, the "10 : 88 : -100" labels and discs) or the
@@ -37,7 +37,7 @@
 // signs of their dots with the eye's right and up (the eye's axes from cb1[269..271]: the x and y columns made orthogonal to the w column). The game's scale and sign stay,
 // only the direction changes. Icons and labels share one main.
 //
-// THE RINGS (94EA991C3A03DBD9) span a per-instance world position v1 on cb1[276] and cb1[277] and take the clip rows cb0[4..7]; only the span's directions change: R and U are MapCam's,
+// THE RINGS (1C3DBDA36EC6E5C0) span a per-instance world position v1 on cb1[276] and cb1[277] and take the clip rows cb0[4..7]; only the span's directions change: R and U are MapCam's,
 // as they are (the rings are in the world frame already), and the eye's axes, from cb0[4].xyz, cb0[5].xyz and cb0[7].xyz, give the signs.
 //
 // THE WOBBLE (docs/galaxy-map-vr-2026-11-03.md, "The wobble"). The game's eye position in the map frame, cb1[274].xyz, is a float32 at about 50000 units where one step is
@@ -49,7 +49,7 @@
 // of about -36615, which rounds the same way), with the span added to the exact relative position rather than to the world one, which would round it to the grid again. The stars and
 // the sky stay the game's: only the overlays are steadied.
 //
-// THE ARROW (4EF6DDB075A927FA): the game's own, except that W - cb1[274].xyz becomes W - ((s < 0) ? 0 : cb1[274].xyz). The arrow's record is the only one with a negative
+// THE ARROW (E262B84818F23EF6): the game's own, except that W - cb1[274].xyz becomes W - ((s < 0) ? 0 : cb1[274].xyz). The arrow's record is the only one with a negative
 // scale (-0.402 in the dump); the same shader draws other sprites some frames (the loader's), which keep the game's depth. Drawn with the eye origin taken out, the arrow
 // sits at the stars' depth, which is where the panels would be were they not at the game's. Its direction is taken from the head as the map opened (MapBodies's arrow row,
 // yzw), not the tracking origin: kMapArrowDepthVS.
@@ -153,7 +153,7 @@ bool mapEyeRel(float3 W, float3 eyeGame, out float3 rel) {
 
 constexpr float kMapEyeBand = static_cast<float>(EDVR_MAP_EYE_BAND);
 
-// C31238331D8AC3D4. EDVR_MAP_ICON_UV is the uv statement; 12382D2EA45E9632 adds b2. Both are spanned on MapCam's one pair of axes.
+// 9B1195D037242B7A. EDVR_MAP_ICON_UV is the uv statement; F576B509683F05FC adds b2. Both are spanned on MapCam's one pair of axes.
 #define EDVR_MAP_ICON_MAIN_HLSL R"HLSL(
 cbuffer CB0 : register(b0) { float4 cb0[12]; };
 cbuffer CB1 : register(b1) { float4 cb1[278]; };
@@ -230,7 +230,7 @@ constexpr char kMapIconUvFacingVS[] =
     "#define EDVR_MAP_ICON_UV " EDVR_MAP_ICON_UV_SCALED "\n"
     EDVR_MAP_ICON_MAIN_HLSL;
 
-// 4EF6DDB075A927FA: the game's, with the eye origin taken out of a negative-scale record.
+// E262B84818F23EF6: the game's, with the eye origin taken out of a negative-scale record.
 constexpr char kMapArrowDepthVS[] =
     EDVR_MAP_COMMON_HLSL
     R"HLSL(
@@ -260,7 +260,7 @@ void main(uint2 v0 : INSTANCEANDMODELDATAINDEX, uint4 v1 : PACKEDVERTEXDATAA, ui
 }
 )HLSL";
 
-// 94EA991C3A03DBD9: the rings. The game's shader, with the span's two directions (cb1[276] and cb1[277], the eye's right and up) put on MapCam's axes (see the header), and the clip
+// 1C3DBDA36EC6E5C0: the rings. The game's shader, with the span's two directions (cb1[276] and cb1[277], the eye's right and up) put on MapCam's axes (see the header), and the clip
 // position from the eye-relative position when mapEyeRel holds: the clip rows' xyw take the eye to (0, 0, 0) (their translation is minus the rows . the eye), and the z row is the
 // constant cb0[6].w. o2 stays the game's world position.
 constexpr char kMapRingVS[] =
@@ -306,7 +306,7 @@ void main(float4 v0 : TEXCOORD0, float3 v1 : POSITION0, float4 v2 : POSITION2, f
 }
 )HLSL";
 
-// 3028E7C6E0E097F9: the stems (the lines from a star to its foot on the grid), vs_5_0 down from the disassembly. A line from v2 to v3 is widened across its length towards the eye:
+// AB0532E54BDDCBED: the stems (the lines from a star to its foot on the grid), vs_5_0 down from the disassembly. A line from v2 to v3 is widened across its length towards the eye:
 // the width axis is cross(eye - v2, v2 -> v3) normalised, and the vertex is v3 or v2 pushed by it (v1.x above 1.5 for the end at v3). The game's shader, with the eye - v2 and the
 // clip position from the eye-relative position when mapEyeRel holds; o2 stays the game's world position, and every other output is the game's. Its pixel shader is 6C28D59784CC493D
 // (additive, in the map-marks family). The only immediates are 1.5 and 1, and the operations run in the order the bytecode has them.
@@ -359,7 +359,7 @@ void main(float4 v0 : TEXCOORD0, float v1 : TEXCOORD1, float3 v2 : POSITION0, fl
 )HLSL";
 
 // The probe: the arrow's record is the only one with a negative scale; every other record's point is put outside clip space (x = 2 > w = 1) and rasterizes nothing.
-// THE SYSTEM MAP'S MARKERS (docs/galaxy-map-vr-2026-11-03.md, "The System Map"). 12382D2EA45E9632 as the game has it, except that a record at a known body's centre is drawn k times larger about its own position, its vertices and its b span alike. MapBodies, vertex slot 11, holds the centres
+// THE SYSTEM MAP'S MARKERS (docs/galaxy-map-vr-2026-11-03.md, "The System Map"). F576B509683F05FC as the game has it, except that a record at a known body's centre is drawn k times larger about its own position, its vertices and its b span alike. MapBodies, vertex slot 11, holds the centres
 // and each k (galaxy_map_ui.cpp); a zero k ends the list, and a record at no known body is the game's. The match is 0.05 units: the records' positions and the bodies' constants round the same number apart.
 constexpr uint32_t kMapBodies = 32;
 // MapBodies, by row. kMapMarkerVS and kMapArrowDepthVS read only as far as the arrow's row.
@@ -412,7 +412,7 @@ void main(uint2 v0 : INSTANCEANDMODELDATAINDEX, uint4 v1 : PACKEDVERTEXDATAA, ui
 }
 )HLSL";
 
-// C31238331D8AC3D4 on the System Map: the reticule round the focused body, whose record stands at the body's centre, so in stereo it sat inside the planet. As the game has it, except that a record at a known body takes the eye term scaled, as the arrow's does:
+// 9B1195D037242B7A on the System Map: the reticule round the focused body, whose record stands at the body's centre, so in stereo it sat inside the planet. As the game has it, except that a record at a known body takes the eye term scaled, as the arrow's does:
 // rel - (eye - camera) * F is the same quad, at the same size and on the same ray, at distance |rel| / F. Here that is just over the body's shell, the arrow's height. A record at no known body, or no camera yet, is the game's.
 constexpr char kMapReticuleVS[] =
     EDVR_MAP_COMMON_HLSL

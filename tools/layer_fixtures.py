@@ -482,7 +482,7 @@ def self_test():
     with open(os.path.join(here, "supercruise_census_test", "fixtures", "census_054801_f1.txt"), "rb") as f:
         text = f.read().decode("utf-8")
     assert text.count("\nROW DC 1 #") == 244 and text.count("\nID @") == 18, "the census fixture: 244 draw rows of frame 1 and 18 ids"
-    assert " vh=9BFC7FD232328391 " in text and " vh=A47A3315FFF5E2E4 " in text and " vh=922068CF3AB866A7 " in text, "the census fixture holds the three supercruise vertex shaders"
+    assert " vh=72A645B0F8726E57 " in text and " vh=A47A3315FFF5E2E4 " in text and " vh=922068CF3AB866A7 " in text, "the census fixture holds the three supercruise vertex shaders"
     print("layer_fixtures self-test OK")
 
 

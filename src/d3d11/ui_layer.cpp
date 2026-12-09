@@ -4728,7 +4728,7 @@ void logTotals(double seconds) {
     {
         std::string census;
         static const char* const kProbeName[2] = {"menu panel composite (vs F8B8F9BD03EE64A5)",
-                                                  "loading screen composite (vs 4EF6DDB075A927FA)"};
+                                                  "loading screen composite (vs E262B84818F23EF6)"};
         const UiLayerFamily kProbeFamily[2] = {UiLayerFamily::kPanel, UiLayerFamily::kLoader};
         for (int k = 0; k < 2; ++k) {
             uint64_t total = 0;

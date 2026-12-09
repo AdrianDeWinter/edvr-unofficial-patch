@@ -53,8 +53,8 @@ namespace lt = lifecycle_tests;
 namespace sct = skin_clone_tests;
 namespace sjw = skin_join_world;
 
-constexpr uint64_t kPairVs = 0xD99AFDC250D19A3Full, kPairPs = 0xE86271E464CCDC1Dull;    // a skinned family and its E-exporting pixel shader
-constexpr uint64_t kPlainVs = 0x61AE8EB05FDC18DDull, kPlainPs = 0xFC43E42710010343ull;  // another skinned family, a pixel shader that exports no E
+constexpr uint64_t kPairVs = 0x3A1F9455F5460BC6ull, kPairPs = 0xBDEC75BB5FD84820ull;    // a skinned family and its E-exporting pixel shader
+constexpr uint64_t kPlainVs = 0xFABC4C3582ECC7D8ull, kPlainPs = 0x4351BB298DD54DB0ull;  // another skinned family, a pixel shader that exports no E
 
 // What the draw bound, read from the context between the engine's call and the game's draw.
 struct Seen {

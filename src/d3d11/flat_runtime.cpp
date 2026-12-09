@@ -2900,7 +2900,7 @@ void captureHdrProjectionDispatch(State& s) {
 }
 void captureLocalProjection(State& s, uint64_t vs, uint64_t ps) {
     const uint32_t pair=vs==0x4D516EF05C68FFA5ull && ps==0x147E748F4CD3AE9Aull ? 0u :
-        vs==0x5E417E9DF2E7F9E6ull && ps==0xBD801F2FB02522EBull ? 1u : 2u;
+        vs==0x3424B5F5874AD629ull && ps==0xBD801F2FB02522EBull ? 1u : 2u;
     if(pair==2 || !s.projection || !s.projectionContext || !s.projectionFrames)return;
     auto& sample=s.localSamples[pair];
     if(sample.attempts==2 || (sample.attempts && s.prefix.frame-sample.firstFrame<90))return;
@@ -5171,7 +5171,7 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
             s.traceDumpFrame=frame+kFlatTraceFrames;
             // Refresh exact creation bytecode once per manual arm, or emit
             // an explicit missing-cache result; no inferred shader admission.
-            captureFlatProbeShader('v',0x5EAFFCD01B97D0C4ull);
+            captureFlatProbeShader('v',0x4A82105E63EEBC33ull);
             captureFlatProbeShader('p',0xDD371C57C9093BB8ull);
             captureFlatProbeShader('v',kHdrCopyVs);
             captureFlatProbeShader('p',kHdrCopyPs);
@@ -5187,11 +5187,11 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
             // Exact unknown scene pairs observed in build 0150638a. These
             // creation-cache probes run once per manual F10 arm, never per draw.
             constexpr uint64_t unknownVs[]={0xA1B7CFCD0BE7493Eull,0xCE24A73943632F55ull,
-                0x41E245D488BFE83Eull,0xB12F7A618E1BDE98ull,0x203DF51758AADC4Dull,
-                0xB38FE3C0DB06E947ull,0xB75A6FF2CA9FA5D6ull,0x124D7F3F649138D4ull,
-                0x5C1D8EF529324A22ull,0x820E5C131B99361Dull};
+                0x41E245D488BFE83Eull,0x2943865EDBA6E60Dull,0xB83C108DD3EECC4Bull,
+                0xB38FE3C0DB06E947ull,0xB75A6FF2CA9FA5D6ull,0xCCA13AFCA326AE80ull,
+                0xADDFAD4A6ABE2A97ull,0xBA25E5C3C5001497ull};
             constexpr uint64_t unknownPs[]={0x2DB678B6B558B604ull,0x1F64463B15189104ull,
-                0x6EF82262EB12A037ull,0x42AC0CACC9CDF72Bull,0xEEAAC839A9F09448ull,
+                0x6EF82262EB12A037ull,0xD3DFF7ED9AD76FB3ull,0xEEAAC839A9F09448ull,
                 0xCAB49794BB439D03ull,0xD56F859BE4781431ull,0x8085AE8DD1906CDCull,
                 0xC49F999F7D3C801Dull,0x6EAA86EFE135B2D4ull};
             for(uint32_t i=0;i<10;++i){captureFlatProbeShader('v',unknownVs[i]);captureFlatProbeShader('p',unknownPs[i]);}
@@ -7108,7 +7108,7 @@ FlatRuntimeDrawScope::FlatRuntimeDrawScope(ID3D11DeviceContext* context, uint32_
         flatcpu::Scope captureCost(flatcpu::kCopyCapture, true);
         return captureCameraConflict(s, d);
     }() : 0u;
-    if(s.weaponFootprint.active() && k.vs==0x025B4B9FF54622EDull &&
+    if(s.weaponFootprint.active() && k.vs==0xD82FF0374080640Dull &&
        k.ps==0x46F92DC71BF8DFA5ull) {
         const FlatRuntimeTarget* target=nullptr;
         for(uint32_t i=0;i<s.prefix.targetsUsed;++i)
@@ -8804,7 +8804,7 @@ void FlatRuntimeDrawScope::takeFgHudless() {
 
 // The on-foot HUD replay: the three pairs of the on-foot HUD's composites (docs\xess-fg-artifacts-2026-11-28.md, A8).
 bool flatOnFootHudPair(uint64_t vs, uint64_t ps) {
-    return (vs == 0xB10B032BDFD46700ull && ps == 0xDB899F4BD577F2E5ull) ||
+    return (vs == 0x40A7736ED56EF38Full && ps == 0xDB899F4BD577F2E5ull) ||
            (vs == 0xB232077D472397FDull && ps == 0x72B92CF7CB0182D0ull) ||
            (vs == 0xF8B8F9BD03EE64A5ull && ps == 0x015EF9349EC097E8ull);
 }
@@ -8916,7 +8916,7 @@ bool flatFgOnFootHudBegin(ID3D11DeviceContext* ctx, uint64_t vs) {
     vScreenOMSetBlendStateRaw(ctx, blendAt->second.Get(), r.factor, r.mask);
     vScreenOMSetDepthStencilStateRaw(ctx, depthAt->second.Get(), r.ref);
     r.active = true;
-    const char* name = vs == 0xB10B032BDFD46700ull ? "B10B032B/DB899F4B" : vs == 0xB232077D472397FDull ? "C4B4B334/0146ABCC" : "A888D510/015EF934";
+    const char* name = vs == 0x40A7736ED56EF38Full ? "B10B032B/DB899F4B" : vs == 0xB232077D472397FDull ? "C4B4B334/0146ABCC" : "A888D510/015EF934";
     xessFgOnFootHudCount(XessFgOnFootHud::Replayed, name);
     return true;
 }

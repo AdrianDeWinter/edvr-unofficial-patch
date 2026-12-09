@@ -1,5 +1,5 @@
 // The VR Galaxy Map's replacement shaders (src\d3d11\galaxy_map_vs.h) on a WARP device with the D3D debug layer, through stream output:
-//   G1 the icons' transcription (C31238331D8AC3D4, and 12382D2EA45E9632 with its b2 uv) against the formula in that header, on every class of record: the UI frame's, the
+//   G1 the icons' transcription (9B1195D037242B7A, and F576B509683F05FC with its b2 uv) against the formula in that header, on every class of record: the UI frame's, the
 //      quads flat on the galactic plane, the identity quaternion, and the map's records that face along the ray; both position encodings and a bone-indexed record
 //   G2 every map quad fixed in the world: the same record with the eye turned (0.5 rad of yaw, 0.2 rad of pitch about the eye's position) or moved 0.5 units sideways gives the same world position at
 //      every corner, for a facing icon, a label, an identity-quaternion triangle spanned by b, and a ring
@@ -251,7 +251,7 @@ inline std::vector<float> run(Rig& rig, const Prog& prog, ID3D11InputLayout* il,
     return runRaw(rig, prog, il, sc.verts.data(), static_cast<UINT>(sc.verts.size()), sizeof(Vert), sc.recs, sc.bones, sc.c);
 }
 
-// The rings' vertex (94EA991C3A03DBD9): TEXCOORD0 (4), POSITION0 (3), POSITION2 (4), TEXCOORD3 (4), POSITION4 (4), all float.
+// The rings' vertex (1C3DBDA36EC6E5C0): TEXCOORD0 (4), POSITION0 (3), POSITION2 (4), TEXCOORD3 (4), POSITION4 (4), all float.
 struct RingVert { float v0[4]; float v1[3]; float v2[4]; float v3[4]; float v4[4]; };
 static_assert(sizeof(RingVert) == 76, "the rings' vertex stride");
 struct RingScene {
@@ -2076,7 +2076,7 @@ inline int runAll() {
     const std::vector<uint8_t> icon = compile(edvr::kMapIconFacingVS, "vs_5_0"), iconUv = compile(edvr::kMapIconUvFacingVS, "vs_5_0"), arrow = compile(edvr::kMapArrowDepthVS, "vs_5_0");
     check(!edvr::mapui::isPanelVs(edvr::mapui::kVsHoverHalo) && edvr::mapui::isPanelVs(edvr::mapui::kVsPanelA) && edvr::mapui::isPanelVs(edvr::mapui::kVsPanelC) &&
               edvr::mapui::panelIndex(edvr::mapui::kVsHoverHalo) == -1 && edvr::mapui::panelIndex(edvr::mapui::kVsPanelC) == 1,
-          "G9: B10B032BDFD46700 (the hover halo) is not in the mask set; C4B4B3 and 5DAD41 are");
+          "G9: 40A7736ED56EF38F (the hover halo) is not in the mask set; C4B4B3 and 5DAD41 are");
     const std::vector<uint8_t> probeVs = compile(edvr::kMapProbeVS, "vs_5_0"), probePs = compile(edvr::kMapProbePS, "ps_5_0"), probeStickyPs = compile(edvr::kMapProbeStickyPS, "ps_5_0");
     const std::vector<uint8_t> ring = compile(edvr::kMapRingVS, "vs_5_0");
     const Prog pIcon = makeProg(rig, icon), pIconUv = makeProg(rig, iconUv), pArrow = makeProg(rig, arrow);

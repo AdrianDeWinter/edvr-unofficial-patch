@@ -24022,7 +24022,7 @@ def self_test_health():
 
         # ---- F158 (measure only): the local body's draws over the first 30 s on foot, written once when the window ends ----
         P158 = "body draws at spawn (F158)"
-        PACK_VS, PACK_PS = 0x7B0DC42D383F694C, 0x634A942BBE49F2BD
+        PACK_VS, PACK_PS = 0xB959D660CFF69FDF, 0x634A942BBE49F2BD
 
         def hd158(win=1, opened="native on foot beginning", ran=30003, ended="the clock", switch=7100, listed=5, odraws=0, oids=0, plus="", ign=0):
             pack = R158("first drawn at %u ms", switch) if switch is not None else R158("not drawn in the window")
@@ -28185,7 +28185,7 @@ def self_test_ui_composites():
             {"vs": "1989E6D3B405FDE0", "ps": "EAB8A1C95A13FFBE", "family": "no family", "rate": 22.0}] or d["past"] is not None:
         fail("the defect window reads as %r" % d)
     n = ws[5]
-    if n["pairs"] != [{"vs": "81216C77F90DEDD6", "ps": "A2965EC2931A39C8", "family": "cockpit holo panels", "rate": 0.01}]:
+    if n["pairs"] != [{"vs": "9A80F437CC6C9D3C", "ps": "A2965EC2931A39C8", "family": "cockpit holo panels", "rate": 0.01}]:
         fail("the named-family window reads as %r" % n["pairs"])
     o = ws[6]
     if len(o["pairs"]) != 8 or o["past"] != {"n": 4000, "cap": 8, "rate": 1.56} or o["left"] != 4160 or o["pairs"][0]["vs"] != "0000000000005000":
@@ -28251,7 +28251,7 @@ def self_test_ui_composites():
     stray = pick(layer1, cockpit, defect1).replace("22.00 a frame", "0.40 a frame").replace("(22.00 a frame)", "(0.40 a frame)")
     verdict("a stray", stray, 0, "WARN", "WARN (UNCLAIMED)", "up to 0.40 draws a frame")
     # A named family left: a WARN that says where the reason is, never a STOP.
-    verdict("a named family left", pick(layer2, cockpit, named), 0, "WARN", "WARN (NAMED) vs 81216C77F90DEDD6 ps A2965EC2931A39C8 (cockpit holo panels): named and not taken in 1 window(s)",
+    verdict("a named family left", pick(layer2, cockpit, named), 0, "WARN", "WARN (NAMED) vs 9A80F437CC6C9D3C ps A2965EC2931A39C8 (cockpit holo panels): named and not taken in 1 window(s)",
             "left in the game's frame")
     # More pairs than the table names: the overflow is a STOP at a sustained rate, and the eight named pairs are strays.
     verdict("overflow", pick(layer2, overflow), 1, "STOP", "STOP (OVERFLOW)", "WARN (UNCLAIMED) vs 0000000000005000 ps 0000000000006000", "up to 1.56 draws a frame unnamed")

@@ -65,7 +65,8 @@ struct Walk {
         uint32_t ext = t;
         while (ext & 0x80000000u) ext = tok(i++);   // extended operand tokens
         if (type == 4) return i + (comps == 1 ? 1 : comps == 2 ? 4 : throw std::runtime_error("immediate32 components"));
-        if (type == 5) return i + (comps == 1 ? 2 : comps == 2 ? 8 : throw std::runtime_error("immediate64 components"));
+        // immediate64: one double (2 dwords), or in the 4-component form two doubles, the pair a dmul or dadd reads (4 dwords)
+        if (type == 5) return i + (comps == 1 ? 2 : comps == 2 ? 4 : throw std::runtime_error("immediate64 components"));
         uint32_t slot = 0xFFFFFFFFu;
         for (uint32_t d = 0; d < dim; ++d) {
             const uint32_t rep = (t >> (22 + 3 * d)) & 7;
@@ -96,7 +97,9 @@ struct Walk {
     }
 
     static bool declaration(uint32_t op) {
-        return (op >= 0x58 && op <= 0x6A) || (op >= 0x8F && op <= 0xA7) || op == 0xA9 || op == 0xAA || op == 0xAB || op == 0xAC || op == 0xAD;
+        // SM4 declarations 0x58..0x6A, SM5 declarations 0x8F..0xA2, dcl_gs_instance_count 0xCE. (0xA3..0xBE are UAV loads, stores and
+        // atomics: instructions with operands, walked like any other.)
+        return (op >= 0x58 && op <= 0x6A) || (op >= 0x8F && op <= 0xA2) || op == 0xCE;
     }
 
     void run() {
@@ -121,6 +124,7 @@ struct Walk {
             uint32_t j = i + 1;
             uint32_t e = t;
             while (e & 0x80000000u) e = tok(j++);   // extended opcode tokens
+            if (op == 0x78) ++j;   // fcall: the function-table index precedes its operand
             while (j < end) j = operand(j, false);
             if (j != end) throw std::runtime_error("operands do not end the instruction (opcode " + std::to_string(op) + ")");
             i = end;

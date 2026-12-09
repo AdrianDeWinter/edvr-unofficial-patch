@@ -232,8 +232,8 @@ struct Harness {
 };
 
 constexpr uint64_t kVsHash = 0x2778CA603B194DB9ull;   // the flight's substituted family
-constexpr uint64_t kPsHash = 0xCB9F297EFF264251ull;
-constexpr uint64_t kPsHash2 = 0x3434972DB5336AA4ull;
+constexpr uint64_t kPsHash = 0xBDF925F20369FAA1ull;
+constexpr uint64_t kPsHash2 = 0x4237767EC21C819Full;
 constexpr uint64_t kUnkeyedPs = 0x1111222233334444ull;
 constexpr UINT kW = 48, kH = 48;
 constexpr UINT kSceneFloats = 5360 / 4;               // the game's cb1 (335 rows; 336 on build 334925)
@@ -834,7 +834,7 @@ inline void run(const Harness& h) {
         }
         release(v);
     }
-    lifecycle_fake::g_objectHash[g.ps2.Get()] = 0x3434972DB5336AA4ull;
+    lifecycle_fake::g_objectHash[g.ps2.Get()] = 0x4237767EC21C819Full;
     h.context->PSSetShader(g.ps2.Get(), nullptr, 0);   // live only; the hook "missed" the bind
     {
         // 2026-10-27: the header's one-in-64 draw reaches the probe through psShadowProbeSampled (out of line, so the inline gate stays
@@ -1346,8 +1346,8 @@ inline void run(const Harness& h) {
                 number(census, "binds=") == number(census, "vs_2778CA603B194DB9/ps_1111222233334444:") &&
                 number(census, "distinct=") == 1,
                 "C1: the unkeyed pair is named with its vertex shader, and it is the only pair");
-        h.check(census.find("ps_CB9F297EFF264251") == std::string::npos &&
-                census.find("ps_3434972DB5336AA4") == std::string::npos,
+        h.check(census.find("ps_BDF925F20369FAA1") == std::string::npos &&
+                census.find("ps_4237767EC21C819F") == std::string::npos,
                 "C1 negative control: a keyed pixel shader that drew in the same frame never enters the census");
         edvr::engineVelocityFormatUnkeyed(text, sizeof(text));
         h.check(std::string(text).find("binds=0 distinct=0 overflow=0 pairs=[]") != std::string::npos,
@@ -1493,8 +1493,8 @@ inline void run(const Harness& h) {
         h.check(SUCCEEDED(g.dev->CreateVertexShader(vb->GetBufferPointer(), vb->GetBufferSize(), nullptr, &overlayVs)) &&
                 SUCCEEDED(g.dev->CreatePixelShader(pb->GetBufferPointer(), pb->GetBufferSize(), nullptr, &overlayPs)),
                 "flat overlay lifecycle: original shaders created");
-        constexpr uint64_t overlayVsHash = 0xBBE58E40FE88EC80ull;
-        constexpr uint64_t overlayPsHash = 0xDB3E8D20CF53FBC0ull;
+        constexpr uint64_t overlayVsHash = 0x4B621C3D293A069Cull;
+        constexpr uint64_t overlayPsHash = 0x2CB80C50F6800E89ull;
         edvr::engineVelocityRememberVs(overlayVs.Get(), overlayVsHash, vb->GetBufferPointer(), vb->GetBufferSize(), false);
         edvr::engineVelocityRememberPs(overlayPs.Get(), overlayPsHash, pb->GetBufferPointer(), pb->GetBufferSize(), false);
         D3D11_DEPTH_STENCIL_DESC dd{};

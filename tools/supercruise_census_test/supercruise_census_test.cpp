@@ -5,7 +5,7 @@
 //
 //   THE CENSUS TUPLE. Frame 1 of that census holds 244 draw rows, every one into a 2016x1949 target: 120 into the R10G10B10A2 g-buffer, 110 into
 //   the lit R11G11B10 HDR target, 8 into the 8-bit post-tonemap target. Three of them, two eyes each, are the supercruise draws: rows #145/#194
-//   (vs 9BFC7FD232328391 / ps DBF1725726018F52, the space dust: 1800 vertices, additive ONE/ONE, depth GEQUAL no write, stencil ALWAYS/REPLACE
+//   (vs 72A645B0F8726E57 / ps DBF1725726018F52, the space dust: 1800 vertices, additive ONE/ONE, depth GEQUAL no write, stencil ALWAYS/REPLACE
 //   under mask 0x40), the supercruise bars (vs A47A3315FFF5E2E4 / ps 869FFF43E875906E) and the orbit lines (vs 922068CF3AB866A7 / ps
 //   6EEF165A350DA30F). The rows' own columns (ds, st, so, bm, bl, the target ids) are turned into the facts the DLL gathers, and the family rule
 //   and the decision run on each: the dust rows are named the space dust and are kRedirect; one-token mutants of the row -- the pixel shader the

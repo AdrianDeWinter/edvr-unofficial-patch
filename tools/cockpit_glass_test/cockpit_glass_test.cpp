@@ -76,7 +76,7 @@ static void testCore() {
     check(cg::parseLook("on", &recognised) == cg::Look::Odyssey && !recognised, "on is not a look");
     check(cg::parseLook("legacy", nullptr) == cg::Look::Legacy, "the recognised flag is optional");
 
-    const uint64_t other = 0x70F56E2EB7032E1Aull;   // the intact quality 0-1 shader: stock
+    const uint64_t other = 0xF36532A719856B86ull;   // the intact quality 0-1 shader: stock
     check(cg::swapWanted(cg::Look::Legacy, true, cg::kReplacedPsHash), "legacy with a replacement swaps the intact quality-3 canopy shader");
     check(!cg::swapWanted(cg::Look::Odyssey, true, cg::kReplacedPsHash), "odyssey never swaps");
     check(!cg::swapWanted(cg::Look::Legacy, false, cg::kReplacedPsHash), "no replacement, no swap");

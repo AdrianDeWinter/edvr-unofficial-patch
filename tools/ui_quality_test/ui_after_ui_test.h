@@ -107,7 +107,7 @@ constexpr uint64_t kToneVs = 0x2D78DC3FD2C0C543ull, kTonePs = 0x99C21CEB7A699821
 constexpr uint64_t kPostVs = 0x20F383BBAC05C031ull, kPostPs = 0xDED8796049C7BB4Aull;
 constexpr uint64_t kHudPs = 0x8DEF46452FA459F5ull, kHoloPs = 0xA2965EC2931A39C8ull;
 constexpr uint64_t kSpherePs = 0xF98A4172A82672DDull;
-constexpr uint64_t kQuadVs = 0x2CECEC3065EF0D4Aull, kQuadPs = 0xA4D03619D631B186ull;
+constexpr uint64_t kQuadVs = 0x0465548F9DE478A3ull, kQuadPs = 0x59A23EE4E4F29063ull;
 
 // One recorded draw, as the census line prints it (DC ... vh= ph= n= r= s= ds= st=
 // so= bm= bl=), plus a pixel model for the synthetic scenes.
@@ -646,11 +646,11 @@ void testStationPixels() {
 // ------------------------- 6. the cockpit with Disable GUI effects on (2026-10-01)
 
 // The cockpit's side and centre panels with Elite's Disable GUI effects on: vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE instead of the stock vs
-// 81216C77F90DEDD6 / ps A2965EC2931A39C8 (holo_material.h; docs/ui-layer-2026-09-23.md, "2026-10-01: Disable GUI effects"). The holo-panel
+// 9A80F437CC6C9D3C / ps A2965EC2931A39C8 (holo_material.h; docs/ui-layer-2026-09-23.md, "2026-10-01: Disable GUI effects"). The holo-panel
 // draws of the NumLock census at 13:54:24 in edvr_gfx_20261001_135211.log (build 73e02a7b, Sean's Frontier install, eye 2016x1949), frame 0,
 // both eyes -- r=@117 and r=@745, the two eyes' lit HDR targets, twelve draws each -- transcribed from the DC lines: n= and q=, and the draw
 // state of every one of them, ds=17wZ st=14 so=r00/w04/f8/1,1,3+f8/1,1,1 bm=7 bl=12,6,1/2,6,1, which is the stock pair's own (the 11:28
-// census of build 08b48036 draws vs 81216C77F90DEDD6 with the same fields). The build that census came from named no family for them:
+// census of build 08b48036 draws vs 9A80F437CC6C9D3C with the same fields). The build that census came from named no family for them:
 // "cockpit holo panels" never appeared in its 30 s lines, and ui depth counted 22 draws a frame "left alone".
 struct PanelRow {
     uint32_t n, q;

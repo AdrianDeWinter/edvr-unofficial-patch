@@ -58,7 +58,7 @@ void check(bool ok, const char* label) {
 
 // The pair the disassembly named (docs\ui-layer-2026-09-23.md, 2026-10-01) and the stock pair it replaces.
 constexpr uint64_t kGuiFxVs = 0x1989E6D3B405FDE0ull, kGuiFxPs = 0xEAB8A1C95A13FFBEull;
-constexpr uint64_t kStockVs = 0x81216C77F90DEDD6ull, kStockPs = 0xA2965EC2931A39C8ull;
+constexpr uint64_t kStockVs = 0x9A80F437CC6C9D3Cull, kStockPs = 0xA2965EC2931A39C8ull;
 // The pair the game draws the same panels with close to a planet's surface (docs\ui-layer-2026-09-23.md, 2026-10-31: log edvr_gfx_20261031_135903.log, 22.00 draws a frame, no family).
 constexpr uint64_t kNoShadowVs = 0x925ACEDA0153AA5Bull, kNoShadowPs = 0x738A98ED038E58B7ull;
 // The null-output quad (Frontier shader dump of 2026-09-06: vs_96E5335E27592314.dxbc a position-only mesh vertex shader, ps_258B95AC99520C1F.dxbc `mov o0.xyzw, l(0,0,0,0)` with
@@ -109,7 +109,7 @@ void caseR1() {
               "R1e: a draw that is not into an eye target is no family, whatever its shaders");
     }
     check(kHoloGuiFxOffVs == kGuiFxVs && kHoloGuiFxOffPs == kGuiFxPs && kUiVsHoloGuiFxOff == kGuiFxVs && kUiVsHolo == kStockVs,
-          "R1f: the hashes are the disassembled ones: vs 1989E6D3B405FDE0 / ps EAB8A1C95A13FFBE with the setting on, vs 81216C77F90DEDD6 without");
+          "R1f: the hashes are the disassembled ones: vs 1989E6D3B405FDE0 / ps EAB8A1C95A13FFBE with the setting on, vs 9A80F437CC6C9D3C without");
     check(kHoloNoShadowVs == kNoShadowVs && kHoloNoShadowPs == kNoShadowPs && kUiVsHoloNoShadow == kNoShadowVs,
           "R1k: the hashes are the disassembled ones: vs 925ACEDA0153AA5B / ps 738A98ED038E58B7 close to a planet's surface");
     check(holoSurfaceSlot(kNoShadowPs) == 1 && holoSurfaceSlot(kHoloUnlitPs) == 1 && holoSurfaceSlot(kGuiFxPs) == 2 && holoSurfaceSlot(kStockPs) == 2,
@@ -199,7 +199,7 @@ void caseR4() {
     for (int i = 0; i < 50; ++i) m.noteLeft(kGuiFxVs, kGuiFxPs, 0);
     const std::string two = uiSceneCompositeText(m, 100, true);
     check(two == "ui quality: composites left in the scene: 80 of 80 composite draws (0.80 a frame) in 100 frames (100 live) -- vs "
-                 "81216C77F90DEDD6 ps A2965EC2931A39C8 (cockpit holo panels, not taken) 0.30 a frame; vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE (no family) 0.50 a frame.",
+                 "9A80F437CC6C9D3C ps A2965EC2931A39C8 (cockpit holo panels, not taken) 0.30 a frame; vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE (no family) 0.50 a frame.",
           "R4b: a named family is said with its census name and \"not taken\", pairs come in the order first left, separated by semicolons");
     check(line.find('\n') == std::string::npos && two.find('\n') == std::string::npos, "R4c: one line");
     // The rate is draws a FRAME, never draws a composite: 4 of 400 draws over 8 frames is 0.50, not 0.01.

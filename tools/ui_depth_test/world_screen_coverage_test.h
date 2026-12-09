@@ -49,8 +49,8 @@ void testWorldScreenCoverage(ID3D11Device* dev, ID3D11DeviceContext* ctx) {
     check(!worldScreenDraw(kWorldScreenVs, kWorldScreenPs, false, true, true), "F105: not without a learned surface bound");
     check(!worldScreenDraw(kWorldScreenVs, kWorldScreenPs, true, false, true), "F105: not outside the scene's depth");
     check(!worldScreenDraw(kWorldScreenVs, kWorldScreenPs, true, true, false), "F105: not without an external upscaler");
-    check(!worldScreenDraw(kWorldScreenVs, 0xB46E52A1E0B2F39Cull, true, true, true), "F105: not the station's own pixel shader");
-    check(!worldScreenDraw(0x025B4B9FF54622EDull, kWorldScreenPs, true, true, true), "F105: not another vertex family");
+    check(!worldScreenDraw(kWorldScreenVs, 0x867C016BF07CFF5Full, true, true, true), "F105: not the station's own pixel shader");
+    check(!worldScreenDraw(0xD82FF0374080640Dull, kWorldScreenPs, true, true, true), "F105: not another vertex family");
     {
         WorldScreenWindow w;
         w.frames = 1800; w.seen = 7200; w.marked = 7190; w.eye[0] = 3595; w.eye[1] = 3595;
@@ -167,7 +167,7 @@ void testWorldScreenCoverage(ID3D11Device* dev, ID3D11DeviceContext* ctx) {
 
     // ---- F105: the held pass on WARP ----
     ctx->ClearState();
-    // The game's vertex stage, with VS 889A5279E68F0672's output signature: the four elements, then SV_POSITION.
+    // The game's vertex stage, with VS E2DA11C67C3A1DE1's output signature: the four elements, then SV_POSITION.
     auto vsCode = compile(R"HLSL(
 struct O {
     nointerpolation uint2 f : __USER_VERTEX_FACEINVARIANT;

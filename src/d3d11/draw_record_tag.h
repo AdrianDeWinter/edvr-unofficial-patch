@@ -327,7 +327,7 @@ inline double markerAngle(const float rowsA[12], const float oA[4], const float 
 }
 
 // F46: THE NDC PAIR. The world pool draws' view-projection is b1 rows 269..272 in row-vector form, clip = x r270 + y r271 + z r272 + r273,
-// applied to (P - o, 1) with o = b1 row 275 (rows[16]: rows 269..272, row after row). The marker composite (VS B10B032BDFD46700) reads b0
+// applied to (P - o, 1) with o = b1 row 275 (rows[16]: rows 269..272, row after row). The marker composite (VS 40A7736ED56EF38F) reads b0
 // rows 4, 5 and 7 only: clip.x = r4 . p, clip.y = r5 . p and w = |r7 . p|, with p = (X0 - o_hud, 1).
 inline void worldClip(const float rows[16], const double p[3], const double o[3], double clip[4]) noexcept {
     const double v[3] = {p[0] - o[0], p[1] - o[1], p[2] - o[2]};
@@ -634,11 +634,11 @@ struct B10bTally {
     uint64_t untagged() const noexcept { return draws - tagged - notCopied - skipped; }
 };
 
-// F53: THE SCENE REFERENCE. The F52 audit's world rows came from the first-person body pass (VS 7B0DC42D383F694C, PS 634A942BBE49F2BD), whose
+// F53: THE SCENE REFERENCE. The F52 audit's world rows came from the first-person body pass (VS B959D660CFF69FDF, PS 634A942BBE49F2BD), whose
 // camera is head-locked. A world draw gives the eye's reference rows only when it is a main-scene pass: not the first-person body's pixel
 // shader, the depth view one of the scene pair (depth probe), and one of the scene geometry vertex shaders. The first refusal that holds.
 constexpr uint64_t kFpBodyPs = 0x634A942BBE49F2BDull;
-constexpr uint64_t kSceneVs[3] = {0x2778CA603B194DB9ull, 0x01BC4D64051EFDEFull, 0x5B4D8E894EEDA8B4ull};
+constexpr uint64_t kSceneVs[3] = {0x2778CA603B194DB9ull, 0x01BC4D64051EFDEFull, 0x28D1B2FD91879AA8ull};
 enum SceneRefWhy : int { kSceneOk = 0, kSceneFpBodyPs = 1, kSceneNotSceneDepth = 2, kSceneNotSceneVs = 3 };
 inline int sceneRefWhy(uint64_t vs, uint64_t ps, bool sceneDepth) noexcept {
     if (ps == kFpBodyPs) return kSceneFpBodyPs;
@@ -766,7 +766,7 @@ inline bool axisFromTangents(const float tan[4], double axis[2]) noexcept {
     return std::isfinite(axis[0]) && std::isfinite(axis[1]);
 }
 
-// The icon's offset from its anchor, from the draw's own geometry as the vertex shader forms it (B10B032BDFD46700, disassembled): a vertex position
+// The icon's offset from its anchor, from the draw's own geometry as the vertex shader forms it (40A7736ED56EF38F, disassembled): a vertex position
 // is decoded from PACKEDVERTEXDATAA.xyz (two forms, selected by bits 24..30 of z), turned by the instance record's quaternion (words 2 and 3 of the
 // record: four unorm16 as u / 32768 - 1; q = (w2 lo, w2 hi, w3 lo, w3 hi); v' = (2 w^2 - 1) v + 2 (q . v) q + 2 w (q x v)), scaled by the record's
 // word 1 (a float) and added to the anchor (record +16 less b1 row 275). e = ndc(anchor) - ndc(the centre vertex): the anchor sits e above the disc.

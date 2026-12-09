@@ -15,7 +15,7 @@ namespace cockpit_glass {
 // hashes and stay stock (doc section 6, decision 3).
 constexpr uint64_t kReplacedPsHash = 0x17D38FAC3280DC85ull;
 // Its vertex shader, which the replacement is linked with.
-constexpr uint64_t kCanopyVsHash = 0x8C091FFD08644E02ull;
+constexpr uint64_t kCanopyVsHash = 0x9B5E70DC18A70C28ull;
 
 // The ice and condensation pixel shaders at quality 3, over which the legacy dirt is drawn as an overlay (their bindings were checked against the intact shader's:
 // docs\cockpit-glass-legacy-port.md section 11). The quality 0-2 variants (F90EA0D834A8B44E, 4BF640EED290C885, 3B4EDBBAF1BA87BF, 2A4B54153FBF97EE) bind other slot layouts

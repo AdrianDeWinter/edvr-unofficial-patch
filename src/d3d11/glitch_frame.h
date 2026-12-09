@@ -83,7 +83,7 @@ bool glitchFrameWindowOpen();
 // call (/O2, no /GL) that was a call per draw for five compares.
 inline bool glitchFrameIsSceneDraw(uint64_t vertexShaderHash) {
     return vertexShaderHash==0x2778CA603B194DB9ull || vertexShaderHash==0x01BC4D64051EFDEFull ||
-        vertexShaderHash==0x61AE8EB05FDC18DDull || vertexShaderHash==0xA89938EF767C26BEull ||
+        vertexShaderHash==0xFABC4C3582ECC7D8ull || vertexShaderHash==0xA89938EF767C26BEull ||
         vertexShaderHash==0xB2652AC486875E77ull;
 }
 

@@ -492,7 +492,7 @@ static void r8Pins(const std::string& root) {
     const size_t rfEnd = rfAt == std::string::npos ? rfAt : pf.find("};", rfAt);
     const std::string rfTable = rfEnd == std::string::npos ? std::string() : pf.substr(rfAt, rfEnd - rfAt);
     check(!rfTable.empty() && countOf(pf, "constexpr int kRollFreeCount = 8;") == 1, "R8.map.roll-free-table-found-with-8-entries");
-    for (const char* h : {"12382D2EA45E9632", "94EA991C3A03DBD9", "C31238331D8AC3D4"})
+    for (const char* h : {"F576B509683F05FC", "1C3DBDA36EC6E5C0", "9B1195D037242B7A"})
         check(!table.empty() && !rfTable.empty() && table.find(h) == std::string::npos && rfTable.find(h) == std::string::npos,
               "R8.map.galaxy-map-sprite-shader-is-not-roll-free");
     check(table.find("F1502353BE051A2D") != std::string::npos, "R8.map.the-fourth-pool-record-sprite-stays");

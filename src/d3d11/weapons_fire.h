@@ -5,8 +5,8 @@
 //
 //   BEAMS AND BOLTS: vs 1F17BF54DB6EE407 / ps A75C1DB6562B8CA7. DrawInstanced-class 4-vertex strips, SRC_ALPHA / ONE, depth GREATER with
 //   no write, stencil off, into the lit R11G11B10 HDR eye target (2016x2016 on the 2026-10-16 flight; the DSV is D32S8).
-//   MULTICANNON: vs 939D01F28D1FEEA8 / ps C5DF9CC943476289. Indexed 18-index draws, 13 instances, same blend and depth state.
-//   SHIELD STRIKE, additive part: vs 5C1D8EF529324A22 / ps C49F999F7D3C801D. 2880 indices, ONE / ONE, depth GREATER_EQUAL with no write,
+//   MULTICANNON: vs 128798F964672DC3 / ps C5DF9CC943476289. Indexed 18-index draws, 13 instances, same blend and depth state.
+//   SHIELD STRIKE, additive part: vs ADDFAD4A6ABE2A97 / ps C49F999F7D3C801D. 2880 indices, ONE / ONE, depth GREATER_EQUAL with no write,
 //   stencil off. Its refracting partner (820E / 6EAA) samples the pre-DLSS eye HDR copy at the screen UV and stays in the scene (ruled
 //   out for the layer).
 #pragma once
@@ -19,9 +19,9 @@ namespace edvr {
 
 constexpr uint64_t kUiVsWeaponBeams = 0x1F17BF54DB6EE407ull;
 constexpr uint64_t kUiPsWeaponBeams = 0xA75C1DB6562B8CA7ull;
-constexpr uint64_t kUiVsMulticannon = 0x939D01F28D1FEEA8ull;
+constexpr uint64_t kUiVsMulticannon = 0x128798F964672DC3ull;
 constexpr uint64_t kUiPsMulticannon = 0xC5DF9CC943476289ull;
-constexpr uint64_t kUiVsShieldStrike = 0x5C1D8EF529324A22ull;
+constexpr uint64_t kUiVsShieldStrike = 0xADDFAD4A6ABE2A97ull;
 constexpr uint64_t kUiPsShieldStrike = 0xC49F999F7D3C801Dull;
 
 // One weapons-fire pair, and whether its draw is made through the jitter cancel (the viewport offset that takes the eye's sub-pixel jitter

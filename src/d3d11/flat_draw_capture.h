@@ -444,8 +444,8 @@ public:
     void motionBefore(ID3D11DeviceContext* ctx,bool expectedEngineSlot,bool sourceCandidate=false) {
         if(!active()||!ctx||current_->draws.empty())return;
         Frame& f=*current_;Draw& d=f.draws.back();if(!d.before)return;
-        const bool targetPair=(d.vs==0xA89938EF767C26BEull&&d.ps==0x864F1F949851B8DEull)||
-                              (d.vs==0xBBE58E40FE88EC80ull&&d.ps==0xDB3E8D20CF53FBC0ull);
+        const bool targetPair=(d.vs==0xA89938EF767C26BEull&&d.ps==0x4C6ECE5D2FCDA820ull)||
+                              (d.vs==0x4B621C3D293A069Cull&&d.ps==0x2CB80C50F6800E89ull);
         if(!targetPair)return; // Bound diagnostic: the underlay and decal only.
         d.motionCandidate=sourceCandidate;
         if(sourceCandidate&&!expectedEngineSlot){d.motionStatus="producer-declined";++f.motionRefusals;return;}

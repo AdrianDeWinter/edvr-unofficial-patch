@@ -22,7 +22,7 @@ inline int flatLoopOutputGpuTests(ID3D11Device* device,ID3D11DeviceContext* cont
     {
         auto ring=std::make_unique<edvr::FlatTraceRing>();
         edvr::FlatRuntimePrefix prefix{};
-        edvr::FlatRuntimeDraw observation{};observation.key.vs=0x7F9B650EC1A1E570ull;observation.key.ps=0x48F3AD6ADC3C0BCDull;
+        edvr::FlatRuntimeDraw observation{};observation.key.vs=0x2C1D8DF41A7FDC64ull;observation.key.ps=0x48F3AD6ADC3C0BCDull;
         std::vector<std::pair<uint64_t,uint32_t>> expected;
         for(uint64_t frame:{49882ull,49883ull}) {
             prefix.frame=frame;prefix.sequence=0;
@@ -55,7 +55,7 @@ inline int flatLoopOutputGpuTests(ID3D11Device* device,ID3D11DeviceContext* cont
             });
         check(parsed&&markers==1&&joined==expected&&expected[0].second==3&&expected[1].second==1,
               "real reducer and ring serialization join packet frame/q/shaders across interleaved capture and frame reset");
-        check(observation.key.sequence==0&&observation.key.vs==0x7F9B650EC1A1E570ull&&observation.key.ps==0x48F3AD6ADC3C0BCDull,
+        check(observation.key.sequence==0&&observation.key.vs==0x2C1D8DF41A7FDC64ull&&observation.key.ps==0x48F3AD6ADC3C0BCDull,
               "reducing and serializing correlation leaves the original observation unchanged");
     }
     auto compile=[&](const char* source,const char* profile){ComPtr<ID3DBlob> code,error;

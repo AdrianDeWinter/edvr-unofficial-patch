@@ -18,12 +18,12 @@ struct CanopyShader {
     const char* name;
 };
 constexpr CanopyShader kCanopyPs[9] = {
-    {0x70F56E2EB7032E1Aull, "intact q0-1"}, {0x3EAF4DB5B3E21089ull, "intact q2"}, {0x17D38FAC3280DC85ull, "intact q3"},
+    {0xF36532A719856B86ull, "intact q0-1"}, {0x3EAF4DB5B3E21089ull, "intact q2"}, {0x17D38FAC3280DC85ull, "intact q3"},
     {0xF90EA0D834A8B44Eull, "ice q0-1"},    {0x4BF640EED290C885ull, "ice q2"},    {0x7F770D61DEA7CD30ull, "ice q3"},
     {0x3B4EDBBAF1BA87BFull, "condensation q0-1"}, {0x2A4B54153FBF97EEull, "condensation q2"}, {0x42747CC92CF844C4ull, "condensation q3"},
 };
 constexpr CanopyShader kCanopyVs[3] = {
-    {0x8C091FFD08644E02ull, "intact"}, {0x63C6E375A08C78AAull, "ice"}, {0x3245BAA85513D01Bull, "condensation"},
+    {0x9B5E70DC18A70C28ull, "intact"}, {0x63C6E375A08C78AAull, "ice"}, {0x3245BAA85513D01Bull, "condensation"},
 };
 constexpr int kCanopyPsCount = 9;
 constexpr int kCanopyVsCount = 3;

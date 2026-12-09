@@ -7,7 +7,7 @@
 // the same fix the plume (particle_vs.h) and the flare (flare_vs.h) have.
 //
 // The eye dump of the next flight (2026-10-16, edvr_gfx_20261016_063230.log) then showed the FIREBALL PUFFS are drawn by
-// 655BAD446020636C (PS 2BAE3742FEB916D9), 9F4B's no-near-fade twin, and 801966BC89187690 (PS E54F2A902E5631F6) is BBAD's
+// 655BAD446020636C (PS 785E3419173BCDBD), 9F4B's no-near-fade twin, and 801966BC89187690 (PS E54F2A902E5631F6) is BBAD's
 // no-fade twin; both had only the roll-free rebind and still flexed. They are transcribed below as well, five in all.
 //
 // THESE ARE TRANSCRIPTIONS, NOT REWRITES, AND EACH IS GRANTED TO ONE EXACT HASH. The 0.12.3 regression (memory note
@@ -335,7 +335,7 @@ VSOut main(VSIn i) {
 )HLSL";
 
 // ---- 655BAD446020636C: 12 in, 5+position out (9F4B's signature); b0[12], b1[279], NO b2 ----
-// The fireball puffs (eye dump 2026-10-16: AFBC + PS 2BAE3742FEB916D9). 9F4B's twin without the near fade: no cb2, no
+// The fireball puffs (eye dump 2026-10-16: AFBC + PS 785E3419173BCDBD). 9F4B's twin without the near fade: no cb2, no
 // fade ramp, no corner collapse, and o3.w = v11.w. Written from AFBC's own bytecode; it resembles 9AEC (body similarity
 // 0.864) more than its true twin 9F4B (0.727), which is exactly why nothing here is granted on a likeness.
 constexpr const char kFacingAFBCWorldVS[] = EDVR_FACING_COMMON_HLSL R"HLSL(

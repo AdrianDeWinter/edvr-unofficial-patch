@@ -306,7 +306,7 @@ struct FlatUiMapAaTally {
 // draw. Neither is asked unless its own half of the shared layer is live (flatUiFamilyLive), so fix.ui_quality off leaves the weapons taken and the HUD alone.
 //
 // THE HOLOGRAMS, taken in part (the one rule; flatUiFamilyOf names the family only for the pairs it takes). The target sphere (the orrery and the
-// target-ship hologram: VS 5559BD94B6852E83 with PS F98A4172A82672DD or E6E29EE4A860F7BE) is taken whole: both its pairs carry camera rows with exactly the frame's phase
+// target-ship hologram: VS 8F0406C30FE7F2DC with PS F98A4172A82672DD or E6E29EE4A860F7BE) is taken whole: both its pairs carry camera rows with exactly the frame's phase
 // (2026-11-20 observation, 30 s in the cockpit: 1800 draws a pair, every one the phase, none zero or other). Left in the scene it writes no depth and no motion slot, so its
 // pixels take deep space's camera motion and smear when the ship turns. The take also needs the screen-depth remap (ui_holo_remap.h, admitted by the shared layer's begin step
 // from the DXBC captured at creation); a draw it cannot admit is refused to stock there, never taken unremapped.

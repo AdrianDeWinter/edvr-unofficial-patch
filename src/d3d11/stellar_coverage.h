@@ -1,7 +1,7 @@
 #pragma once
 // Coverage-only transcriptions of the captured ring and orbital materials.
 // The original game colour/depth draw is never changed. Ring opacity follows
-// PS 42AC0CACC9CDF72B; orbital alpha follows PS 6EEF165A350DA30F, recovered
+// PS D3DFF7ED9AD76FB3; orbital alpha follows PS 6EEF165A350DA30F, recovered
 // from the Steam Effects2 archive and verified against its captured hash. The orbital
 // strip's half-width is the game's own literal 2 times the factor in VS b13 (orbital_width.h).
 namespace edvr {

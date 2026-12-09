@@ -465,7 +465,7 @@ int wmain(int argc, wchar_t** argv) {
     edvr::EyeDrawSnapshot::rememberLayout(effectLayout.Get(),effectElements,2,0x479789D0AA4876DFull);ctx->IASetInputLayout(effectLayout.Get());
     for(uint32_t frame:{100u,118u}) {
         effects.captureSourceMesh(ctx.Get(),frame,0x479789D0AA4876DFull,0,'X',6,1,0,150000,8000);
-        effects.captureSourceMesh(ctx.Get(),frame,0x3D05E7CF11AC9BEEull,0,'N',6,209,0,0,0);
+        effects.captureSourceMesh(ctx.Get(),frame,0x7C7D221D48456CFEull,0,'N',6,209,0,0,0);
     }
     check(effects.draws.size()==4 && effects.vertexDraws==4,"source effects capture vertices throughout eye run");
     check(effects.draws[0].streams[2].copied && !effects.draws[1].streams[2].copied,"nonindexed effects do not copy a stale bound index buffer");
@@ -564,7 +564,7 @@ int wmain(int argc, wchar_t** argv) {
     cropSnap.captureSourceMesh(ctx.Get(),401,0x0357BBB2DEE43C1Full,0,'X',14,1,0,0,0);cropSnap.captureEffectEnd(ctx.Get());
     check(cropSnap.effectImages.size()==2,"effect images restricted to first watched source frame");
     cropSnap.effectImageBytes=edvr::EyeDrawSnapshot::kEffectImageBudget;
-    cropSnap.captureSourceMesh(ctx.Get(),400,0x359BF8FF5CFAA4C3ull,0,'X',6,1,0,0,0);cropSnap.captureEffectEnd(ctx.Get());
+    cropSnap.captureSourceMesh(ctx.Get(),400,0xD18F501A6F2A6CF1ull,0,'X',6,1,0,0,0);cropSnap.captureEffectEnd(ctx.Get());
     check(cropSnap.effectImageDeclined==1,"effect image budget decline visible without unmatched end capture");
     edvr::EyeDrawSnapshot night;
     ctx->PSSetConstantBuffers(1,1,&b);
@@ -581,7 +581,7 @@ int wmain(int argc, wchar_t** argv) {
         edvr::EyeDrawSnapshot planets;
         ComPtr<ID3D11InputLayout> planetLayout;
         hr(dev->CreateInputLayout(&nightElement,1,nightBlob->GetBufferPointer(),nightBlob->GetBufferSize(),&planetLayout));
-        for(uint64_t vs:{0x71DD9863DCFC0986ull,0x3530A6FD15EDE145ull}) {
+        for(uint64_t vs:{0x71DD9863DCFC0986ull,0x8EEE713148717129ull}) {
             edvr::EyeDrawSnapshot::rememberLayout(planetLayout.Get(),&nightElement,1,vs);
             ctx->IASetInputLayout(planetLayout.Get());
             planets.capture(ctx.Get(),900,1,vs,0,'X',6,1,0,1,2);
@@ -601,10 +601,10 @@ int wmain(int argc, wchar_t** argv) {
     {
         // The sun families are outside the planet/pool paths. Retain both
         // shader stages, actual unpacked layout, and changing draw constants.
-        const uint64_t vs[]={0x0EE43D81E394E70Cull,0x4D516EF05C68FFA5ull,0xD95905C18B7FAD93ull,
-            0x8BD7C37ABCEE7E45ull,0xD1281DF454A153ADull,0x5E417E9DF2E7F9E6ull,0x1F3AD1584D7FA3C8ull};
+        const uint64_t vs[]={0x0EE43D81E394E70Cull,0x4D516EF05C68FFA5ull,0x0A190932D6A6975Bull,
+            0x8BD7C37ABCEE7E45ull,0x1F148B1E2B0E3584ull,0x3424B5F5874AD629ull,0x1F3AD1584D7FA3C8ull};
         const uint64_t ps[]={0,0x147E748F4CD3AE9Aull,0x5BCB6B95BE7C0700ull,
-            0x94676B1FD0DF150Full,0x97DBC87FCAA429C4ull,0xBD801F2FB02522EBull,0xBA65C50BBA1ECCBBull};
+            0xEBA3FAA76D616AB6ull,0x97DBC87FCAA429C4ull,0xBD801F2FB02522EBull,0xBA65C50BBA1ECCBBull};
         edvr::EyeDrawSnapshot solar;
         const char bytes[]="solar-bytecode";
         for(UINT family=0;family<7;++family) {
@@ -649,7 +649,7 @@ int wmain(int argc, wchar_t** argv) {
         std::wstring udir=argv[1];udir.resize(udir.find_last_of(L"\\/"));
         check(unknowns.writeShaders(udir.c_str())==0,"unknown-A/B vertex and pixel shader writes");
         for(const wchar_t* name:{L"vs_8056C9D5F22007F9.dxbc",L"ps_669CC896CA4AA988.dxbc",
-                                L"vs_2684F02B9B0BB0DE.dxbc",L"ps_2376A8D9AA874372.dxbc"}) {
+                                L"vs_A0857BBD1D4191AA.dxbc",L"ps_B96F0248A2C17B85.dxbc"}) {
             FILE* f=nullptr;
             check(_wfopen_s(&f,(udir+L"\\"+name).c_str(),L"rb")==0 && f,"unknown shader file written");
             if(f)fclose(f);
@@ -756,7 +756,7 @@ int wmain(int argc, wchar_t** argv) {
     hr(dev->CreateBuffer(&bd,nullptr,&meshIds));
     ctx->VSSetShaderResources(33,1,meshPoolView.GetAddressOf());ctx->VSSetShaderResources(38,1,meshBoneView.GetAddressOf());
     UINT meshStride=8;ctx->IASetVertexBuffers(0,1,meshIds.GetAddressOf(),&meshStride,&zero);
-    constexpr uint64_t meshVs=0x7B0DC42D383F694Cull;
+    constexpr uint64_t meshVs=0xB959D660CFF69FDFull;
     constexpr uint64_t meshPs=0x634A942BBE49F2BDull;
     wchar_t longestPath[MAX_PATH];for(auto& ch:longestPath)ch=L'x';longestPath[MAX_PATH-1]=0;char bodyReport[1200]{};
     const int bodyLength=std::snprintf(bodyReport,sizeof(bodyReport),edvr::EyeDrawSnapshot::kBodyCaptureReport,longestPath,
@@ -1342,7 +1342,7 @@ int wmain(int argc, wchar_t** argv) {
     check(snap.writeShaders(directory.c_str()) == 0, "retained shader write");
     check(vscreenSnap.writeShaders(directory.c_str())==0,"on-foot vertex and pixel shader writes");
     check(night.writeShaders(directory.c_str())==0,"night-vision vertex and pixel shader writes");
-    const std::wstring shaderPath = directory + L"\\vs_81216C77F90DEDD6.dxbc";
+    const std::wstring shaderPath = directory + L"\\vs_9A80F437CC6C9D3C.dxbc";
     FILE* shader = nullptr; check(_wfopen_s(&shader, shaderPath.c_str(), L"rb") == 0, "shader file");
     char saved[sizeof(shaderBytes)] = {};
     check(fread(saved, 1, sizeof(saved), shader) == sizeof(saved), "shader payload length");

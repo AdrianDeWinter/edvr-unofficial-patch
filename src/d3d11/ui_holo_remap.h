@@ -20,7 +20,7 @@
 //    addressed sampler folding the blurred scene back on itself; no census line records the mode, so the first
 //    take logs it.
 namespace edvr::ui_holo_remap {
-inline constexpr uint64_t kVs=0x5559BD94B6852E83ull;
+inline constexpr uint64_t kVs=0x8F0406C30FE7F2DCull;
 enum class Kind : uint8_t {kHologramDepth,kFrostedBase};
 struct Program {uint64_t ps;uint32_t bytes;Kind kind;};
 inline constexpr Program kPrograms[]={

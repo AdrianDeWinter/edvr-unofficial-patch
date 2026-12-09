@@ -64,3 +64,11 @@ N-1, the buffer is 335 rows / 5360 bytes. Done:
   >= 222 down (old 221 dropped; no rig reads it).
 Open: hashes ED-UP names without a capture (a 337337 shader dump + shader_remap --reverse finishes them); native on foot
 and the SRV radar stay held (they still read the 334925 rows and hashes, and stand down on identity).
+
+### Dumps on 337337 (2026-12-09)
+Two flat sessions with advanced.glare_shader_dump = 1 (main menu: 332 shaders; space, maps, supercruise, FSS, a carrier, on
+foot: 768). shader_remap --reverse over the 768: 312 shifted, 456 unchanged, none ambiguous or unparsed (after two walker
+fixes: UAV load/store and atomic opcodes 0xA3..0xBE are instructions, not declarations; a 4-component immediate64 is two
+doubles, 4 dwords). Every remapped pair a dump contained agrees (80 of 80). 148 new pairs applied (shader_map.txt, "dump"),
+the flat trace corpus converted with flat_temporal_test --trace-remap and re-stored with --trace-migrate, and the 8-digit
+prefix matchers in tools moved (character_motion_check.py). About 220 source constants remain unconfirmed (see the doc).

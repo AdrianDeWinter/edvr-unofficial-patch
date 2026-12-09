@@ -162,7 +162,7 @@ inline int flatEmptyOutputGpuTests(ID3D11Device* device,ID3D11DeviceContext* con
     edvr::FlatUntrustedCoverage capture;capture.beginFrame(200);edvr::FlatUntrustedObservedCamera observed[2]{};uint32_t used=0;
     bool captured=true;
     for(UINT seq=1;seq<=3;++seq){
-        const uint64_t vh=seq==1?0xA084ED9D2DBAC4CEull:seq==2?0x7B0DC42D383F694Cull:0xB2652AC486875E77ull;
+        const uint64_t vh=seq==1?0xA084ED9D2DBAC4CEull:seq==2?0xB959D660CFF69FDFull:0xB2652AC486875E77ull;
         const uint64_t ph=seq==1?hash:seq==2?0x634A942BBE49F2BDull:0xBE4D858CA791CEC9ull;
         auto* ps=seq==1?original.Get():colorPs.Get();
         bind(0,ps,unionState.Get(),0,left);context->Draw(3,0);bind(1,ps,unionState.Get(),0,left);

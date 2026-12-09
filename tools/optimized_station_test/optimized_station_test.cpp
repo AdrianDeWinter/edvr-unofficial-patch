@@ -4785,7 +4785,7 @@ int main(int argc, char** argv) {
                 }
                 {
                     check(cc::concourseAllowName("Root", nullptr) && cc::concourseAllowName("Perturbator", nullptr) && !cc::concourseAllowName("Floor07", nullptr), "the keep list: the bar's tables are on it, and the station's floors are not");
-                    const uint64_t cone = 0x2519C9050946D545ull, sun = 0x7CECABDE34FFBE9Eull, lastLight = 0x37649F54AD53319Cull;
+                    const uint64_t cone = 0xAB7D6E15743E6F8Cull, sun = 0x7CECABDE34FFBE9Eull, lastLight = 0x37649F54AD53319Cull;
                     check(cc::lightTestShaderAt(0) == 0 && cc::lightTestShaderAt(1) == cone && cc::lightTestShaderAt(cc::kLightTestSteps - 1) == cc::kLightTestAllLights && cc::lightTestShaderAt(cc::kLightTestSteps) == 0, "the light test: step 0 leaves nothing out, and each step after it one");
                     check(cc::lightTestLeavesOut(cone, cone) && !cc::lightTestLeavesOut(cone, sun) && !cc::lightTestLeavesOut(0, 0), "the light test: one step leaves out its own shader and nothing else, and step 0 nothing");
                     check(cc::lightTestLeavesOut(cc::kLightTestAllLights, sun) && cc::lightTestLeavesOut(cc::kLightTestAllLights, lastLight) && !cc::lightTestLeavesOut(cc::kLightTestAllLights, cone), "the light test: the last step leaves out every light and only those");
@@ -5014,8 +5014,8 @@ int main(int argc, char** argv) {
                     // H57: the frames at 5 m, so the sky, stars and sunlight are drawn; the room's cut at 50 m, as the near plane was.
                     check(cc::kBakeNearDefaultM == 5.0f && cc::kBakeRoomCutM == 50.0f && cc::kBakeNearMinM <= cc::kBakeNearDefaultM, "bake: frames at 5 m, the room cut at 50 m");
                     bool people = cc::bakePeopleVs(cc::kBakeHairPrepassVs);
-                    for (uint64_t vs : {0x8B589D25B2A0ADDCull, 0x7B0DC42D383F694Cull, 0x114AF608F86D9ED8ull, 0xD99AFDC250D19A3Full, 0x61AE8EB05FDC18DDull, 0xA6A39338C06E03A1ull,
-                                        0x01DA82F8D0EA0C99ull})
+                    for (uint64_t vs : {0x67AE6A496923EFE7ull, 0xB959D660CFF69FDFull, 0x9431170286419DBAull, 0x3A1F9455F5460BC6ull, 0xFABC4C3582ECC7D8ull, 0x2046C2F60892FFB1ull,
+                                        0xBE0937494FCBFB31ull})
                         people = people && cc::bakePeopleVs(vs);
                     check(people, "bake: the people's families are left out (the NPC's body and skin, the hair and its prepass, the suit)");
                     check(!cc::bakePeopleVs(0) && !cc::bakePeopleVs(0x2778CA603B194DB9ull) && !cc::bakePeopleVs(0xA89938EF767C26BEull) && !cc::bakePeopleVs(0xB38FE3C0DB06E947ull) &&
@@ -5312,17 +5312,17 @@ int main(int argc, char** argv) {
             check(missed, "concourse withheld: near-miss hashes are not found");
             check(cc::withheldPsIndex(0) == -1 && cc::withheldVsIndex(0) == -1, "concourse withheld: no shader (hash 0) is not found");
             check(cc::withheldPsIndex(cc::kPaneFamilyPs) == -1 && cc::withheldVsIndex(cc::kPaneFamilyVs) == -1, "concourse withheld: the glass family is not withheld");
-            check(!cc::farLimitedPs(0x2519C9050946D545ull) && cc::farLimitedPs(0x92FF8499ED345759ull), "concourse far-limited: the glow quads, and no longer the cones");
+            check(!cc::farLimitedPs(0xAB7D6E15743E6F8Cull) && cc::farLimitedPs(0x92FF8499ED345759ull), "concourse far-limited: the glow quads, and no longer the cones");
             {
-                const int coneAt = cc::withheldPsIndex(0x2519C9050946D545ull);
+                const int coneAt = cc::withheldPsIndex(0xAB7D6E15743E6F8Cull);
                 check(coneAt >= 0 && cc::kWithheldPs[coneAt].washToo && !cc::kWithheldPs[coneAt].sealedToo && std::strcmp(cc::kWithheldPs[coneAt].name, "light cones") == 0,
                       "concourse withheld: the light cones go with the cull and stay off while the windows show the bake, and a sealed hangar keeps its own");
             }
             const auto sealedPs = [](uint64_t h) { const int i = cc::withheldPsIndex(h); return i >= 0 && cc::kWithheldPs[i].sealedToo; };
             const auto sealedVs = [](uint64_t h) { const int i = cc::withheldVsIndex(h); return i >= 0 && cc::kWithheldVs[i].sealedToo; };
-            check(sealedPs(0xA75C1DB6562B8CA7ull) && sealedPs(0x3B0B38CD96F53BC1ull) && sealedPs(0x43E5E6EB67AC751Bull) && sealedPs(0xDD371C57C9093BB8ull) && sealedVs(0x26FC402B1274EE7Bull),
+            check(sealedPs(0xA75C1DB6562B8CA7ull) && sealedPs(0x3B0B38CD96F53BC1ull) && sealedPs(0x43E5E6EB67AC751Bull) && sealedPs(0xDD371C57C9093BB8ull) && sealedVs(0x1B7E16923ECBAB2Full),
                   "concourse sealed: lasers, plumes, the planet and the ship ribbon also go in a sealed hangar");
-            check(!sealedPs(0xD56F859BE4781431ull) && !sealedPs(0x41152F82C6E8BE1Full) && !sealedPs(0x2BAE3742FEB916D9ull) && !sealedPs(0x3789CA2062E196FBull) && !sealedPs(0xE54F2A902E5631F6ull) &&
+            check(!sealedPs(0xD56F859BE4781431ull) && !sealedPs(0xA06033D8A3015744ull) && !sealedPs(0x785E3419173BCDBDull) && !sealedPs(0xA80A924286B9BEB2ull) && !sealedPs(0xE54F2A902E5631F6ull) &&
                       !sealedPs(0x89B662E266E5D73Eull),
                   "concourse sealed: flares, the scatter, the particles and the engine glow stay in a sealed hangar");
             uint8_t glowT10[cc::kPaneTexSize * cc::kPaneTexSize * 4] = {};
@@ -5330,7 +5330,7 @@ int main(int argc, char** argv) {
             check(glowT10[0] == 255 && glowT10[3] == 255 && glowT10[sizeof(glowT10) - 1] == 255, "concourse glow: a white, fully rough material");
             check(!cc::farLimitedPs(0) && !cc::farLimitedPs(cc::kPaneFamilyPs) && !cc::farLimitedPs(0x06332CA168B6DA63ull), "concourse far-limited: nothing else (no shader, the glass, the stars)");
             check(cc::withheldPsIndex(0x92FF8499ED345759ull) == -1, "concourse far-limited: not also withheld, or the room's would go");
-            const uint64_t keep[] = {0x88DCF1164C640EC3ull, 0x494506A6ull, 0x1C506222ull, 0x359BF8FFull, 0xF8FA801Full, 0x68DDDEF0ull, 0xF7A6E916ull, 0xE904D334ull};
+            const uint64_t keep[] = {0x69791899DF4B9F7Eull, 0x494506A6ull, 0x1C506222ull, 0x359BF8FFull, 0xF8FA801Full, 0x68DDDEF0ull, 0xF7A6E916ull, 0xE904D334ull};
             bool kept = true;
             for (uint64_t h : keep) kept = kept && cc::withheldPsIndex(h) == -1 && cc::withheldVsIndex(h) == -1;
             check(kept, "concourse withheld: the player's laser, the room's glows, the sky, the stars and the dust are not withheld");
