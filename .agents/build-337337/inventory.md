@@ -1,0 +1,47 @@
+# Build 337337 retarget: inventory
+
+Branch `chore/retarget/build-337337` (cut from `development` d6595e1a). PR #388
+(AdrianDeWinter's hand-over, `chore/retarget/new-build` on the fork) was used for
+information only and is not pushed to. Human-facing record: `docs/build-337337.md`.
+
+## Pipeline (run in this order; all read `analysis\EliteDangerous64-334925.exe` and `-337337.exe`)
+
+1. `confirmed.py`: the confirmed 334925 -> 337337 map. Sources: `map_all.json` and
+   `map_extra_raw.json` (IDENTICAL/RELOC-ONLY code, XREF-EXACT data), `sig_resolve.txt`
+   minus `sig_check.txt` flags, `RESOLVER_OVERRIDES`, `REDERIVED` (53 hand-placed pairs,
+   each disassembled in both exes; `rederive/findings.md`). `scan_entries()` adds
+   `map_scan.json` (literals neither map held; from `scan_literals.py`), CHANGED entries
+   only when the paired unit has the same length. The deny list is empty.
+2. `retarget.py --apply` (done; `retarget_applied.json`): 2350 replacements in 148 files.
+   `HOLD` skips native on foot, the avatar hooks, the shop screens, scope zoom, the SRV radar
+   and their rigs entirely (identity included), so they stand down on 337337.
+   `SCAN_FILES` is the reviewed allow-list for scan entries.
+3. Hand edits after it: kinematic part-test frame (`kPartFrame`, three pins changed
+   length, `CodeBytes::b` 17 -> 20), outer body hash/length (0xCB6, 0xD6C5AA0A02207727),
+   rig +0x348/+0x380 -> +0x370/+0x3A8, vehicle rig I+0x2F0/+0x328 -> +0x318/+0x350,
+   `cull_gate_probe.h` frame offsets, record writer Rbp+0x1C0 -> +0x1F0, Galaxy Map
+   return pin `[rsi+0x418]`, job thunks 0x42E2140/60/2710/27C0 -> 0x436C950/C9E0/CC20/CC10
+   (found by their jmp targets), `tools/cpu_profile` sample address, the
+   `hook_signatures.py` self-test fixture, `tools/build_diff.py` seed and
+   `tools/build_diff_targets.json`.
+4. `pins.py --mode post` (ported: whole-file line lookups, spec literals carried
+   334473 -> 334925 through `.agents/build-334925/map_*.json`). Final: 130 KEEP, SITE-OK;
+   3 SRC-MISMATCH are the held avatar prologues; 3 UNREPRODUCED are the length-changed
+   part-test pins and 1 SUSPICIOUS the outer hash over the old length, all checked
+   directly against the 337337 bytes. `pins_report.txt`.
+5. `src/common/game_signatures.inc` from `sig_targets_337337.txt` (the 334925 table's 338
+   targets, mapped). `hook_signatures.py audit` ok; `native_on_foot_menu_surface.h` added
+   to `AUDIT_EXACT_ONLY` as held.
+
+`changed_units_diff.txt` (`diff_units.py`): instruction-level diff of every same-length
+CHANGED unit holding a source address; the struct moves above come from it. The moves it
+shows in held code (avatar component +0x8/+0x10, a flag bit, SRV slot frame +0x10,
+0x19D5390 +0x260 -> +0x278, 0x1CE6650 rbp+0x4C4 -> +0x4CC) are the starting point for the
+on-foot and SRV re-derivation.
+
+## Open
+
+- Native on foot and the SRV radar: re-derive on 337337 (they stand down meanwhile).
+- Object record writer probe: outer rig +0x20/+0x50/+0x180/+0x1B8/+0x1C0 not re-verified.
+- `verify_data.py` not ported (vtable slot and name-table checks).
+- `all_functions.csv` (16 MB) moved to `analysis\build_337337_all_functions.csv`, not committed.

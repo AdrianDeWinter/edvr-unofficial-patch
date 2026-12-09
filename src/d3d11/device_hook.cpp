@@ -3189,17 +3189,17 @@ void hookDevice(ID3D11Device* device) {
             if (runtimeFlatProfile()) introSkipConfigure(Config::get());
             flatTemporalStart(device);
             // The game's own vertex-buffer cache repair (vertex_resync_hook.cpp): a CodeHook on Frontier's input-assembler flush, once, in BOTH profiles -- the stale
-            // cache is the game's, not VR's. A build that is not 334925 is one log line and nothing patched.
+            // cache is the game's, not VR's. A build that is not 337337 is one log line and nothing patched.
             vertexResyncInstall();
             // The light grid cache (light_grid_cache_hook.cpp; docs/light-grid-cache-2026-10-13.md): a CodeHook on the game's fragment-culling cluster builder, once, in BOTH
-            // profiles -- the builder is the game's. No key: exact, and verified against the game's own rebuild while it runs. A build that is not 334925 is one log line.
+            // profiles -- the builder is the game's. No key: exact, and verified against the game's own rebuild while it runs. A build that is not 337337 is one log line.
             lightGridCacheInstall();
-            // System-adaptive asset streaming boost (stream_boost.cpp): lifts the build-334925 StreamLoad cap, fResStreamPool cap, and backlog pump budget scaled to host storage, CPU, RAM, profile, and VRAM headroom.
+            // System-adaptive asset streaming boost (stream_boost.cpp): lifts the build-337337 StreamLoad cap, fResStreamPool cap, and backlog pump budget scaled to host storage, CPU, RAM, profile, and VRAM headroom.
             streamBoostInstall();
-            // The vehicle rig (vehicle_rig.cpp, issue 186): a hook on the camera's SetTarget that reads the player vehicle's rigs and supplies the flat profile's vehicle frame, both profiles; no key. A build that is not 334925 is one log line.
+            // The vehicle rig (vehicle_rig.cpp, issue 186): a hook on the camera's SetTarget that reads the player vehicle's rigs and supplies the flat profile's vehicle frame, both profiles; no key. A build that is not 337337 is one log line.
             vehicleRigInstall();
             // The terrain cull cover (terrain_cull_cover_hook.cpp; docs/terrain-culling.md): a CodeHook on the game's cull-plane builder, always on for a scope with VR (the flat
-            // profile passes through per call). A build that is not 334925 is scanned for the call site; anything short of one match is one log line and nothing patched.
+            // profile passes through per call). A build that is not 337337 is scanned for the call site; anything short of one match is one log line and nothing patched.
             terrainCullCoverInstall(!runtimeScopeIncludesVr());
             // Fleet Carrier bulkhead doorway occlusion exemption (carrier_door_occlusion_hook.cpp, issue #343): CodeHooks on TestBox and TestSphere, idle until on foot aboard a Fleet Carrier in either VR or flat.
             carrierDoorOcclusionInstall();
