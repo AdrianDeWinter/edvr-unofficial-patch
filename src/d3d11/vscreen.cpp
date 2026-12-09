@@ -627,7 +627,7 @@ struct State : DrawHot {
         SrvFilter srv[4];
         // The VERTEX SHADER's content hash, as the census logs it in vh=.
         // 0 = any shader; otherwise only draws running exactly that code
-        // are skipped. Written "vs:4435F2E50020E7F3", alone or after a
+        // are skipped. Written "vs:07A6C49334B64D81", alone or after a
         // kind:count ("X:1-99999 vs:..." is not needed -- the hash alone
         // is the strongest term there is).
         //

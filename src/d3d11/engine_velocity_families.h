@@ -45,7 +45,7 @@ constexpr Family kFamilies[] = {
     // pixels were stale slots the depth check refused on alternate jitter phases and the raw frame showed: the plants shimmered.
     // Passes the corpus harness whole on WARP (survivors and discard). Both profiles. 430AF34F and 3AF0C44D, seen beside it in
     // the census, write EDVR's own o6 marker: they are this family's generated substitutes (kSelfMarking's note), not game variants.
-    {0x01BC4D64051EFDEFull, "vs_01BC4D64051EFDEF", {0x3505920C4AF897A7ull, 0x8777A914179151A3ull, 0x4C0B48DA485FD229ull, 0x60D69AB6C65C549Aull,
+    {0x01BC4D64051EFDEFull, "vs_01BC4D64051EFDEF", {0x3505920C4AF897A7ull, 0x8777A914179151A3ull, 0x4C0B48DA485FD229ull, 0x416EFA7992C6D7CAull,
         0x57FE400BE913432Bull, 0}, false, 0x5DB94CE9F5F9596Full},
     // 2026-11-20 (Epic bar, docs/fsr-upscaler-design-2026-09-16.md journal): the light strips under the bar, 6-index quads into the
     // G-buffer with depth write on. The same instance-record inputs as DE54 (INSTANCEANDMODELDATAINDEX at v0) and a pixel shader
@@ -70,8 +70,8 @@ constexpr Family kFamilies[] = {
     // draws. (AACFDCF2/CAD1F585, EDHM's build, was keyed 2026-11-16, above.)
     {0xA89938EF767C26BEull, "vs_A89938EF767C26BE", {0x4C6ECE5D2FCDA820ull, 0xA67821C901672FE2ull, 0, 0}, false, 0x61A9C0A713B726A2ull},
     {0xFABC4C3582ECC7D8ull, "vs_FABC4C3582ECC7D8", {0x4351BB298DD54DB0ull, 0x46B412B3CF0A542Bull, 0x3EC912B4E2509CC2ull, 0}, false, 0, false, true},
-    {0x436193B352A2897Eull, "vs_436193B352A2897E", {0x16940F576006BE65ull, 0x51EE1F922FD220B0ull, 0, 0}},
-    {0xE2DA11C67C3A1DE1ull, "vs_E2DA11C67C3A1DE1", {0x867C016BF07CFF5Full, 0xEBA95E15B0A66102ull, 0xD058BF44A4CAFD22ull, 0}},
+    {0x6879A569958A0AB7ull, "vs_6879A569958A0AB7", {0x16940F576006BE65ull, 0x51EE1F922FD220B0ull, 0, 0}},
+    {0xE2DA11C67C3A1DE1ull, "vs_E2DA11C67C3A1DE1", {0x867C016BF07CFF5Full, 0x47AB9706D0F817FAull, 0xD058BF44A4CAFD22ull, 0}},
     // Epic flat cockpit shell: the real shader corpus proves the exported
     // t33 slot and byte-identical G-buffer/depth after the MRT6 patch.
     {0x1393C4A69E90B3F7ull, "vs_1393C4A69E90B3F7", {0x0082491602416C98ull, 0, 0, 0}, true},
@@ -134,10 +134,10 @@ constexpr bool skinPair(uint64_t vs, uint64_t ps) noexcept {
 // not a native game shader. Re-running engineVelocityPatchPs on the captured
 // originals reproduces these exact creation-byte hashes:
 //   51EE1F922FD220B0 -> BCF75CEA37060EAE
-//   D058BF44A4CAFD22 -> 2F924695596C8195
-//   2CB80C50F6800E89 -> 25CC28229319DFA8
+//   D058BF44A4CAFD22 -> 27FAD72AF3E0A191
+//   2CB80C50F6800E89 -> 54A18153C0018AF1
 //   BE4D858CA791CEC9 -> C2CF2B4AFEF9C352
-//   4351BB298DD54DB0 -> C21E17F391CC04AF
+//   4351BB298DD54DB0 -> 321C0CDC195E77CF
 // The device's creation hook dumps/registers EDVR shaders too. A census
 // reading these hashes live while the PS hook sees zero binds is expected
 // substitution, not evidence of a bypass. Do not key them as game variants.
@@ -146,13 +146,13 @@ struct SelfMarking {
     uint64_t vs, ps;
 };
 constexpr SelfMarking kSelfMarking[] = {
-    {0x436193B352A2897Eull, 0xBCF75CEA37060EAEull},
-    {0xE2DA11C67C3A1DE1ull, 0x2F924695596C8195ull},
+    {0x6879A569958A0AB7ull, 0xBCF75CEA37060EAEull},
+    {0xE2DA11C67C3A1DE1ull, 0x27FAD72AF3E0A191ull},
     // The 15:46 session's marker-bearing draws: these are also EDVR's
     // generated shaders, as the exact lineage above proves.
-    {0x4B621C3D293A069Cull, 0x25CC28229319DFA8ull},
+    {0x4B621C3D293A069Cull, 0x54A18153C0018AF1ull},
     {0xB2652AC486875E77ull, 0xC2CF2B4AFEF9C352ull},
-    {0xFABC4C3582ECC7D8ull, 0xC21E17F391CC04AFull},
+    {0xFABC4C3582ECC7D8ull, 0x321C0CDC195E77CFull},
 };
 constexpr bool selfMarkingPair(uint64_t vs, uint64_t ps) noexcept {
     for (const SelfMarking& p : kSelfMarking)

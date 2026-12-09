@@ -207,12 +207,12 @@ constexpr WithheldFamily kWithheldPs[] = {
     {0x6EF82262EB12A037ull, "atmosphere", true, false, true},
     {0x5BCB6B95BE7C0700ull, "atmosphere quad A", true, false, true},
     {0x97DBC87FCAA429C4ull, "atmosphere quad B", true, false, true},
-    {0xD56F859BE4781431ull, "flares"},
+    {0xCFABD28247E7DA9Eull, "flares"},
     {0x43E5E6EB67AC751Bull, "planet surface", true, false, true},
     {0xA06033D8A3015744ull, "scatter", false, true},  // VS AFFEF018: fullscreen, additive, no depth test, reads only the depth
     {0x785E3419173BCDBDull, "particles A"},           // VS AFBCD3AD, 9F4BBCFC (docs\billboard-root-cause-2026-10-16.md)
     {0xA80A924286B9BEB2ull, "particles B"},           // VS 9AEC596A
-    {0xE54F2A902E5631F6ull, "particles C"},           // VS BBAD1CA8
+    {0x40E82D7E4A32D1FFull, "particles C"},           // VS BBAD1CA8
     {0x6EAA86EFE135B2D4ull, "shield strike part 2", true},  // VS 820E5C13, the same 3984 indices as the shield strike
     {0xDD371C57C9093BB8ull, "ship ribbon", true},           // VS 5EAFFCD0: a triangle strip of about 100 indices, two draws a frame, the orange double trail
     {0x89B662E266E5D73Eull, "ship engine glow"},      // VS 2D8263CC: n=36, additive, one vertex buffer each, seen with a ship's hull in view
@@ -660,9 +660,9 @@ constexpr uint64_t kLightTestAllLights = ~0ull;
 constexpr uint64_t kLightTestLights[] = {0x7CECABDE34FFBE9Eull, 0xC6E6E419DA9F6FADull, 0x50364C9D994141D5ull, 0x3D8442D2FC1DCADDull, 0xAC3CE66FBAF0FA9Aull, 0x81812EF97FB4A361ull,
                                          0x70E6FCA6CF692D2Aull, 0x2DB678B6B558B604ull, 0xB98B140FC83B4448ull, 0x1F64463B15189104ull, 0x37649F54AD53319Cull};
 constexpr uint64_t kLightTestShaders[] = {0xAB7D6E15743E6F8Cull, 0x92FF8499ED345759ull, 0x095030F27D2C362Aull, 0xC5A5C7E8216CB9AFull, 0x8DEF46452FA459F5ull, 0x98337732C955AD01ull,
-                                          0x098C0764D28FC42Cull, 0x84965D3C050FB01Bull, 0x06332CA168B6DA63ull, 0x87EF79B19297B8C4ull, 0xFCFAD73924BF45B9ull, 0x057F8E2778A5AAEDull,
+                                          0x098C0764D28FC42Cull, 0x84965D3C050FB01Bull, 0x06332CA168B6DA63ull, 0x447F4426B84FDA59ull, 0xFCFAD73924BF45B9ull, 0x057F8E2778A5AAEDull,
                                           0x7AA0441EE0E88667ull, 0x1AE6AB9A94C0456Eull, 0x66B08F89E4926C01ull, 0xAFED1D4B087E18A9ull, 0xB2DE0A41A4C2B4F5ull, 0xB71DF948F4B82D89ull,
-                                          0xEC45FFADDCCA40E1ull, 0x0A80DFD89B15A05Bull, 0xCC4E0188DB8E7300ull, 0xCCDB2A91490F8755ull, 0x4699FD1D4843BE5Cull, 0x2C3CB8F06C1CA6BCull,
+                                          0xEC45FFADDCCA40E1ull, 0x0A80DFD89B15A05Bull, 0xCC4E0188DB8E7300ull, 0x8F2036A036B24867ull, 0x4699FD1D4843BE5Cull, 0x2C3CB8F06C1CA6BCull,
                                           0xDB899F4BD577F2E5ull, 0x72B92CF7CB0182D0ull, 0x25D5F73A4616093Bull, kLightTestAllLights};
 constexpr uint32_t kLightTestSteps = static_cast<uint32_t>(sizeof(kLightTestShaders) / sizeof(kLightTestShaders[0])) + 1;
 inline uint32_t lightTestNext(uint32_t step) noexcept { return (step + 1) % kLightTestSteps; }

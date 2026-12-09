@@ -65,14 +65,14 @@ public:
     static constexpr uint64_t kSpritePs=0x63ABD86359B57D01ull;
     static constexpr uint64_t kPanel=0xF8B8F9BD03EE64A5ull,kScreen=0xE262B84818F23EF6ull;
     static constexpr uint64_t kVscreen=0x5C36AF051B98B9F1ull,kVscreenPs=0xCFE84157BC76E921ull;
-    static constexpr uint64_t kScene=0x4435F2E50020E7F3ull;
+    static constexpr uint64_t kScene=0x07A6C49334B64D81ull;
     static constexpr uint64_t kNight=0xFCF7BD2896751D96ull,kNightPs=0xF786D34B5E118D5Eull;
     // Exact rifle bolt pair from the armed eye dump. Retain its existing
     // draw-time streams only; this is visual shader geometry, not collision.
     static constexpr uint64_t kBoltVs=0x1F17BF54DB6EE407ull,kBoltPs=0xA75C1DB6562B8CA7ull;
     // F77 bounded candidate capture: these are observed shader families,
     // not proven weapon identity. Keep the optic pair exact.
-    static constexpr uint64_t kF77HeldCandidateVs=0x154FB5A453F3D2E9ull;
+    static constexpr uint64_t kF77HeldCandidateVs=0x069ABE1B01341B75ull;
     static constexpr uint64_t kF77OpticVs=0xD82FF0374080640Dull,kF77OpticPs=0x46F92DC71BF8DFA5ull;
     static constexpr uint64_t kWeaponUiVs=0x40A7736ED56EF38Full,kWeaponUiPs=0xDB899F4BD577F2E5ull;
     static constexpr uint64_t kLateMenuVs=0x5DAD41AA66757CE3ull,kLateMenuPs=0x25D5F73A4616093Bull;
@@ -92,7 +92,7 @@ public:
     // listed explicitly: PS bytecode is only retained when a creation-time
     // gate names the hash (device_hook hookedCreatePS), unlike VS which
     // always reaches rememberShader.
-    static constexpr uint64_t kUnknownA=0x8056C9D5F22007F9ull,kUnknownAPs=0x669CC896CA4AA988ull;
+    static constexpr uint64_t kUnknownA=0x8498969BB8AE955Bull,kUnknownAPs=0xCCD6DDBE2023964Dull;
     static constexpr uint64_t kUnknownB=0xA0857BBD1D4191AAull,kUnknownBPs=0xB96F0248A2C17B85ull;
     // 05:10:17 supercruise Earth-like world: opaque surface and cloud layer.
     // Their affine VS placement is outside the rigid t33 pool. Capture the
@@ -168,7 +168,7 @@ public:
         case 0x67AE6A496923EFE7ull:case 0x2778CA603B194DB9ull:
         case 0x01BC4D64051EFDEFull:case 0xE2DA11C67C3A1DE1ull:
         case 0x9D800F45B12A6AACull:
-        case kScene:case 0x154FB5A453F3D2E9ull:
+        case kScene:case 0x069ABE1B01341B75ull:
         case 0xF9434D535D23F270ull:case 0x546890AFBE934D6Full:
         case 0xF7D1124819FB0569ull:case 0x9431170286419DBAull:
         // Complete the weapon/tool material evidence, including optics and
@@ -180,7 +180,7 @@ public:
         case 0xE4CC5ED18EE4BDCFull:case 0xD82FF0374080640Dull:
         case 0x2C1D8DF41A7FDC64ull:
         // The laser rifle's glow strips and the root triangle (2026-09-17).
-        case 0xBB31244E30265F2Dull:case 0x29A981F1A8AC3462ull:
+        case 0xCB13746679DE7928ull:case 0x29A981F1A8AC3462ull:
         case 0x69791899DF4B9F7Eull:return true;
         // Census unknown-A/B settlement prop batches, 2026-09-21.
         case kUnknownA:case kUnknownB:return true;

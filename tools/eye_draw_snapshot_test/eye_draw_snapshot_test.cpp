@@ -648,7 +648,7 @@ int wmain(int argc, wchar_t** argv) {
         check(unknowns.draws.size()==2,"unknown-A/B draws retained via sourceMesh");
         std::wstring udir=argv[1];udir.resize(udir.find_last_of(L"\\/"));
         check(unknowns.writeShaders(udir.c_str())==0,"unknown-A/B vertex and pixel shader writes");
-        for(const wchar_t* name:{L"vs_8056C9D5F22007F9.dxbc",L"ps_669CC896CA4AA988.dxbc",
+        for(const wchar_t* name:{L"vs_8498969BB8AE955B.dxbc",L"ps_CCD6DDBE2023964D.dxbc",
                                 L"vs_A0857BBD1D4191AA.dxbc",L"ps_B96F0248A2C17B85.dxbc"}) {
             FILE* f=nullptr;
             check(_wfopen_s(&f,(udir+L"\\"+name).c_str(),L"rb")==0 && f,"unknown shader file written");

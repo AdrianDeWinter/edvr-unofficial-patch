@@ -55,7 +55,7 @@ import math
 import dump_io   # tools\dump_io.py: drawstate_/candidates_/menu_ .bin are NAME or NAME.z
 
 MENU_FAMILIES=(0x5DAD41AA66757CE3,0xB232077D472397FD)
-MENU_SCENES=(0x4435F2E50020E7F3,0x01BC4D64051EFDEF,0xB2652AC486875E77,0xFABC4C3582ECC7D8)
+MENU_SCENES=(0x07A6C49334B64D81,0x01BC4D64051EFDEF,0xB2652AC486875E77,0xFABC4C3582ECC7D8)
 
 
 def read(path):
@@ -777,7 +777,7 @@ def read_candidates(unpack,take,draws,effect_images,version=11):
         if (draw>=len(draws) or draw in seen or (not render_frame and not menu_family) or draws[draw]['frame']!=ledger_frame or
                 eye not in (-1,0,1) or issued not in (0,1,2) or roi_captured not in (0,1) or roi_complete not in (0,1) or
                 roi_complete and (issued!=1 or roi_captured!=1) or
-                (not menu_family and draws[draw]['vs']!=0x154FB5A453F3D2E9 and
+                (not menu_family and draws[draw]['vs']!=0x069ABE1B01341B75 and
                  (draws[draw]['vs'],draws[draw]['ps']) not in ((0xD82FF0374080640D,0x46F92DC71BF8DFA5),
                                                                (0x40A7736ED56EF38F,0xDB899F4BD577F2E5)))):
             raise ValueError('Invalid targeted candidate frame association')

@@ -5,7 +5,7 @@
 // whose texture helpers it uses.
 //
 // What it holds. F105: the classifier names the exact pair and nothing else; the line carries its counts; each stand-in's
-// input signature is the game pixel shader's, element for element (PS EBA95E15B0A66102 as the 2026-10-03 shader dump
+// input signature is the game pixel shader's, element for element (PS 47AB9706D0F817FA as the 2026-10-03 shader dump
 // disassembles it), so the vertex stage that feeds the game's shader links to it (the debug layer, when installed, fails the
 // rig on a linkage warning); the second issue marks the masks exactly where the screen won the depth test, writes no game
 // target and no depth, and puts every binding back; a draw whose state could not be put back exactly is refused without a
@@ -124,7 +124,7 @@ void testWorldScreenCoverage(ID3D11Device* dev, ID3D11DeviceContext* ctx) {
 
     // ---- each stand-in's signature is the game shader's ----
     struct Want { const char* name; UINT reg; BYTE mask; D3D_REGISTER_COMPONENT_TYPE type; };
-    // PS EBA95E15B0A66102's input signature (edup_logs\shaders\ps_EBA95E15B0A66102.dxbc, 3616 bytes, disassembled).
+    // PS 47AB9706D0F817FA's input signature (edup_logs\shaders\ps_47AB9706D0F817FA.dxbc, 3616 bytes, disassembled).
     const Want game[4] = {
         {"__USER_VERTEX_FACEINVARIANT", 0, 0x3, D3D_REGISTER_COMPONENT_UINT32},
         {"__USER_VERTEX_M_LIGHTINGNORMAL", 1, 0x7, D3D_REGISTER_COMPONENT_FLOAT32},

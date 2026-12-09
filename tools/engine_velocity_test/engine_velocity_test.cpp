@@ -215,13 +215,13 @@ void corpus(ID3D11Device* device, ID3D11DeviceContext* context, const std::wstri
         // Flight 6 (153446, the shader dump armed at a station): the station's
         // biggest pool shader and its only pixel shader; vs_889A with both of
         // its pixel shaders (ps_B46E at the station, ps_EBA9 elsewhere).
-        {L"vs_436193B352A2897E", L"ps_16940F576006BE65", false},
-        {L"vs_E2DA11C67C3A1DE1", L"ps_867C016BF07CFF5F", false}, {L"vs_E2DA11C67C3A1DE1", L"ps_EBA95E15B0A66102", false},
+        {L"vs_6879A569958A0AB7", L"ps_16940F576006BE65", false},
+        {L"vs_E2DA11C67C3A1DE1", L"ps_867C016BF07CFF5F", false}, {L"vs_E2DA11C67C3A1DE1", L"ps_47AB9706D0F817FA", false},
         // Eye run 055427 (2026-09-26, parked close to a coriolis port): the
         // station's close-range stock pixel shaders -- the hull's pixel path
         // while the keyed pairs of the same families draw nothing. Dumped by
         // the 2026-09-27 shader-dump flight, harnessed, keyed.
-        {L"vs_436193B352A2897E", L"ps_51EE1F922FD220B0", false},
+        {L"vs_6879A569958A0AB7", L"ps_51EE1F922FD220B0", false},
         {L"vs_E2DA11C67C3A1DE1", L"ps_D058BF44A4CAFD22", false},
         // Epic 20260929, the Krait's main-menu F10 capture: the hull plating's stock
         // pixel shader, drawn unkeyed until now (a flat-only companion, flatPs). Its
@@ -242,7 +242,7 @@ void corpus(ID3D11Device* device, ID3D11DeviceContext* context, const std::wstri
         {L"vs_DB14AF2F2F33D220", L"ps_7AA0441EE0E88667", false},
         // 2026-11-08 (Frontier 11:03, on foot beside the SRV at a planet): the family's stock G-buffer material that
         // refused the view for want of a source, drawn with the HDR world camera's bytes. Keyed in both profiles.
-        {L"vs_01BC4D64051EFDEF", L"ps_60D69AB6C65C549A", false},
+        {L"vs_01BC4D64051EFDEF", L"ps_416EFA7992C6D7CA", false},
         // 2026-11-20 (Epic bar): the family's alpha-cutout material, the station's plants. A candidate since flight 6.
         {L"vs_01BC4D64051EFDEF", L"ps_57FE400BE913432B", false},
         // 2026-11-20 (Epic bar): the light strips under the bar, a family of their own.
@@ -291,7 +291,7 @@ void corpus(ID3D11Device* device, ID3D11DeviceContext* context, const std::wstri
         }
         check(!vsb.empty() && !psb.empty(), "self-marking pair's dxbc present");
         if (vsb.empty() || psb.empty()) continue;
-        if (p.vs == 0x436193B352A2897Eull) vs4361 = vsb;
+        if (p.vs == 0x6879A569958A0AB7ull) vs4361 = vsb;
         edvr::EngineVelocityInputs in;
         std::string why;
         check(edvr::engineVelocityDeriveInputs(vsb.data(), vsb.size(), in, why), why.c_str());

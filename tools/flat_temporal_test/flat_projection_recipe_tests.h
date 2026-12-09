@@ -82,7 +82,7 @@ inline int flatProjectionRecipeTests() {
         {0x01BC4D64051EFDEFull,0x4C0B48DA485FD229ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xCCA13AFCA326AE80ull,0x8085AE8DD1906CDCull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x7A0059C9974D8403ull,0xFA7411BF7E4C4088ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x3064D7F445192FDDull,0xCCDB2A91490F8755ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x9088752DCAD14D45ull,0x8F2036A036B24867ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x479789D0AA4876DFull,0xA80A924286B9BEB2ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x4F5EDD992B016C8Dull,0x2330ACA259E63141ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xF9434D535D23F270ull,0x3BC6B5B66B852BB5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
@@ -102,7 +102,7 @@ inline int flatProjectionRecipeTests() {
         {0x128798F964672DC3ull,0xC5DF9CC943476289ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xADDFAD4A6ABE2A97ull,0xC49F999F7D3C801Dull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xBA25E5C3C5001497ull,0x6EAA86EFE135B2D4ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0xB75A6FF2CA9FA5D6ull,0xD56F859BE4781431ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
+        {0xB75A6FF2CA9FA5D6ull,0xCFABD28247E7DA9Eull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x24214E7C45496BE0ull,0x0C8FCDB6A3BECCE6ull,2,FlatProjectionPatchLayout::ForwardColumns,8},
         {0x24214E7C45496BE0ull,0xEC998602427115F3ull,2,FlatProjectionPatchLayout::ForwardColumns,8},
         {0xA1B7CFCD0BE7493Eull,0x2DB678B6B558B604ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
@@ -271,14 +271,14 @@ inline int flatProjectionRecipeTests() {
         {0x6E0FF482B7C2FCE6ull,0x85238AB973FAF4F2ull},
         {0xF7D1124819FB0569ull,0xBE3EA29C554ABFF3ull},
         {0xDB14AF2F2F33D220ull,0x6B8C26FAC5558C6Cull},
-        {0xA8E4D93B8B294505ull,0x75D12D8561BA8525ull},
+        {0x4F35E78BB85BEEF8ull,0x955020BEA565271Eull},
         {0x2046C2F60892FFB1ull,0x159BB11A8C0FBC9Bull},
         {0xF5096E66B0E96BB4ull,0x5A87AD6A0E752E0Aull},
         {0x212A6C03B44A14F0ull,0x1B17001A2C27BEBFull},
         {0x546345D9FD8EFEC5ull,0xD0B9213C1F248335ull},
         {0xD18F501A6F2A6CF1ull,0x92FF8499ED345759ull},
         {0x89C7E90B3DD97430ull,0x29D8624FD690277Full},
-        {0x01A029C7DBD48554ull,0x130FC0A72CE36CDBull},
+        {0xF082A7D06B1F67DEull,0x130FC0A72CE36CDBull},
         {0x6B38CC31B29EB074ull,0xD8C206D4FCE5546Dull},
         {0xA0857BBD1D4191AAull,0xB96F0248A2C17B85ull},
     };
@@ -320,22 +320,22 @@ inline int flatProjectionRecipeTests() {
     // The unchanged screen composite is tested separately from these 30.
     const ObservedPair epicStation[] = {
         {0x2778CA603B194DB9ull,0x03D864AE0E759465ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x637C27B86091BD60ull,0x48D45E37C62839E9ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x212BB86FC85AB518ull,0xCD4D7209BD2776EDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x64082DBBD59D476Eull,0x6855D1919FC5E0C0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x436193B352A2897Eull,0x51EE1F922FD220B0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x4D24A7A6C2D12733ull,0xB70DF49F678E806Full,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x6879A569958A0AB7ull,0x51EE1F922FD220B0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xCF53603A63ECE672ull,0xAADD5C4EE282FF70ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x01BC4D64051EFDEFull,0x57FE400BE913432Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xB38FE3C0DB06E947ull,0x4E79695C65405FF5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xB38FE3C0DB06E947ull,0xEA5221804457099Full,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x680412EBDED19709ull,0x302226F2D8C0938Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x680412EBDED19709ull,0x83B49D330B073D9Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0xE308565BF97FDE0Bull,0x0544F1CC95FD1F12ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x35891B1994DFCB4Aull,0x0544F1CC95FD1F12ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x11828D7A3FFACCD2ull,0x2ACC4632020CDEC1ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x24DE25E496342EB8ull,0x1A53D2791C12CE92ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0x39E6FABB3E793583ull,0xAB7D6E15743E6F8Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x97FDA0D073F21306ull,0x3F71C89CA34DF25Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x319EF4363FD82C16ull,0xB2DE0A41A4C2B4F5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x38470D38E07CBDEBull,0x0A80DFD89B15A05Bull,0,FlatProjectionPatchLayout::ForwardDp4,4},
+        {0x683FD259D160428Aull,0x0A80DFD89B15A05Bull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xB0F72470A44A40D8ull,0x6F3252AB8579C1E3ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x96E5335E27592314ull,0xB403F48CB35D9739ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xF7B16C89F0D913D5ull,0xE41F460D0349AF68ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
@@ -349,7 +349,7 @@ inline int flatProjectionRecipeTests() {
         {0x7835A7781B08D616ull,0xA06033D8A3015744ull,2,FlatProjectionPatchLayout::InverseScreenRay,41},
         {0xA1B7CFCD0BE7493Eull,0x992DE24C01E04A27ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0xE2DA11C67C3A1DE1ull,0x97078BEF0BABB4E8ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0x76ED1E4F8C72C26Eull,0x7ECF7C83FD5AD373ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
+        {0x545C1F5A01ECFA42ull,0x7ECF7C83FD5AD373ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
     };
     expect(sizeof(epicStation)/sizeof(epicStation[0])==31,
         "station projection census complete");
@@ -472,7 +472,7 @@ inline int flatProjectionRecipeTests() {
         {0xDB14AF2F2F33D220ull,0x7AA0441EE0E88667ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xF5096E66B0E96BB4ull,0x057F8E2778A5AAEDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x2046C2F60892FFB1ull,0x1AE6AB9A94C0456Eull,1,FlatProjectionPatchLayout::ForwardColumns,269},
-        {0xA8E4D93B8B294505ull,0x988711D4745DC5C7ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x4F35E78BB85BEEF8ull,0x988711D4745DC5C7ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x8F0406C30FE7F2DCull,0xA8570CC2875ECC7Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x8F0406C30FE7F2DCull,0xA8A8C196617726EAull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x7F894EB5B6BA82A1ull,0x095030F27D2C362Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
@@ -547,12 +547,12 @@ inline int flatProjectionRecipeTests() {
             after[2]==before[2] && after[3]==before[3],
             "panel jitter moves clip xy by the offset in NDC and leaves depth and W");
     }
-    const auto screenRay=flatProjectionDrawRecipes(0x4AEC439CEC7FFDCEull,0x87EF79B19297B8C4ull);
+    const auto screenRay=flatProjectionDrawRecipes(0x41237E1DB6480A4Aull,0x447F4426B84FDA59ull);
     expect(screenRay.count==1 && screenRay.requests[0].stage==FlatProjectionStage::Vertex &&
         screenRay.requests[0].slot==1 && screenRay.requests[0].patchCount==1 &&
         screenRay.requests[0].patches[0].layout==FlatProjectionPatchLayout::InverseScreenRay &&
         screenRay.requests[0].patches[0].byteOffset==144*16 &&
-        flatProjectionDrawRecipes(0x4AEC439CEC7FFDCEull,0x87EF79B19297B8C5ull).count==0,
+        flatProjectionDrawRecipes(0x41237E1DB6480A4Aull,0x87EF79B19297B8C5ull).count==0,
         "Epic screen depth ray uses exact VS CB1[144..147]");
     float screenRows[4][4]={{2,3,4,5},{6,7,8,9},{10,11,12,13},{14,15,16,17}};
     float oldRay[3], shiftedRay[3];

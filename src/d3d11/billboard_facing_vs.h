@@ -7,7 +7,7 @@
 // the same fix the plume (particle_vs.h) and the flare (flare_vs.h) have.
 //
 // The eye dump of the next flight (2026-10-16, edvr_gfx_20261016_063230.log) then showed the FIREBALL PUFFS are drawn by
-// 655BAD446020636C (PS 785E3419173BCDBD), 9F4B's no-near-fade twin, and 801966BC89187690 (PS E54F2A902E5631F6) is BBAD's
+// 655BAD446020636C (PS 785E3419173BCDBD), 9F4B's no-near-fade twin, and 801966BC89187690 (PS 40E82D7E4A32D1FF) is BBAD's
 // no-fade twin; both had only the roll-free rebind and still flexed. They are transcribed below as well, five in all.
 //
 // THESE ARE TRANSCRIPTIONS, NOT REWRITES, AND EACH IS GRANTED TO ONE EXACT HASH. The 0.12.3 regression (memory note
@@ -401,7 +401,7 @@ VSOut main(VSIn i) {
 )HLSL";
 
 // ---- 801966BC89187690: 10 in, 3 out (BBAD's interface); b0[12], b1[279], b2[1] ----
-// BBAD's no-fade twin (PS E54F2A902E5631F6): the same soft-depth term on cb2[0].y, but no near fade, no collapse and no
+// BBAD's no-fade twin (PS 40E82D7E4A32D1FF): the same soft-depth term on cb2[0].y, but no near fade, no collapse and no
 // fade multiplied into the outputs. Its own bytecode reshuffles the registers and the mode branches; the maths is the
 // sprite family's, which the rig checks output by output.
 constexpr const char kFacing4BDEWorldVS[] = EDVR_FACING_COMMON_HLSL R"HLSL(

@@ -684,7 +684,7 @@ const char kScreenDepthHlsl[] = EDVR_UI_CHANGE_INPUT
     "    return floorAndStrength.w;\n"
     "}\n";
 
-// The in-world screens' coverage (world_screen_coverage.h, F105): the stand-ins for PS EBA95E15B0A66102, the G-buffer
+// The in-world screens' coverage (world_screen_coverage.h, F105): the stand-ins for PS 47AB9706D0F817FA, the G-buffer
 // shader that draws a terminal's interface as the emissive term of a lit surface. Their input signature is the game
 // shader's, element for element (names, registers, masks, types), so whatever vertex stage feeds the game's shader
 // feeds them; the private UI depth rig holds the signature to the game's. Both mark every pixel the screen covers in

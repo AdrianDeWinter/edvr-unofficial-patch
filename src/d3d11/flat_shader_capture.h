@@ -16,11 +16,11 @@ inline constexpr bool flatProbeShaderFits(size_t count, size_t used, size_t inco
 struct FlatShaderCaptureKey { char stage; uint64_t hash; };
 inline constexpr FlatShaderCaptureKey kFlatShaderCaptureKeys[] = {
     {'v', 0x1F3AD1584D7FA3C8ull}, {'v', 0x4D516EF05C68FFA5ull},
-    {'v', 0x6041FD2D3D0164E1ull}, {'v', 0x8BD7C37ABCEE7E45ull},
+    {'v', 0x06DFDD62A0DF8791ull}, {'v', 0x8BD7C37ABCEE7E45ull},
     {'v', 0x65A104DD004F56B8ull}, {'v', 0x8176C9726939E516ull},
-    {'p', 0x147E748F4CD3AE9Aull}, {'p', 0x188A933094FB422Aull},
+    {'p', 0x147E748F4CD3AE9Aull}, {'p', 0x5E17E115A911BF3Aull},
     {'p', 0x17D38FAC3280DC85ull}, {'p', 0xEBA3FAA76D616AB6ull},
-    {'p', 0xBA65C50BBA1ECCBBull}, {'p', 0xE54F2A902E5631F6ull},
+    {'p', 0xBA65C50BBA1ECCBBull}, {'p', 0x40E82D7E4A32D1FFull},
     {'p', 0xFEE777E92850B390ull},
     // 2026-10-03 flat on-foot camera conflicts: capture both exact shader
     // pairs before considering any change to HDR camera admission.

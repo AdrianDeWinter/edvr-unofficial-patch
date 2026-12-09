@@ -70,7 +70,7 @@ constexpr uint64_t kPlumeVs = 0x4F5EDD992B016C8Dull;
 // whose signature does not match the input layout and the pixel shader
 // behind it cannot be substituted at all, so each signature group needs
 // its own transcription and its own entry here.
-constexpr uint64_t kFlareVs = 0x6041FD2D3D0164E1ull;
+constexpr uint64_t kFlareVs = 0x06DFDD62A0DF8791ull;
 
 // ONE HASH PER TRANSCRIPTION. NEVER A SECOND ONE ON A LIKENESS.
 //
@@ -128,7 +128,7 @@ constexpr uint64_t kExplosionAVs = 0x5FE3BC280DFEFE15ull;
 constexpr uint64_t kExplosionBVs = 0x8176C9726939E516ull;
 
 // The fireball puffs (eye dump 2026-10-16): 655BAD446020636C is 9F4B's no-near-fade twin (PS 785E3419173BCDBD) and
-// 801966BC89187690 is BBAD's no-fade twin (PS E54F2A902E5631F6). Each has its OWN transcription, written from its own
+// 801966BC89187690 is BBAD's no-fade twin (PS 40E82D7E4A32D1FF). Each has its OWN transcription, written from its own
 // bytecode; AFBC resembles 9AEC more (0.864) than its true twin 9F4B (0.727), so hashes are matched exactly and nothing
 // else.
 constexpr uint64_t kFireballAVs = 0x655BAD446020636Cull;
@@ -234,10 +234,10 @@ constexpr int kRollFreeCount = 8;
 constexpr uint64_t kRollFreeVs[kRollFreeCount] = {
     0x1B285CBC9F185D4Dull,
     0xAD5A48A68F9E6C6Eull,   // drew around the explosion
-    0x1FBA99C4911D7ACFull, 0x2BF557356A28AA0Dull, 0xDB113566B6A59C5Bull,
+    0x1FBA99C4911D7ACFull, 0x443BD941BA403D81ull, 0xDB113566B6A59C5Bull,
     0x31CB1843F539317Aull,   // the stretched sky billboard (direct span)
     0xA939F527831BDC9Bull,   // direct span
-    0xF1502353BE051A2Dull};  // pool-record sprite (direct span)
+    0x3166A05E0D13698Cull};  // pool-record sprite (direct span)
 constexpr bool rollFreeTableAgrees() {
     for (int i = 0; i < kRollFreeCount; ++i)
         if (kRollFreeVs[i] != detail::kBillboardVs[kVariantCount + i]) return false;

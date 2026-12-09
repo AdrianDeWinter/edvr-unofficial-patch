@@ -259,7 +259,7 @@ void screenMotionSource(ID3D11DeviceContext* ctx,unsigned w,unsigned h) {
     // the first pool family draw (not a first-person weapon or tool shader)
     // into last frame's busiest screen-sized pool depth does, once no terrain
     // or scene draw has named it for kTerrainHoldFrames.
-    const bool terrain=vs==0xC57D51F9B5CAC21Full || vs==0x4435F2E50020E7F3ull;
+    const bool terrain=vs==0xC57D51F9B5CAC21Full || vs==0x07A6C49334B64D81ull;
     if(!terrain) {
         if(!engineVelocityPoolFamilyVs(vs) || weaponMotionFamilyVs(vs))return;
         void* dsvView=bindingGet(BindSlot::Dsv0);

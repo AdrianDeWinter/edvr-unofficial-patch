@@ -1,6 +1,6 @@
 // The replacement vertex shader for the SOLAR FLARE billboards.
 //
-// Written against the disassembly of the game's own vs 6041FD2D3D0164E1,
+// Written against the disassembly of the game's own vs 06DFDD62A0DF8791,
 // dumped 2026-08-29 and field-confirmed the same evening: with that hash in
 // census_skip the prominences erupting off star surfaces disappear, and
 // nothing else does.

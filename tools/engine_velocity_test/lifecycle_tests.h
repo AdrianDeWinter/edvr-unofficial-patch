@@ -1662,7 +1662,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     ComPtr<ID3D11VertexShader> vs4361;
     h.check(SUCCEEDED(h.device->CreateVertexShader(vsBytes.data(), vsBytes.size(), nullptr, &vs4361)),
             "S4: the family's real VS creates on WARP");
-    edvr::engineVelocityRememberVs(vs4361.Get(), 0x436193B352A2897Eull, vsBytes.data(), vsBytes.size(), false);
+    edvr::engineVelocityRememberVs(vs4361.Get(), 0x6879A569958A0AB7ull, vsBytes.data(), vsBytes.size(), false);
     const auto psBlob = g.compile(shader_tests::kPsA, "ps_5_0");
     ComPtr<ID3D11PixelShader> psSeam;
     h.check(SUCCEEDED(h.device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &psSeam)),
@@ -1694,7 +1694,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     bindWithG6();
     g.draw();
@@ -1712,7 +1712,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     {
         ID3D11RenderTargetView* r[8] = {g.sourceRtv[0].Get(), nullptr, nullptr, nullptr, nullptr, nullptr,
@@ -1737,7 +1737,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     {
         D3D11_TEXTURE2D_DESC td{};
@@ -1765,7 +1765,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     lifecycle_fake::g_objectHash[psSeam.Get()] = 0xBCF75CEA37060EAEull;
     bindWithG6();
     h.context->PSSetShader(psSeam.Get(), nullptr, 0);   // live only: the shadow never sees it
@@ -1795,7 +1795,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     bindWithG6();
     g.draw();
@@ -1803,7 +1803,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     bindWithG6();
     g.draw();
@@ -1823,7 +1823,7 @@ inline void selfMarkingCase(const Harness& h, const std::vector<BYTE>& vsBytes) 
     g.beginFrame();
     g.writeScene(g.sceneA.Get(), g.rows[0]);
     g.pass(0);
-    g.setVs(vs4361.Get(), 0x436193B352A2897Eull);
+    g.setVs(vs4361.Get(), 0x6879A569958A0AB7ull);
     g.setPs(psSeam.Get(), 0xBCF75CEA37060EAEull);
     {
         ID3D11RenderTargetView* r[8] = {g.rtv[0][0].Get(), g.rtv[0][1].Get(), g.rtv[0][2].Get(), g.rtv[0][3].Get(),

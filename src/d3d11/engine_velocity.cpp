@@ -93,10 +93,10 @@ std::atomic<const ID3D11Resource*> watch[kWatchSlots] = {};
 // decided).
 //
 // Flight 6 (153446: the shader dump armed at a station, the "Flight 6" entry):
-// vs_436193B352A2897E, the station's biggest pool shader (547 of its 1193
+// vs_6879A569958A0AB7, the station's biggest pool shader (547 of its 1193
 // instances a frame, 143416) with its only pixel shader ps_16940F576006BE65;
 // vs_E2DA11C67C3A1DE1 with ps_867C016BF07CFF5F (the station) and
-// ps_EBA95E15B0A66102 -- each pair through the corpus identity harness
+// ps_47AB9706D0F817FA -- each pair through the corpus identity harness
 // (40,960 texels, 0 mismatches; MRT6 8192 checked, 0 bad). DE54/91F8 is now
 // flat-only: its SV_IsFrontFace occupies the register formerly assumed for
 // PS position. A separate rasterizer input passes the actual VS draw gate.

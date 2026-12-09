@@ -495,7 +495,7 @@ static void r8Pins(const std::string& root) {
     for (const char* h : {"F576B509683F05FC", "1C3DBDA36EC6E5C0", "9B1195D037242B7A"})
         check(!table.empty() && !rfTable.empty() && table.find(h) == std::string::npos && rfTable.find(h) == std::string::npos,
               "R8.map.galaxy-map-sprite-shader-is-not-roll-free");
-    check(table.find("F1502353BE051A2D") != std::string::npos, "R8.map.the-fourth-pool-record-sprite-stays");
+    check(table.find("3166A05E0D13698C") != std::string::npos, "R8.map.the-fourth-pool-record-sprite-stays");
 }
 
 int main(int argc, char** argv) {

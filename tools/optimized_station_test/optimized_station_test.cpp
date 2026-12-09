@@ -5322,7 +5322,7 @@ int main(int argc, char** argv) {
             const auto sealedVs = [](uint64_t h) { const int i = cc::withheldVsIndex(h); return i >= 0 && cc::kWithheldVs[i].sealedToo; };
             check(sealedPs(0xA75C1DB6562B8CA7ull) && sealedPs(0x3B0B38CD96F53BC1ull) && sealedPs(0x43E5E6EB67AC751Bull) && sealedPs(0xDD371C57C9093BB8ull) && sealedVs(0x1B7E16923ECBAB2Full),
                   "concourse sealed: lasers, plumes, the planet and the ship ribbon also go in a sealed hangar");
-            check(!sealedPs(0xD56F859BE4781431ull) && !sealedPs(0xA06033D8A3015744ull) && !sealedPs(0x785E3419173BCDBDull) && !sealedPs(0xA80A924286B9BEB2ull) && !sealedPs(0xE54F2A902E5631F6ull) &&
+            check(!sealedPs(0xCFABD28247E7DA9Eull) && !sealedPs(0xA06033D8A3015744ull) && !sealedPs(0x785E3419173BCDBDull) && !sealedPs(0xA80A924286B9BEB2ull) && !sealedPs(0x40E82D7E4A32D1FFull) &&
                       !sealedPs(0x89B662E266E5D73Eull),
                   "concourse sealed: flares, the scatter, the particles and the engine glow stay in a sealed hangar");
             uint8_t glowT10[cc::kPaneTexSize * cc::kPaneTexSize * 4] = {};
