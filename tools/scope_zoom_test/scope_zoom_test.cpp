@@ -43,6 +43,7 @@
 #include "../../src/d3d11/scope_zoom_shaders.h"
 #include "../../src/d3d11/shader_swap.h"
 #include "../native_frame_test/b3_checks.h"   // B3: the synthetic pinhole eye (makeCam) the pure checks use
+#include "idle_cases.h"
 
 using namespace edvr;
 using Microsoft::WRL::ComPtr;
@@ -1361,6 +1362,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     try {
+        scopeidlecases::run(check);
         wiringTests();
         offAaTests();
         c1cases::gateTests();
