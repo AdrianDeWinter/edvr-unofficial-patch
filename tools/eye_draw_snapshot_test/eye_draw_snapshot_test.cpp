@@ -768,8 +768,8 @@ int wmain(int argc, wchar_t** argv) {
           edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,meshPs,21,10050) &&
           edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,meshPs,21,3216) &&
           !edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,meshPs,20,10050) &&
-          !edvr::EyeDrawSnapshot::bodyMeshSelector(0x9D800F45B12A6AACull,0x194DD6A677084A74ull,21,3216) &&
-          edvr::EyeDrawSnapshot::bodyMeshSelector(0x9D800F45B12A6AACull,0x194DD6A677084A74ull,21,13260) &&
+          !edvr::EyeDrawSnapshot::bodyMeshSelector(0x8CE395239A9E204Bull,0x8DC55B20CD9769FAull,21,3216) &&
+          edvr::EyeDrawSnapshot::bodyMeshSelector(0x8CE395239A9E204Bull,0x8DC55B20CD9769FAull,21,13260) &&
           !edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,meshPs,20,37080) &&
           !edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,meshPs,21,6) &&
           !edvr::EyeDrawSnapshot::bodyMeshSelector(meshVs,0x1234,21,37080),

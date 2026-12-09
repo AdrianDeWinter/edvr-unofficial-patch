@@ -124,10 +124,10 @@
 [12:00:04.551] vr camera census: call frame=31 n=14 camera=0x241df6d0ff0 kind=5 caller=+0x597901 draw=8215 tone=after inj=0 role=- fl=0x1C>0x0 view=0x241dd00f000 rows=[1.046913,-0.004598517,0,0.02084745,-0.03150321,0.9808374,0,0.1197122,-0.2833115,-0.2189448,0,0.9925898,0,0,0.025,0]
 [12:00:04.588] vr camera census: pass-rows ep=1 frame=31 valid=1 bound=1 rows=[0.9998,0,-0.01999867,0,-0.002394084,0.9928086,-0.1196883,0,0.01985485,0.1197122,0.9926101,0] axes-match=9,10,11 how=identity nearest=9 diff=0.000e+00
 [12:00:04.625] vr camera census: join-draws ep=1 seen=3100 relevant=2925 views=4 signatures=3
-[12:00:04.662] vr camera census: join ep=1 sig=1 depth=eye eye=0 size=2620x2533 draw=8210 draws=1432 vs=0x5C36AF051B98B9F1 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=9,10,11
+[12:00:04.662] vr camera census: join ep=1 sig=1 depth=eye eye=0 size=2620x2533 draw=8210 draws=1432 vs=0x354FFA688F456FB6 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=9,10,11
 [12:00:04.699] vr camera census: join-rows ep=1 sig=1 rows=[1.057646,-0.00437957,0,0.01985485,0.03150321,0.9808374,0,0.1197122,0.240162,-0.2189493,0,0.9926101,0,0,0.025,0]
 [12:00:04.736] vr camera census: join ep=1 sig=2 depth=eye eye=0 size=2620x2533 draw=8650 draws=61 vs=0x11A2B3C4D5E6F708 ps=0xF0E0D0C0B0A0908 dw=no b1=0x1eb2e751e20 first=0 bytes=5376 rows=- why=skip
-[12:00:04.773] vr camera census: join ep=1 sig=3 depth=eye eye=1 size=2620x2533 draw=8215 draws=1432 vs=0x5C36AF051B98B9F1 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=12,13,14
+[12:00:04.773] vr camera census: join ep=1 sig=3 depth=eye eye=1 size=2620x2533 draw=8215 draws=1432 vs=0x354FFA688F456FB6 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=12,13,14
 [12:00:04.810] vr camera census: join-rows ep=1 sig=3 rows=[1.046913,-0.004598517,0,0.02084745,-0.03150321,0.9808374,0,0.1197122,-0.2833115,-0.2189448,0,0.9925898,0,0,0.025,0]
 [12:00:04.847] vr camera census: episode frame=1560 n=2/10 trigger=gui:0>6 armed=1530 foot=no gui=6 named=0 phase=- calls=15 recorded=15 printed=15 kinds=1:4,3:5,5:6 callers=+0x590743:4,+0x597733:4,+0x5977CB:4,+0x597901:3
 [12:00:04.884] vr camera census: call frame=1560 n=1 camera=0x241de000100 kind=1 caller=+0x590743 draw=0 tone=before inj=0 role=- fl=0x1C>0x0 view=0x241dd00c000 rows=-
@@ -147,8 +147,8 @@
 [12:00:05.402] vr camera census: call frame=1560 n=15 camera=0x241df6d0ff0 kind=5 caller=+0x597901 draw=8305 tone=after inj=0 role=- fl=0x1C>0x0 view=0x241dd00f000 rows=[0.7985137,-0.1049909,0,0.4759778,-0.03150321,0.9808374,0,0.1197122,-0.7339405,-0.1921845,0,0.8712716,0,0,0.025,0]
 [12:00:05.439] vr camera census: pass-rows ep=2 frame=1560 valid=1 bound=0 rows=[0.62161,-0.09377379,0.7776937,0,0,0.9928086,0.1197122,0,-0.7833269,-0.0744143,0.6171398,0] axes-match=5,6,7,8,9 how=transpose nearest=5 diff=0.000e+00
 [12:00:05.476] vr camera census: join-draws ep=2 seen=2100 relevant=1800 views=3 signatures=2
-[12:00:05.513] vr camera census: join ep=2 sig=1 depth=eye eye=0 size=2620x2533 draw=8300 draws=900 vs=0x5C36AF051B98B9F1 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=- why=map
-[12:00:05.550] vr camera census: join ep=2 sig=2 depth=eye eye=1 size=2620x2533 draw=8305 draws=900 vs=0x5C36AF051B98B9F1 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=13,14,15
+[12:00:05.513] vr camera census: join ep=2 sig=1 depth=eye eye=0 size=2620x2533 draw=8300 draws=900 vs=0x354FFA688F456FB6 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=- why=map
+[12:00:05.550] vr camera census: join ep=2 sig=2 depth=eye eye=1 size=2620x2533 draw=8305 draws=900 vs=0x354FFA688F456FB6 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 bytes=5376 rows=read match=13,14,15
 [12:00:05.587] vr camera census: join-rows ep=2 sig=2 rows=[0.7985137,-0.1049909,0,0.4759778,-0.03150321,0.9808374,0,0.1197122,-0.7339405,-0.1921845,0,0.8712716,0,0,0.025,0]
 [12:00:05.624] vr camera census: episode frame=6120 n=3/10 trigger=naming:named>unnamed armed=6090 foot=yes gui=- named=0 phase=0.2520,-0.1260 calls=6 recorded=6 printed=6 kinds=3:6 callers=+0x597733:2,+0x5977CB:2,+0x597901:2
 [12:00:05.661] vr camera census: call frame=6120 n=1 camera=0x241dc2e2960 kind=3 caller=+0x597733 draw=60 tone=before inj=0 role=- fl=0x1C>0x0 view=0x241dd00a000 rows=[0.8376214,-0.121957,0,0.5605819,0,1.791266,0,0.1197122,-0.5730476,-0.178264,0,0.8194003,0,0,0.025,0]

@@ -170,7 +170,7 @@ int main(int argc,char** argv){
     };
     auto screenDraw=[&](int e){
         ctx->OMSetRenderTargets(1,er[e].GetAddressOf(),nullptr);ctx->PSSetShaderResources(0,1,csrv.GetAddressOf());
-        testVs=0x5C36AF051B98B9F1ull;testPs=0xCFE84157BC76E921ull;testRtv=er[e].Get();
+        testVs=0x354FFA688F456FB6ull;testPs=0xCFE84157BC76E921ull;testRtv=er[e].Get();
         ctx->UpdateSubresource(ec.Get(),0,nullptr,camera,0,0);ctx->UpdateSubresource(mc.Get(),0,nullptr,model,0,0);
         ID3D11Buffer* cb[2]={mc.Get(),ec.Get()};ctx->VSSetConstantBuffers(0,2,cb);screenMotionDraw(ctx.Get(),draw,6,1,0,0,0);
         ComPtr<ID3D11RenderTargetView> after;ctx->OMGetRenderTargets(1,&after,nullptr);check(after.Get()==er[e].Get(),"game colour target restored");
@@ -344,12 +344,12 @@ int main(int argc,char** argv){
             const unsigned notes=testSourceNotes;
             for(int f=0;f<8;++f){
                 screenMotionFrameBoundary(ctx.Get());sourceDraw();
-                testVs=0x5C36AF051B98B9F1ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
+                testVs=0x354FFA688F456FB6ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
                 check(screenMotionRecognize(),"the screen composite's shader pair is recognised");
                 check(!screenMotionView(0,W,H)&&!screenMotionView(1,W,H),"a route frame draws no per-eye screen motion");
             }
             check(testSourceNotes==notes+8,"recognition alone keeps naming the world's source, frame after frame");
-            check(!(testVs=0x1ull,testPs=0xCFE84157BC76E921ull,screenMotionRecognize())&&!(testVs=0x5C36AF051B98B9F1ull,testPs=0x1ull,screenMotionRecognize()),"...and only the screen composite's PAIR is recognised (either half alone is not)");
+            check(!(testVs=0x1ull,testPs=0xCFE84157BC76E921ull,screenMotionRecognize())&&!(testVs=0x354FFA688F456FB6ull,testPs=0x1ull,screenMotionRecognize()),"...and only the screen composite's PAIR is recognised (either half alone is not)");
             // The control: no recognition at all -- the naming runs out two frames after the last screen.
             const unsigned before=testSourceNotes;
             for(int f=0;f<8;++f){screenMotionFrameBoundary(ctx.Get());sourceDraw();}
@@ -361,12 +361,12 @@ int main(int argc,char** argv){
         // composite -- so vscreen.cpp recognises a taken screen itself, behind uiLayerMapsOn().
         {
             // A composite this frame arms the naming again (the control above let it run out).
-            screenMotionFrameBoundary(ctx.Get());testVs=0x5C36AF051B98B9F1ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();screenMotionRecognize();
+            screenMotionFrameBoundary(ctx.Get());testVs=0x354FFA688F456FB6ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();screenMotionRecognize();
             const unsigned t0=testSourceNotes;
             detail::g_uiLayerRedirecting=true;
             for(int f=0;f<8;++f){
                 screenMotionFrameBoundary(ctx.Get());sourceDraw();
-                testVs=0x5C36AF051B98B9F1ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
+                testVs=0x354FFA688F456FB6ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
                 check(screenMotionRecognize(),"a taken screen composite is recognised by the same step the route uses (it does not read uiLayerRedirecting)");
                 screenDraw(0);   // the per-eye call: stands aside for a draw the layer took
                 check(!screenMotionView(0,W,H),"...and a taken composite still draws no per-eye screen motion");
@@ -380,7 +380,7 @@ int main(int argc,char** argv){
             // The naming is told to the layer, once, attributed to the layer's own frame count; a frame that names nothing tells it nothing.
             detail::g_uiLayerGateFrame=100;detail::g_uiLayerNamedAt=~0ull;
             screenMotionFrameBoundary(ctx.Get());
-            testVs=0x5C36AF051B98B9F1ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
+            testVs=0x354FFA688F456FB6ull;testPs=0xCFE84157BC76E921ull;testRtv=er[0].Get();
             screenMotionRecognize();
             const unsigned t2=testSourceNotes;
             sourceDraw();

@@ -1,4 +1,4 @@
-# Game shader hashes ED-UP names that neither a fixture nor the three 2026-12-09 dumps confirmed on 337337 (still their 334925 value,
+# Game shader hashes ED-UP names that neither a fixture nor the four 2026-12-09 dumps confirmed on 337337 (still their 334925 value,
 # or unchanged and not yet seen). By source file: hash, line, one line of context. A dump that holds a shader of these runs
 # through shader_remap --reverse; a 334925 hash it returns that is in this list is remapped, an unchanged one is confirmed.
 
@@ -66,15 +66,11 @@ CC4E0188DB8E7300  L665  0A41A4C2B4F5ull, 0xB71DF948F4B82D89ull, | 0xEC45FFADDCCA
 2C3CB8F06C1CA6BC  L665  0x098C0764D28FC42Cull, 0x84965D3C050FB01Bull, 0x06332CA168B6DA63ull, 0x87EF79B19297B8C4ull, 0xFCFAD73924BF45B9ull, 0x057
 25D5F73A4616093B  L666  FD1D4843BE5Cull, 0x2C3CB8F06C1CA6BCull, | 0xDB899F4BD577F2E5ull, 0x72B92CF7CB0182D0ull, 0x25D5F73A4616093Bull, kLightTestAllLights
 
-## src/d3d11/eye_draw_snapshot.h (8)
-5C36AF051B98B9F1  L67  F8B8F9BD03EE64A5ull,kScreen=0xE262B84818F23EF6ull; | static constexpr uint64_t kVscreen=0x5C36AF051B98B9F1ull,kVscreenPs=0xCFE8415
-CFE84157BC76E921  L67  2B84818F23EF6ull; | static constexpr uint64_t kVscreen=0x5C36AF051B98B9F1ull,kVscreenPs=0xCFE84157BC76E921ull; | static constexpr 
+## src/d3d11/eye_draw_snapshot.h (4)
 FCF7BD2896751D96  L69  tic constexpr uint64_t kScene=0x4435F2E50020E7F3ull; | static constexpr uint64_t kNight=0xFCF7BD2896751D96ull,kNightPs=0xF786D34B5
 F786D34B5E118D5E  L69  x4435F2E50020E7F3ull; | static constexpr uint64_t kNight=0xFCF7BD2896751D96ull,kNightPs=0xF786D34B5E118D5Eull; | // Exact rifle bo
 5DAD41AA66757CE3  L78  ED56EF38Full,kWeaponUiPs=0xDB899F4BD577F2E5ull; | static constexpr uint64_t kLateMenuVs=0x5DAD41AA66757CE3ull,kLateMenuPs=0x25D5F7
 7F894EB5B6BA82A1  L129  x0357BBB2DEE43C1Full || vs==0x963B52C73B4143ACull || | vs==0xE904D334BC8B11EAull || vs==0x7F894EB5B6BA82A1ull || | vs==0xD18F501A6
-9D800F45B12A6AAC  L170   0x2778CA603B194DB9ull: | case 0x01BC4D64051EFDEFull:case 0xE2DA11C67C3A1DE1ull: | case 0x9D800F45B12A6AACull: | case kScene:case 
-194DD6A677084A74  L193  encilRef,count) || (stencilRef==21 && bodyCount && | ((vs==0x9D800F45B12A6AACull && ps==0x194DD6A677084A74ull) || | (vs==0xB959D66
 
 ## src/d3d11/engine_velocity_families.h (3)
 16940F576006BE65  L73  09CC2ull, 0}, false, 0, false, true}, | {0x436193B352A2897Eull, "vs_436193B352A2897E", {0x16940F576006BE65ull, 0x51EE1F922FD220B0u
@@ -101,12 +97,10 @@ F7AF326DCBE36AE9  L61  ull; // the bloom blur pair, here adding into H | constex
 1FBA99C4911D7ACF  L237  0x1B285CBC9F185D4Dull, | 0xAD5A48A68F9E6C6Eull, // drew around the explosion | 0x1FBA99C4911D7ACFull, 0x2BF557356A28AA0Du
 DB113566B6A59C5B  L237  9E6C6Eull, // drew around the explosion | 0x1FBA99C4911D7ACFull, 0x2BF557356A28AA0Dull, 0xDB113566B6A59C5Bull, | 0x31CB1843F539317
 
-## src/d3d11/ui_layer_math.h (5)
+## src/d3d11/ui_layer_math.h (3)
 219323C8C025AD94  L1014  ever took the layer at all. | constexpr uint64_t kUiPanelPs[] = {0x9107E72CB016CC02ull, 0x219323C8C025AD94ull, | 0x015EF9349EC097E
 BD0FEB3276C8B2D7  L1116  uint64_t kUiVsMapSprite = 0x9B1195D037242B7Aull; | constexpr uint64_t kUiPsMapSpriteA = 0xBD0FEB3276C8B2D7ull; // the 64x64 / 128x
 1DEF9D1F9183B1B8  L1123  ts depth test. They take the plane icons' family. | constexpr uint64_t kUiVsMapLinesA = 0x1DEF9D1F9183B1B8ull, kUiVsMapLinesB = 0x
-6F4B7B60C6C15BBF  L1127  // The map frame's tonemap (VR eye dumps, 2026-11-04): vs 6F4B7B60C6C15BBF with ps 5EC48683F6C86A4
-5EC48683F6C86A42  L1127  // The map frame's tonemap (VR eye dumps, 2026-11-04): vs 6F4B7B60C6C15BBF with ps 5EC48683F6C86A42, the scene at PS t0 and
 
 ## src/d3d11/flat_runtime.cpp (2)
 07B3F82100F29401  L5180  tion bytes identify whether camera-free admission is safe. | captureFlatProbeShader('p',0x07B3F82100F29401ull); | // Both exact fi
@@ -124,8 +118,7 @@ B4786E0A0B199285  L8  stexpr uint64_t kHoloLitPs = 0xA2965EC2931A39C8ull; | cons
 7F770D61DEA7CD30  L23  A08C78AA and the condensation one 3245BAA85513D01B. | constexpr uint64_t kIcePsQ3Hash = 0x7F770D61DEA7CD30ull; | constexpr uint64_
 42747CC92CF844C4  L24  64_t kIcePsQ3Hash = 0x7F770D61DEA7CD30ull; | constexpr uint64_t kCondensationPsQ3Hash = 0x42747CC92CF844C4ull; | enum class Overla
 
-## src/d3d11/eye_tonemap_snapshot.h (2)
-2D78DC3FD2C0C543  L141  } | public: | static constexpr uint64_t kVs=0x2D78DC3FD2C0C543ull,kPs=0x99C21CEB7A6998
+## src/d3d11/eye_tonemap_snapshot.h (1)
 99C21CEB7A699821  L141  } | public: | static constexpr uint64_t kVs=0x2D78DC3FD2C0C543ull,kPs=0x99C21CEB7A699821ull; | uint32_t declined
 
 ## src/d3d11/flat_dof_blur_math.h (1)
@@ -148,11 +141,9 @@ BD43EB1E0AAEFC7A  L27  ll&&ps==0xD6EF0CB9E2044EFFull)return Role::Origin; | if((
 ## src/d3d11/holo_families.h (1)
 F8D8A92E96419901  L35   carried the sky's motion at 0% AA depth coverage. | constexpr uint64_t kHoloIconCore = 0xF8D8A92E96419901ull; | constexpr uint64_
 
-## src/d3d11/intro_curve.h (1)
-EF103A7CB4A8369A  L77  ex shader, by content hash (docs\shaders\intro-composite-vs.asm; the draw census line `vh EF103A7CB4A8369A`). | constexpr uint64_t
+## src/d3d11/intro_curve.h (0)
 
-## src/d3d11/tonemap_admit.h (1)
-642017A6FEDAE0E8  L42  pr uint64_t kTonePsMeasured = 0x99C21CEB7A699821ull; | constexpr uint64_t kToneVsEdhm = 0x642017A6FEDAE0E8ull; | 
+## src/d3d11/tonemap_admit.h (0)
 
 ## src/d3d11/vr_hud_glow_math.h (1)
 143AAE0597E2F7BF  L106  evel); Elite's Bloom is not known to be off", | static_cast<unsigned long long>(frame), 0x143AAE0597E2F7BFull); | return c < 0 ? 0

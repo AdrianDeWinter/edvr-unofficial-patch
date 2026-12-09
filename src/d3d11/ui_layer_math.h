@@ -1291,7 +1291,7 @@ inline UiLayerFamily uiLayerFamilyFor(const UiFamilyFacts& f, UiFamilyWhy* why =
 
 // THE ON-FOOT GATE. On foot, Odyssey renders the world ONCE, flat, into the
 // 2D screen's 3840x2160 target and shows it as a panel in each eye through
-// the screen's composite (flight 2026-09-23 09:38: vs 5C36AF051B98B9F1 ps
+// the screen's composite (flight 2026-09-23 09:38: vs 354FFA688F456FB6 ps
 // CFE84157BC76E921, one draw an eye; 5.5k-15.6k draws a frame into the
 // screen's own depth target, none into an eye). There the composite IS the
 // game world: the layer taking it handed the temporal pass a black eye (the

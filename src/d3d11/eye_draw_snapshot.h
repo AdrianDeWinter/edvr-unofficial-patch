@@ -64,7 +64,7 @@ public:
     static constexpr uint64_t kHud = 0xB7790CBFC6554097ull, kSprite=0x1A6EE8FA9FE4F7B6ull;
     static constexpr uint64_t kSpritePs=0x63ABD86359B57D01ull;
     static constexpr uint64_t kPanel=0xF8B8F9BD03EE64A5ull,kScreen=0xE262B84818F23EF6ull;
-    static constexpr uint64_t kVscreen=0x5C36AF051B98B9F1ull,kVscreenPs=0xCFE84157BC76E921ull;
+    static constexpr uint64_t kVscreen=0x354FFA688F456FB6ull,kVscreenPs=0xCFE84157BC76E921ull;
     static constexpr uint64_t kScene=0x07A6C49334B64D81ull;
     static constexpr uint64_t kNight=0xFCF7BD2896751D96ull,kNightPs=0xF786D34B5E118D5Eull;
     // Exact rifle bolt pair from the armed eye dump. Retain its existing
@@ -167,7 +167,7 @@ public:
         case 0xA084ED9D2DBAC4CEull:case 0xB959D660CFF69FDFull:
         case 0x67AE6A496923EFE7ull:case 0x2778CA603B194DB9ull:
         case 0x01BC4D64051EFDEFull:case 0xE2DA11C67C3A1DE1ull:
-        case 0x9D800F45B12A6AACull:
+        case 0x8CE395239A9E204Bull:
         case kScene:case 0x069ABE1B01341B75ull:
         case 0xF9434D535D23F270ull:case 0x546890AFBE934D6Full:
         case 0xF7D1124819FB0569ull:case 0x9431170286419DBAull:
@@ -190,7 +190,7 @@ public:
     static bool bodyMeshSelector(uint64_t vs,uint64_t ps,uint32_t stencilRef,uint32_t count) noexcept {
         const bool bodyCount=count==13260 || count==30216 || count==23784 || count==7692 || count==37080;
         return bodyMeshCandidate(vs,ps,stencilRef,count) || (stencilRef==21 && bodyCount &&
-            ((vs==0x9D800F45B12A6AACull && ps==0x194DD6A677084A74ull) ||
+            ((vs==0x8CE395239A9E204Bull && ps==0x8DC55B20CD9769FAull) ||
              (vs==0xB959D660CFF69FDFull && ps==0x634A942BBE49F2BDull)));
     }
     static bool bodyMeshCandidate(uint64_t vs,uint64_t ps,uint32_t stencilRef,uint32_t count) noexcept {

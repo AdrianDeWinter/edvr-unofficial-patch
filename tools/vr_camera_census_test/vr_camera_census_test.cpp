@@ -1303,7 +1303,7 @@ std::vector<Golden> goldenLines() {
     add("pass-rows-none");
 
     VrCensusJoinRow jr;
-    jr.depth = VrCensusJoinDepth::Eye0; jr.w = 2620; jr.h = 2533; jr.vs = 0x5C36AF051B98B9F1ull; jr.ps = 0xCFE84157BC76E921ull; jr.firstDraw = 8210; jr.draws = 1432;
+    jr.depth = VrCensusJoinDepth::Eye0; jr.w = 2620; jr.h = 2533; jr.vs = 0x354FFA688F456FB6ull; jr.ps = 0xCFE84157BC76E921ull; jr.firstDraw = 8210; jr.draws = 1432;
     jr.depthWrite = 1; jr.b1Bound = true; jr.b1 = 0x1eb2e751e20ull; jr.b1First = 0; jr.b1Bytes = 5376; jr.rowsAsked = true; jr.rowsRead = true;
     jr.matchCount = 2; jr.matches[0] = 98; jr.matches[1] = 101;
     std::memcpy(jr.rows, rowsEye, sizeof(rowsEye));
@@ -1445,7 +1445,7 @@ void testFormats() {
               at("pass-rows-none") == "vr camera census: pass-rows ep=3 frame=5231 valid=0 bound=- rows=- axes-match=- how=- nearest=- diff=-",
           "no call whose axes equal the rows still names the nearest and how near; a frame the pass chose nothing in says valid=0 and prints dashes");
     check(at("join") ==
-              "vr camera census: join ep=3 sig=1 depth=eye eye=0 size=2620x2533 draw=8210 draws=1432 vs=0x5C36AF051B98B9F1 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 "
+              "vr camera census: join ep=3 sig=1 depth=eye eye=0 size=2620x2533 draw=8210 draws=1432 vs=0x354FFA688F456FB6 ps=0xCFE84157BC76E921 dw=yes b1=0x1eb2e751e20 first=0 "
               "bytes=5376 rows=read match=98,101" &&
               at("join-rows") == "vr camera census: join-rows ep=3 sig=1 rows=[1.1,0,0,0.8,0,1,0,-0.1,0.2,0,1,0.6,0,0,0.05,0]",
           "a join signature: the depth (screen or eye, and which), its size, the first draw, the draws it took, the shaders, whether it writes depth, b1 and its size, the calls its rows "
@@ -2449,7 +2449,7 @@ std::string fixtureLog() {
         };
         std::unique_ptr<VrCensusEpisodeFrame> ep(new VrCensusEpisodeFrame);
         VrCensusJoin join;
-        const uint64_t sceneVs = 0x5C36AF051B98B9F1ull, scenePs = 0xCFE84157BC76E921ull, glassVs = 0x11A2B3C4D5E6F708ull, glassPs = 0x0F0E0D0C0B0A0908ull;
+        const uint64_t sceneVs = 0x354FFA688F456FB6ull, scenePs = 0xCFE84157BC76E921ull, glassVs = 0x11A2B3C4D5E6F708ull, glassPs = 0x0F0E0D0C0B0A0908ull;
         float eyeRows0[16], eyeRows1[16], sceneRows[16], eyeAxes0[12], sceneAxes[12];
         {   // 1. key-on, in the cockpit
             ep->reset();

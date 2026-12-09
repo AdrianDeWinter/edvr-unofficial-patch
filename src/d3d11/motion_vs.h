@@ -19,7 +19,7 @@ constexpr ScreenMotionPair kScreenMotionUiPairs[] = {
     {0xF8B8F9BD03EE64A5ull, 0x015EF9349EC097E8ull},
 };
 // The 2D screen's composite, the draw that names the world's source (screenMotionRecognize).
-constexpr ScreenMotionPair kScreenMotionRecognizePair = {0x5C36AF051B98B9F1ull, 0xCFE84157BC76E921ull};
+constexpr ScreenMotionPair kScreenMotionRecognizePair = {0x354FFA688F456FB6ull, 0xCFE84157BC76E921ull};
 
 inline bool screenMotionUiPair(uint64_t vs, uint64_t ps) {
     for (const ScreenMotionPair& p : kScreenMotionUiPairs)

@@ -4295,7 +4295,7 @@ __declspec(noinline) void crispHudTonemapReissue(ID3D11DeviceContext* self, char
 // NOINLINE and reached only with the census key on (the caller tests the flag); two draws a frame, and only the first
 // few on-foot frames spend anything (the census's own budget).
 __declspec(noinline) void cameraCensusEyeDraw(ID3D11DeviceContext* self) {
-    if (bindingShaderHash(BindSlot::Vs) != 0x5C36AF051B98B9F1ull || bindingShaderHash(BindSlot::Ps) != 0xCFE84157BC76E921ull) return;
+    if (bindingShaderHash(BindSlot::Vs) != 0x354FFA688F456FB6ull || bindingShaderHash(BindSlot::Ps) != 0xCFE84157BC76E921ull) return;
     ResourceInfo info{};
     if (!bindingResolve(bindingGet(BindSlot::Rtv0), &info) || !info.isTexture2D) return;
     const int eye = uiDepthEyeOfTarget(info.resource, info.a, info.b, info.fmt);
@@ -4309,7 +4309,7 @@ __declspec(noinline) void cameraCensusEyeDraw(ID3D11DeviceContext* self) {
 // caller tests the flag, and only for an eye-target draw); the instrument itself spends one tick count and a compare on every
 // composite it does not sample.
 __declspec(noinline) void footprintEyeDraw(ID3D11DeviceContext* self, float applied, INT baseVertex, UINT startInstance) {
-    if (bindingShaderHash(BindSlot::Vs) != 0x5C36AF051B98B9F1ull || bindingShaderHash(BindSlot::Ps) != 0xCFE84157BC76E921ull) return;
+    if (bindingShaderHash(BindSlot::Vs) != 0x354FFA688F456FB6ull || bindingShaderHash(BindSlot::Ps) != 0xCFE84157BC76E921ull) return;
     vscreenFootprintCompositeDraw(self, applied, static_cast<int>(baseVertex), static_cast<unsigned>(startInstance));
 }
 
