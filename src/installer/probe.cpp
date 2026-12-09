@@ -180,13 +180,15 @@ void parsePe(const unsigned char* base, DWORD size, PeFacts* facts) {
     }
 }
 
-std::wstring versionString(const std::wstring& path, const wchar_t* field) {
+bool loadVersionResource(const std::wstring& path, std::vector<unsigned char>* buf) {
     DWORD handle = 0;
     const DWORD size = GetFileVersionInfoSizeW(path.c_str(), &handle);
-    if (size == 0) return std::wstring();
-    std::vector<unsigned char> buf(size);
-    if (!GetFileVersionInfoW(path.c_str(), 0, size, buf.data())) return std::wstring();
+    if (size == 0) return false;
+    buf->resize(size);
+    return GetFileVersionInfoW(path.c_str(), 0, size, buf->data()) != FALSE;
+}
 
+std::wstring queryVersionString(const std::vector<unsigned char>& buf, const wchar_t* field) {
     struct LangCp {
         WORD lang, cp;
     };
@@ -210,6 +212,12 @@ std::wstring versionString(const std::wstring& path, const wchar_t* field) {
         }
     }
     return std::wstring();
+}
+
+std::wstring versionString(const std::wstring& path, const wchar_t* field) {
+    std::vector<unsigned char> buf;
+    if (!loadVersionResource(path, &buf)) return std::wstring();
+    return queryVersionString(buf, field);
 }
 
 bool containsNoCase(const std::wstring& hay, const wchar_t* needle) {
@@ -376,9 +384,26 @@ bool versionStringsNameLegacyElite(const std::wstring& product, const std::wstri
     return saysElite && !saysOdyssey;
 }
 
+bool versionStringsNameOdysseyElite(const std::wstring& product, const std::wstring& description) {
+    const bool saysElite =
+        containsNoCase(product, L"elite") || containsNoCase(description, L"elite");
+    const bool saysOdyssey =
+        containsNoCase(product, L"odyssey") || containsNoCase(description, L"odyssey");
+    return saysElite && saysOdyssey;
+}
+
 bool eliteExeIsLegacy(const std::wstring& path) {
-    return versionStringsNameLegacyElite(versionString(path, L"ProductName"),
-                                         versionString(path, L"FileDescription"));
+    std::vector<unsigned char> buf;
+    if (!loadVersionResource(path, &buf)) return false;
+    return versionStringsNameLegacyElite(queryVersionString(buf, L"ProductName"),
+                                         queryVersionString(buf, L"FileDescription"));
+}
+
+bool eliteExeIsOdyssey(const std::wstring& path) {
+    std::vector<unsigned char> buf;
+    if (!loadVersionResource(path, &buf)) return false;
+    return versionStringsNameOdysseyElite(queryVersionString(buf, L"ProductName"),
+                                          queryVersionString(buf, L"FileDescription"));
 }
 
 EliteExeKind classifyEliteExecutable(const std::wstring& path, std::wstring* fileVersion) {
