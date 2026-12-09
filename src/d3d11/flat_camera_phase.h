@@ -26,7 +26,7 @@ namespace edvr {
 // ---------------------------------------------------------------------------
 // Row provenance.
 //
-// The scene CB rows b1[270..275] the flat runtime captures are the game's own
+// The scene CB rows b1[269..274] the flat runtime captures are the game's own
 // upload. Under the injector the game derived them from a jittered frustum, so
 // rows 0..3 carry the raster phase; the resolver's contract is unjittered rows
 // (flat_mono_resolve.h) evaluated at the unjittered screen coordinate. The

@@ -1444,14 +1444,14 @@ void testFlatLayerRules() {
     // the frame's phase -- and flatUiFamilyOf names kHoloGeneric for it alone. The radar's pairs (no camera rows on any draw; the 2026-10-09 13:51 loading screen's ghost was one
     // pair of a hologram taken and the rest left) are not named, so they are never asked and stay in the scene. Before 2026-11-20 no hologram was taken.
     {
-        static const uint64_t kSphereVs = 0x5559BD94B6852E83ull, kSpherePsA = 0xEA02FAC2BD6C643Cull, kSpherePsB = 0xE95634B0F61D218Full;
+        static const uint64_t kSphereVs = 0x8F0406C30FE7F2DCull, kSpherePsA = 0xF98A4172A82672DDull, kSpherePsB = 0xE6E29EE4A860F7BEull;
         check(flatUiLayerTakesFamily(UiLayerFamily::kHoloGeneric), "flat layer: the hologram family is asked for (flatUiFamilyOf names it for the target sphere alone)");
         check(flatUiFamilyOf(kSphereVs, kSpherePsA) == UiLayerFamily::kHoloGeneric && flatUiFamilyOf(kSphereVs, kSpherePsB) == UiLayerFamily::kHoloGeneric &&
                   flatUiLayerTakesFamily(flatUiFamilyOf(kSphereVs, kSpherePsA)) && flatUiLayerTakesFamily(flatUiFamilyOf(kSphereVs, kSpherePsB)),
               "flat layer: both target-sphere pairs (EA02FAC2, E95634B0 with VS 5559BD94) are named and taken");
-        check(flatUiFamilyOf(kSphereVs, 0x0146ABCC53240479ull) == UiLayerFamily::kNone && flatUiFamilyOf(kSphereVs, 0x1ull) == UiLayerFamily::kNone,
+        check(flatUiFamilyOf(kSphereVs, 0x72B92CF7CB0182D0ull) == UiLayerFamily::kNone && flatUiFamilyOf(kSphereVs, 0x1ull) == UiLayerFamily::kNone,
               "flat layer: the sphere VS with the frosted base or any other pixel shader is not named (the remap's two exact programs only)");
-        static const uint64_t kHoloVs[] = {0x94D5C556DFD6D705ull, 0xDF3503CD07F9B10Cull, 0x9B34C331902DC1EDull, 0x9611A454527F7FEBull};
+        static const uint64_t kHoloVs[] = {0x65A104DD004F56B8ull, 0xDF3503CD07F9B10Cull, 0x9B34C331902DC1EDull, 0x9611A454527F7FEBull};
         static const uint64_t kHoloPs[] = {0x912477AEF6958379ull, 0x76BF170A625F18E3ull, 0x9FDA9FAB05B654BDull, 0x5270C41523EAF95Aull};
         bool anyTaken = false, anyNamed = false;
         for (int i = 0; i < 4; ++i) {
@@ -1559,8 +1559,8 @@ void testFlatLayerRules() {
               std::strcmp(uiLayerFamilyName(UiLayerFamily::kMapSprite), "map sprite") == 0,
           "map families: named \"map canvas\" and \"map sprite\" in the 30 s line");
     {
-        static const uint64_t kCanvasVs = 0x12382D2EA45E9632ull, kCanvasPs = 0x855C469156AB997Full;
-        static const uint64_t kSpriteVs = 0xC31238331D8AC3D4ull, kSpritePsA = 0xBD0FEB3276C8B2D7ull,
+        static const uint64_t kCanvasVs = 0xF576B509683F05FCull, kCanvasPs = 0x855C469156AB997Full;
+        static const uint64_t kSpriteVs = 0x9B1195D037242B7Aull, kSpritePsA = 0xBD0FEB3276C8B2D7ull,
                               kSpritePsB = 0x539A4858CE3A3477ull, kSpritePsC = 0x964221955A9E77E7ull;
         static const uint64_t kUnrelatedVs = 0x1111222233334444ull, kUnrelatedPs = 0x5555666677778888ull;
         // With a map open on the HDR target, the canvas pair is the canvas and the three sprite pairs are sprites.
@@ -2380,7 +2380,7 @@ void testFamilyRule() {
         check(uiLayerFamilyFor(f, &why) == UiLayerFamily::kHoloGeneric && why == UiFamilyWhy::kDirect, what);
     }
     f.vs = kHoloTargetSphere;
-    for (uint64_t ps : {0xEA02FAC2BD6C643Cull, 0xE95634B0F61D218Full}) {
+    for (uint64_t ps : {0xF98A4172A82672DDull, 0xE6E29EE4A860F7BEull}) {
         f.ps = ps;
         check(uiLayerFamilyFor(f, &why) == UiLayerFamily::kHoloGeneric && why == UiFamilyWhy::kDirect,
               "exact model composite pair is considered for depth-address remap");
@@ -2553,7 +2553,7 @@ void testSupercruiseLines() {
     UiFamilyFacts f;
     f.targetKind = 1;  // the lit HDR eye target
     UiFamilyWhy why = UiFamilyWhy::kOther;
-    check(kUiVsOrbitLines == 0xC7FA0C0F5DD49180ull && kUiPsOrbitLines == 0x6EEF165A350DA30Full &&
+    check(kUiVsOrbitLines == 0x922068CF3AB866A7ull && kUiPsOrbitLines == 0x6EEF165A350DA30Full &&
               kUiVsSupercruiseBars == 0xA47A3315FFF5E2E4ull && kUiPsSupercruiseBars == 0x869FFF43E875906Eull,
           "SC1a: the pairs are the disassembled ones (vs C7FA0C0F.. / ps 6EEF165A.., vs A47A3315.. / ps 869FFF43..)");
     f.vs = kUiVsOrbitLines;
@@ -2778,7 +2778,7 @@ void testSupercruiseLines() {
     check(defaults.layerWider && defaults.familyReady, "SC7e: the new facts default to true, so a draw that does not set them is decided as before");
 
     // ---------------------------------------------------------------------------------------------------------------------------------
-    // THE SPACE DUST (vs 9BFC7FD232328391 / ps DBF1725726018F52): 300 additive ribbon quads into the lit HDR target, depth GEQUAL with no
+    // THE SPACE DUST (vs 72A645B0F8726E57 / ps DBF1725726018F52): 300 additive ribbon quads into the lit HDR target, depth GEQUAL with no
     // write, stencil ALWAYS with REPLACE under mask 0x40 (census 2026-10-07 05:48, frame 1 rows #145 and #194: ds=17wZ st=18 so=r40/w40/f8/3,3,3
     // bl=12,2,1/2,2,1 bm=F). The family is the pair, on the HDR target alone; the decision is every other HDR family's; it is exempt from the
     // density rule (it has no width to give) and needs no private pass.
@@ -2787,7 +2787,7 @@ void testSupercruiseLines() {
     d.vs = kUiVsSpaceDust;
     d.ps = kUiPsSpaceDust;
     UiFamilyWhy dwhy = UiFamilyWhy::kOther;
-    check(kUiVsSpaceDust == 0x9BFC7FD232328391ull && kUiPsSpaceDust == 0xDBF1725726018F52ull, "SD1a: the pair is the disassembled one (vs 9BFC7FD232328391 / ps DBF1725726018F52)");
+    check(kUiVsSpaceDust == 0x72A645B0F8726E57ull && kUiPsSpaceDust == 0xDBF1725726018F52ull, "SD1a: the pair is the disassembled one (vs 72A645B0F8726E57 / ps DBF1725726018F52)");
     check(uiLayerFamilyFor(d, &dwhy) == UiLayerFamily::kSpaceDust && dwhy == UiFamilyWhy::kDirect,
           "SD1b: the census tuple on the HDR target names the space-dust family, a direct shader");
     d.ps = kPsSpaceDustEdhm;
@@ -2958,12 +2958,12 @@ void testSupercruiseLines() {
     {
         struct MapPair { uint64_t vs, ps; UiLayerFamily family; const char* name; };
         const MapPair pairs[] = {
-            {0x12382D2EA45E9632ull, 0x855C469156AB997Full, UiLayerFamily::kMapCanvas, "canvas"},
-            {0xC31238331D8AC3D4ull, 0xBD0FEB3276C8B2D7ull, UiLayerFamily::kMapSprite, "sprite A"},
-            {0xC31238331D8AC3D4ull, 0x539A4858CE3A3477ull, UiLayerFamily::kMapSprite, "sprite B"},
-            {0xC31238331D8AC3D4ull, 0x964221955A9E77E7ull, UiLayerFamily::kMapSprite, "sprite C"},
-            {0x94EA991C3A03DBD9ull, 0x65DAC561B5613454ull, UiLayerFamily::kMapMarks, "rings"},
-            {0x3028E7C6E0E097F9ull, 0x6C28D59784CC493Dull, UiLayerFamily::kMapMarks, "stems"},
+            {0xF576B509683F05FCull, 0x855C469156AB997Full, UiLayerFamily::kMapCanvas, "canvas"},
+            {0x9B1195D037242B7Aull, 0xBD0FEB3276C8B2D7ull, UiLayerFamily::kMapSprite, "sprite A"},
+            {0x9B1195D037242B7Aull, 0x539A4858CE3A3477ull, UiLayerFamily::kMapSprite, "sprite B"},
+            {0x9B1195D037242B7Aull, 0x964221955A9E77E7ull, UiLayerFamily::kMapSprite, "sprite C"},
+            {0x1C3DBDA36EC6E5C0ull, 0x65DAC561B5613454ull, UiLayerFamily::kMapMarks, "rings"},
+            {0xAB0532E54BDDCBEDull, 0x6C28D59784CC493Dull, UiLayerFamily::kMapMarks, "stems"},
         };
         bool namedOpen = true, namedShut = true, flatNames = true, otherTargets = true, directWhy = true, aliases = true;
         for (const MapPair& p : pairs) {
@@ -2997,7 +2997,7 @@ void testSupercruiseLines() {
         UiFamilyFacts f;
         f.targetKind = 1;
         f.mapOpen = true;
-        const uint64_t vss[] = {0x12382D2EA45E9632ull, 0xC31238331D8AC3D4ull, 0x94EA991C3A03DBD9ull, 0x3028E7C6E0E097F9ull};
+        const uint64_t vss[] = {0xF576B509683F05FCull, 0x9B1195D037242B7Aull, 0x1C3DBDA36EC6E5C0ull, 0xAB0532E54BDDCBEDull};
         const uint64_t pss[] = {0x855C469156AB997Full, 0xBD0FEB3276C8B2D7ull, 0x65DAC561B5613454ull, 0x6C28D59784CC493Dull, 0ull};
         for (size_t i = 0; i < 4; ++i)
             for (size_t j = 0; j < 5; ++j) {
@@ -3007,8 +3007,8 @@ void testSupercruiseLines() {
                 pairKey = pairKey && ((uiLayerFamilyFor(f) != UiLayerFamily::kNone) == expect);
             }
         check(pairKey, "MP7: only the exact pairs name a family (the icons' vertex shader with the rings' pixel shader, a zero pixel shader and the rest name none)");
-        check(uiVsIsMapOverlay(0x12382D2EA45E9632ull) && uiVsIsMapOverlay(0xC31238331D8AC3D4ull) && uiVsIsMapOverlay(0x94EA991C3A03DBD9ull) &&
-                  uiVsIsMapOverlay(0x3028E7C6E0E097F9ull) && !uiVsIsMapOverlay(kVsNormalSpaceDust) && !uiVsIsMapOverlay(0),
+        check(uiVsIsMapOverlay(0xF576B509683F05FCull) && uiVsIsMapOverlay(0x9B1195D037242B7Aull) && uiVsIsMapOverlay(0x1C3DBDA36EC6E5C0ull) &&
+                  uiVsIsMapOverlay(0xAB0532E54BDDCBEDull) && !uiVsIsMapOverlay(kVsNormalSpaceDust) && !uiVsIsMapOverlay(0),
               "MP8: the pixel shader is read for the four overlay vertex shaders and no other");
         check(uiLayerFamilyTakesHdr(UiLayerFamily::kMapMarks) && !flatUiLayerTakesFamily(UiLayerFamily::kMapMarks) &&
                   flatUiLayerTakesFamily(UiLayerFamily::kMapCanvas) && flatUiLayerTakesFamily(UiLayerFamily::kMapSprite),
@@ -3379,8 +3379,8 @@ void testSupercruiseLines() {
                   ui.find("vScreenPSSetShaderResourcesRaw(ctx, 0, 1, &srv0);") != std::string::npos && ui.find("D3D11_ASYNC_GETDATA_DONOTFLUSH") != std::string::npos &&
                   ui.find("noteUnavailable(\"the occlusion query\")") != std::string::npos && ui.find("GetData(", ui.find("GetData(") + 1) == std::string::npos,
               "GP19: the swap is through the raw setter, a failed creation leaves the game's shader, the probe puts topology, shaders and t0 back after a fault and never waits on its query");
-        check(edvr::mapui::isPanelVs(0xC4B4B334B26E81A9ull) && !edvr::mapui::isPanelVs(0xB10B032BDFD46700ull) && edvr::mapui::isPanelVs(0x5DAD41AA66757CE3ull) && !edvr::mapui::isPanelVs(edvr::mapui::kVsArrow) &&
-                  edvr::mapui::panelIndex(0x5DAD41AA66757CE3ull) == 1 && edvr::mapui::panelIndex(0xB10B032BDFD46700ull) == -1 && edvr::mapui::panelIndex(edvr::mapui::kVsArrow) == -1,
+        check(edvr::mapui::isPanelVs(0xB232077D472397FDull) && !edvr::mapui::isPanelVs(0x40A7736ED56EF38Full) && edvr::mapui::isPanelVs(0x5DAD41AA66757CE3ull) && !edvr::mapui::isPanelVs(edvr::mapui::kVsArrow) &&
+                  edvr::mapui::panelIndex(0x5DAD41AA66757CE3ull) == 1 && edvr::mapui::panelIndex(0x40A7736ED56EF38Full) == -1 && edvr::mapui::panelIndex(edvr::mapui::kVsArrow) == -1,
               "GP20: the shell meshes (C4B4B3) and the movie (5DAD41) are the mask's; the hover halo's shader (B10B03) and the arrow's are not");
         const D3D11_BLEND_DESC maskBlend = edvr::mapui::maskBlendDesc(), probeBlend = edvr::mapui::probeBlendDesc();
         const D3D11_RENDER_TARGET_BLEND_DESC& mb = maskBlend.RenderTarget[0];
@@ -3420,7 +3420,7 @@ void testSupercruiseLines() {
                   layer.find("vScreenSetRenderTargetsRaw(ctx, mapDepthIssue ? 0 : 1") == std::string::npos && layer.find("if (!target) return false;") != std::string::npos &&
                   pointer.find("stencil write-backs of the map's sprites and canvases declined") != std::string::npos && pointer.find("stems 3028E7") != std::string::npos &&
                   pointer.find("NO write carried the eyes") != std::string::npos && pointer.find("with the two eyes' offsets, which changed") != std::string::npos &&
-                  edvr::mapui::probeBlendDesc().RenderTarget[0].RenderTargetWriteMask == 0 && edvr::mapui::kSwapCount == 7 && edvr::mapui::kVsStem == 0x3028E7C6E0E097F9ull,
+                  edvr::mapui::probeBlendDesc().RenderTarget[0].RenderTargetWriteMask == 0 && edvr::mapui::kSwapCount == 7 && edvr::mapui::kVsStem == 0xAB0532E54BDDCBEDull,
               "GP25: the write-back is declined for the map's sprites and canvases while the map is open in VR and before anything is bound, the depth issue keeps the layer's target under write mask 0, and the 30 s line counts the declined write-backs, the stems swapped and the eyes");
         // The run of sprites (map_run_core.h, docs\galaxy-map-vr-2026-11-03.md "After the fifth flight"): every way into a draw or an output-merger call ends or settles it.
         auto count = [](const std::string& hay, const char* needle) {

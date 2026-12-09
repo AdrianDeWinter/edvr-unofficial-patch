@@ -161,7 +161,7 @@ uint32_t g_ledgerSkipped = 0;
 constexpr int      kLedgerAux = 8;            // shaders watched, in order of first appearance
 constexpr uint32_t kLedgerAuxMin = 50;        // instances a draw needs to be watched
 constexpr uint32_t kLedgerAuxBytes = 65536;   // of each buffer
-constexpr uint64_t kOrbitalLineVs = 0xC7FA0C0F5DD49180ull;
+constexpr uint64_t kOrbitalLineVs = 0x922068CF3AB866A7ull;
 constexpr int      kAuxWhat = 4;              // cb2, t0, vb0, vb1
 struct AuxSlot {
     uint64_t vs = 0;
@@ -1364,7 +1364,7 @@ void writeLedger(ID3D11DeviceContext* ctx) {
         candidateIssued+=c.issued==1;candidateNotIssued+=c.issued==0;candidateIssueUnknown+=c.issued==2;
         candidateRoiPairs+=c.roiCaptured!=0;
     }
-    Log::get().note("F77 targeted candidate snapshots %ls: %u matching draws (%u capped), %u missing render-frame mappings, %u outside first-three-frame window; %u total optic-pair matches (%u evidence attempts), %u issued/%u not issued/%u issue unknown; %u pool buffers/%u bytes (%u declines), %u stream bytes (%u declines), %u PS inputs/%u bytes (%u declines, %u refused descriptors, %u mip levels omitted); %u reserved ROI pairs (%u complete, %u incomplete, %u ROI declines, %u bytes), %u copy failures, %u missing shader files; %s. VS 154FB5A453F3D2E9 is an unproven candidate family. Bounds: 192 draws, 64 MiB pool, 32 MiB streams, 24 MiB PS inputs split into equal 12 MiB per-optic-attempt budgets plus 8 MiB centered ROI; full array slices are retained from the highest-resolution mip chain that fits, with source/requested mip metadata and refusal reasons in the snapshot. At most two optic draws receive inputs/ROI. Ledger and native render frames are separate fields.",
+    Log::get().note("F77 targeted candidate snapshots %ls: %u matching draws (%u capped), %u missing render-frame mappings, %u outside first-three-frame window; %u total optic-pair matches (%u evidence attempts), %u issued/%u not issued/%u issue unknown; %u pool buffers/%u bytes (%u declines), %u stream bytes (%u declines), %u PS inputs/%u bytes (%u declines, %u refused descriptors, %u mip levels omitted); %u reserved ROI pairs (%u complete, %u incomplete, %u ROI declines, %u bytes), %u copy failures, %u missing shader files; %s. VS 069ABE1B01341B75 is an unproven candidate family. Bounds: 192 draws, 64 MiB pool, 32 MiB streams, 24 MiB PS inputs split into equal 12 MiB per-optic-attempt budgets plus 8 MiB centered ROI; full array slices are retained from the highest-resolution mip chain that fits, with source/requested mip metadata and refusal reasons in the snapshot. At most two optic draws receive inputs/ROI. Ledger and native render frames are separate fields.",
                     dump_file::onDisk(path).c_str(),unsigned(g_f77CandidateSnapshot.candidateFrames.size()),g_f77CandidateSnapshot.candidateDropped,
                     g_f77CandidateSnapshot.candidateMissingRenderFrame,g_f77CandidateSnapshot.candidateOutsideFrameWindow,
                     g_f77CandidateSnapshot.candidateOpticDraws,(std::min)(g_f77CandidateSnapshot.candidateOpticDraws,EyeDrawSnapshot::kCandidateMaxOpticDraws),
@@ -1400,7 +1400,7 @@ void writeLedger(ID3D11DeviceContext* ctx) {
     if(screenDraws)Log::get().note("object probe: effect colour crops: %u images, %u bytes, %u format/range/budget declines; first source frame, before/after each light/beam/streak/particle draw. Native lower-right 1024-square crops, original HDR format and crop origin in drawstate v7; 64 MiB cap shared with night inputs.",unsigned(g_drawSnapshot.effectImages.size()),g_drawSnapshot.effectImageBytes,g_drawSnapshot.effectImageDeclined);
     uint32_t nightDraws=0,nightConstants=0,nightImages=0,nightInputs=0,nightGeometry=0,nightSamplers=0;
     for(const auto& d:g_drawSnapshot.draws)if(d.vs==EyeDrawSnapshot::kNight && d.ps==EyeDrawSnapshot::kNightPs) {
-        ++nightDraws;nightConstants+=d.copied[1]>=333*16 && d.copied[3]>=12*16;
+        ++nightDraws;nightConstants+=d.copied[1]>=332*16 && d.copied[3]>=12*16;
         nightGeometry+=d.streams[0].copied && d.streams[2].copied && !d.layout.empty();
     }
     for(const auto& e:g_drawSnapshot.effectImages)if(e.draw<g_drawSnapshot.draws.size() && g_drawSnapshot.draws[e.draw].vs==EyeDrawSnapshot::kNight) {

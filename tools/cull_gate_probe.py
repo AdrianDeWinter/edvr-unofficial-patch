@@ -366,7 +366,7 @@ def unit(v):
 
 def side_planes(cols):
     """The four side-plane normals of a clip matrix given as its columns
-    (clip = x*c0 + y*c1 + z*c2 + c3, cb1[270..273]): rows r0, r1, r3."""
+    (clip = x*c0 + y*c1 + z*c2 + c3, cb1[269..272]): rows r0, r1, r3."""
     r = [[cols[0][j], cols[1][j], cols[2][j]] for j in range(4)]
     return [unit([r[3][k] + s * r[i][k] for k in range(3)]) for i in (0, 1) for s in (1.0, -1.0)]
 
@@ -548,6 +548,7 @@ def eye_cameras(pool_dir, stamp, frame, depth, pool_pos):
     if len(cams) == 2:
         return cams
     import eye_draw_snapshot as snap
+    from eye_depth_dump import VP_REGISTER, ORIGIN_REGISTER
     path = os.path.join(pool_dir, 'drawstate_%s.eyemesh.bin' % stamp)
     if not dump_io.exists(path):
         return {}
@@ -557,8 +558,9 @@ def eye_cameras(pool_dir, stamp, frame, depth, pool_pos):
         if d['frame'] != frame or d['target'] in per_target:
             continue
         f = np.frombuffer(d['buffers'][1]['data'], dtype='<f4')
-        if len(f) >= 276 * 4:
-            per_target[d['target']] = (f[1080:1096].reshape(4, 4).astype(float), f[1100:1103].astype(float))
+        if len(f) >= (ORIGIN_REGISTER + 1) * 4:
+            per_target[d['target']] = (f[VP_REGISTER * 4:(VP_REGISTER + 4) * 4].reshape(4, 4).astype(float),
+                                       f[ORIGIN_REGISTER * 4:ORIGIN_REGISTER * 4 + 3].astype(float))
     best, score = {}, {}
     for t, (cols, org) in per_target.items():
         for e in 'AB':
