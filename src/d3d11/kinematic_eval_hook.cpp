@@ -99,6 +99,10 @@ std::atomic<bool> directVetoWanted{false};
 std::atomic<RigVetoFn> rigVeto{nullptr};
 std::atomic<bool> rigVetoWanted{false};
 std::atomic<uint64_t> rigEmulateFaults{0};
+// Fleet Carrier doorway occlusion exemption scope (carrier_door_occlusion_hook.cpp, issue #343).
+std::atomic<bool> carrierDoorWanted{false};
+alignas(8) std::atomic<CarrierDoorScopeEnterFn> carrierDoorEnter{nullptr};
+alignas(8) std::atomic<CarrierDoorScopeLeaveFn> carrierDoorLeave{nullptr};
 alignas(8) std::atomic<GateProbePartFn> gateProbePart{nullptr};
 // FUN_1442B6BE0's relay gate: a cell of its own, not evalGate, so the
 // per-part patch (installed only for the gate probe) costs the evalGate
@@ -386,6 +390,17 @@ __declspec(noinline) uintptr_t __fastcall evalObserved(uintptr_t descriptor,uint
         probe->observe(descriptor,renderRecord,jobMask); // observe() gates on active()
     }
     const auto forward=reinterpret_cast<EvalFn>(g_evalEntry.forward.load(std::memory_order_acquire));
+    struct CarrierDoorScopeGuard {
+        CarrierDoorScopeLeaveFn leave=nullptr;
+        explicit CarrierDoorScopeGuard(uintptr_t desc) noexcept {
+            const auto enter=carrierDoorEnter.load(std::memory_order_acquire);
+            const auto leaveFn=carrierDoorLeave.load(std::memory_order_acquire);
+            if(enter && leaveFn && enter(desc,0u)) leave=leaveFn;
+        }
+        ~CarrierDoorScopeGuard() noexcept {
+            if(leave) leave();
+        }
+    } doorScope(descriptor);
     emcpu::Token forwardClock{};
     const bool clockForward=(emcpu::g_gate.load(std::memory_order_relaxed) & emcpu::kSampledBit)!=0;
     if(clockForward) emcpu::enter(forwardClock,emcpu::kEval,false);
@@ -643,13 +658,16 @@ __declspec(noinline) uintptr_t __fastcall bucketBuildObserved(uintptr_t a,uintpt
     t_primaryIdentity={};
     if(primaryEmitObserver.load(std::memory_order_acquire))
         engine_velocity_emit::primaryIdentity(a,d,t_primaryIdentity);
+    const auto doorEnter=carrierDoorEnter.load(std::memory_order_acquire);
+    const auto doorLeave=carrierDoorLeave.load(std::memory_order_acquire);
+    const bool doorScoped=doorEnter && doorLeave && doorEnter(d,1u);
     BucketSnap snaps[kBucketWalkCap];
     uint32_t flags=0;
     const uint32_t n=collectBuckets(a,snaps,kBucketWalkCap,&flags);
     uintptr_t result=0;
     emcpu::pause(engineMotion);
     __try { result=forward(a,b,c,d,e,f); }
-    __finally { t_builderRow=outerRow; t_primaryIdentity=outerIdentity; }
+    __finally { if(doorScoped) doorLeave(); t_builderRow=outerRow; t_primaryIdentity=outerIdentity; }
     emcpu::resume(engineMotion);
     if(n) {
         uint64_t items=0;
@@ -1364,14 +1382,16 @@ void recomputeGateLocked() noexcept {
     const bool hasGateProbe=gateProbeWanted.load(std::memory_order_acquire);
     const bool hasDirectVeto=directVetoWanted.load(std::memory_order_acquire);
     const bool hasRigVeto=rigVetoWanted.load(std::memory_order_acquire);
+    const bool hasCarrierDoor=carrierDoorWanted.load(std::memory_order_acquire);
     const bool open=hasObs ||
                     emitWanted.load(std::memory_order_acquire) ||
                     schedulerWanted.load(std::memory_order_acquire) ||
                     hasGateProbe ||
                     hasDirectVeto ||
-                    hasRigVeto;
+                    hasRigVeto ||
+                    hasCarrierDoor;
     evalGate.store(open?uintptr_t(1):uintptr_t(0),std::memory_order_release);
-    evalObsGate.store((hasObs || hasGateProbe)?uintptr_t(1):uintptr_t(0),std::memory_order_release);
+    evalObsGate.store((hasObs || hasGateProbe || hasCarrierDoor)?uintptr_t(1):uintptr_t(0),std::memory_order_release);
     rigEvalGate.store((hasObs || hasRigVeto)?uintptr_t(1):uintptr_t(0),std::memory_order_release);
     primaryGate.store(emitWanted.load(std::memory_order_acquire) &&
         g_primaryEntry.ready.load(std::memory_order_acquire) &&
@@ -1523,6 +1543,36 @@ bool kinematicEvalBuilderHooked() noexcept {
 
 const char* kinematicEvalPartTestStatus() noexcept {
     return g_partStatus.load(std::memory_order_acquire);
+}
+
+void kinematicEvalSetCarrierDoorScope(CarrierDoorScopeEnterFn enter,CarrierDoorScopeLeaveFn leave) noexcept {
+    carrierDoorEnter.store(enter,std::memory_order_release);
+    carrierDoorLeave.store(leave,std::memory_order_release);
+}
+
+const char* kinematicEvalCarrierDoorAttach() noexcept {
+    try {
+        std::lock_guard<std::mutex> lock(g_installMutex);
+        const uintptr_t base=reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+        if(!base)return "identity_mismatch";
+        if(!g_evalEntry.ready.load(std::memory_order_acquire) && !targetValid(base))
+            return "identity_mismatch";
+        if(!ensureInstalled(base))return "install_failed";
+        if(!patchIsOurs(g_evalEntry,base))return "opcode_mismatch";
+        if(!g_bucketEntry.ready.load(std::memory_order_acquire))
+            return "CodeHook refused kinematic-bucket-build; its own line names why";
+        carrierDoorWanted.store(true,std::memory_order_release);
+        recomputeGateLocked();
+        return "installed";
+    } catch(...) {return "install_failed";}
+}
+
+void kinematicEvalCarrierDoorDetach() noexcept {
+    try {
+        std::lock_guard<std::mutex> lock(g_installMutex);
+        carrierDoorWanted.store(false,std::memory_order_release);
+        recomputeGateLocked();
+    } catch(...) {}
 }
 
 } // namespace edvr
