@@ -15,6 +15,8 @@ import confirmed  # noqa: E402
 
 FAMILY = re.compile(r'^(src/d3d11/(native_on_foot|avatar_hooks_core|avatar_skeleton_core|shop_screen_core|scope_zoom_|'
                     r'reticle_depth|head_containment)|tools/(native_on_foot_hooks_test|native_frame_test|on_foot_split_test)/)')
+if '--family' in sys.argv and sys.argv[sys.argv.index('--family') + 1] == 'srv':   # the SRV radar anchor and turret (held like native on foot)
+    FAMILY = re.compile(r'^(src/d3d11/(srv_radar_anchor|srv_turret)|tools/(srv_turret_hud_test|srv_turret_entry_fade_test)/)')
 MIN = 0x100000
 VA = 0x140000000
 DENY = {0x6ADA8048, 0x640C000}   # the identity pair stays 334925 here
