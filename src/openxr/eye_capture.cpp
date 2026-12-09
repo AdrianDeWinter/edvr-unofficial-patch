@@ -69,10 +69,12 @@ HRESULT EyeCapture::initialize(ID3D11Device* device) {
 }
 
 HRESULT EyeCapture::initializeShared(ID3D11Device* producer, ID3D11Device* consumer,
-                                     ImmediateExecutor* producerExecutor, EyeCapture* shareWith) {
+                                     ImmediateExecutor* producerExecutor, EyeCapture* shareWith,
+                                     bool sampleShared) {
   if (sharedInitialized_) return E_PENDING;
   if (initialized_) shutdown();
   if (!producer || !consumer || !producerExecutor) return E_INVALIDARG;
+  if (shareWith && (sampleShared || shareWith->samplesShared())) return E_INVALIDARG;
   if (shareWith && (shareWith == this || !shareWith->sharedInitialized_ ||
       shareWith->sharedOwner_ != std::this_thread::get_id() ||
       shareWith->sharedProducer_.Get() != producer || shareWith->sharedConsumer_.Get() != consumer ||
@@ -85,11 +87,13 @@ HRESULT EyeCapture::initializeShared(ID3D11Device* producer, ID3D11Device* consu
     sharedExecutor_ = producerExecutor;
     sharedOwner_ = std::this_thread::get_id();
     sharedInitialized_ = true;
+    sharedDirect_ = sampleShared;
     for (unsigned eye = 0; eye < 2; ++eye) {
       sharedTransfers_[eye] = std::make_unique<SharedTextureTransfer>();
       const HRESULT validated = shareWith
           ? sharedTransfers_[eye]->initializeShared(*shareWith->sharedTransfers_[eye])
-          : sharedTransfers_[eye]->initialize(producer, consumer, producerExecutor);
+          : sharedTransfers_[eye]->initialize(producer, consumer, producerExecutor,
+                sampleShared ? SharedTextureTransfer::Output::SharedSurface : SharedTextureTransfer::Output::PrivateCopy);
       if (validated != S_OK) {
         (void)shutdownShared();
         return validated;
@@ -114,7 +118,7 @@ void EyeCapture::reset() {
 }
 
 bool EyeCapture::exchangeBuffers(EyeCapture& other) {
-  if (this == &other || initialized_ != other.initialized_ ||
+  if (samplesShared() || other.samplesShared() || this == &other || initialized_ != other.initialized_ ||
       sharedInitialized_ != other.sharedInitialized_ || hasPending() || other.hasPending()) return false;
   if (sharedInitialized_) {
     if (sharedOwner_ != std::this_thread::get_id() || sharedOwner_ != other.sharedOwner_ ||
@@ -158,6 +162,7 @@ HRESULT EyeCapture::shutdownShared(DWORD timeoutMs) {
   sharedExecutor_ = nullptr;
   sharedOwner_ = {};
   sharedInitialized_ = false;
+  sharedDirect_ = false;
   return S_OK;
 }
 
@@ -200,11 +205,22 @@ vr::EVRCompositorError EyeCapture::captureShared(
   try {
     auto& transfer = sharedTransfers_[index];
     if (!transfer) return vr::VRCompositorError_InvalidTexture;
+    if (sharedDirect_ && eyes_[index].copy) {
+      D3D11_TEXTURE2D_DESC old{};
+      eyes_[index].copy->GetDesc(&old);
+      if (old.Width != desc.Width || old.Height != desc.Height || old.Format != typelessFamily(desc.Format)) {
+        for (auto& view : eyes_[index].shaderViews) view.Reset();
+        eyes_[index].copy.Reset();
+        eyes_[index].captured = false;
+      }
+    }
     if (transfer->pending()) {
       ID3D11Texture2D* previous = nullptr;
-      if (transfer->receive(previous, 100) != S_OK)
+      const HRESULT retired = sharedDirect_ ? transfer->discard(100) : transfer->receive(previous, 100);
+      if (retired != S_OK)
         return vr::VRCompositorError_InvalidTexture;
       eyes_[index].pending = false;
+      if (sharedDirect_) eyes_[index].captured = false;
     }
     if (deferConsumer) {
       if (transfer->enqueue(source.Get(), 100, times, producerTiming) != S_OK)
@@ -296,7 +312,56 @@ vr::EVRCompositorError EyeCapture::capture(vr::EVREye eye, const vr::Texture_t* 
 }
 
 bool EyeCapture::hasPending() const {
+  if (samplesShared()) {
+    for (const auto& transfer : sharedTransfers_)
+      if (transfer && transfer->pending()) return true;
+  }
   return eyes_[0].pending || eyes_[1].pending;
+}
+
+HRESULT EyeCapture::releaseShared(TransferWallTimes* times) {
+  if (!samplesShared()) return S_OK;
+  if (sharedOwner_ != std::this_thread::get_id()) return E_ACCESSDENIED;
+  HRESULT result = S_OK;
+  for (unsigned i = 0; i < 2; ++i) {
+    if (!sharedTransfers_[i]) continue;
+    const HRESULT released = sharedTransfers_[i]->releaseShared(times);
+    if (released != S_OK && result == S_OK) result = released;
+    // An unacquired publication stays pending for bounded discard/retry.
+    eyes_[i].captured = false;
+  }
+  return result;
+}
+
+HRESULT EyeCapture::discardPending(DWORD timeoutMs) {
+  if (!samplesShared()) return S_OK;
+  if (sharedOwner_ != std::this_thread::get_id()) return E_ACCESSDENIED;
+  if (timeoutMs == INFINITE) return E_INVALIDARG;
+  HRESULT result = S_OK;
+  for (unsigned i = 0; i < 2; ++i) {
+    if (!sharedTransfers_[i]) continue;
+    const HRESULT discarded = sharedTransfers_[i]->discard(timeoutMs);
+    if (discarded != S_OK && result == S_OK) result = discarded;
+    if (discarded == S_OK) eyes_[i].pending = eyes_[i].captured = false;
+  }
+  return result;
+}
+
+HRESULT EyeCapture::preserveReplay(EyeCapture& replay, GpuWorkObserver* observer) {
+  if (!samplesShared() || sharedOwner_ != std::this_thread::get_id()) return E_ACCESSDENIED;
+  if (&replay == this || replay.sharedInitialized_ || !replay.initialized_ ||
+      replay.device_.Get() != sharedConsumer_.Get() ||
+      !texture(vr::Eye_Left) || !texture(vr::Eye_Right)) return E_INVALIDARG;
+  for (unsigned i = 0; i < 2; ++i) {
+    const auto eye = vr::EVREye(i);
+    const vr::Texture_t source{texture(eye), vr::API_DirectX, colorSpace(eye)};
+    const auto region = bounds(eye);
+    if (observer) observer->beginGpuWork(i, replay.context_.Get());
+    const auto copied = replay.capture(eye, &source, &region);
+    if (observer) observer->endGpuWork(i, replay.context_.Get());
+    if (copied != vr::VRCompositorError_None) return E_FAIL;
+  }
+  return S_OK;
 }
 
 HRESULT EyeCapture::completePending(GpuWorkObserver* observer, TransferWallTimes* times) {

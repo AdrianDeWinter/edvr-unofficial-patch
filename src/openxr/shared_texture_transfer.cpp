@@ -277,9 +277,9 @@ struct SharedTextureTransfer::Transport final {
     return S_OK;
   }
 
-  HRESULT consume(DWORD timeoutMs, GpuWorkObserver* observer = nullptr, unsigned phase = 0,
-                  TransferWallTimes* times = nullptr) noexcept {
+  HRESULT acquireConsumer(DWORD timeoutMs, TransferWallTimes* times = nullptr) noexcept {
     if (!hasResources() || !state.pending()) return E_INVALIDARG;
+    if (state.consumerHeld) return S_OK;
     HRESULT mutexResult;
     { SubmissionWallScope measured(times?&times->consumerAcquire:nullptr);
       mutexResult = consumerMutex->AcquireSync(1, timeoutMs); }
@@ -290,21 +290,36 @@ struct SharedTextureTransfer::Transport final {
       state.faulted = true;
       return mutexResult;
     }
-    if(observer) observer->beginGpuWork(phase, consumerContext.Get());
-    consumerContext->CopyResource(pendingTexture.Get(), sharedConsumer.Get());
-    if(observer) observer->endGpuWork(phase, consumerContext.Get());
+    if (!state.holdFor(state.pendingOwner)) { state.faulted = true; return E_UNEXPECTED; }
+    return S_OK;
+  }
+
+  HRESULT releaseConsumer(TransferWallTimes* times = nullptr) noexcept {
+    if (!state.consumerHeld) return state.faulted ? E_FAIL : S_OK;
     { SubmissionWallScope measured(times?&times->consumerFlush:nullptr);
       consumerContext->Flush(); }
     const HRESULT deviceResult = consumer->GetDeviceRemovedReason();
     const HRESULT releaseResult = consumerMutex->ReleaseSync(0);
-    mutexResult = deviceResult == S_OK ? releaseResult : deviceResult;
+    const HRESULT mutexResult = deviceResult == S_OK ? releaseResult : deviceResult;
     if (mutexResult != S_OK) {
       state.faulted = true;
       return mutexResult;
     }
-    state.pendingOwner = nullptr;
+    (void)state.releaseFor(state.pendingOwner);
     pendingTexture.Reset();
     return S_OK;
+  }
+
+  HRESULT consume(DWORD timeoutMs, GpuWorkObserver* observer = nullptr, unsigned phase = 0,
+                  TransferWallTimes* times = nullptr) noexcept {
+    const HRESULT acquired = acquireConsumer(timeoutMs, times);
+    if (acquired != S_OK) return acquired;
+    if (pendingTexture) {
+      if(observer) observer->beginGpuWork(phase, consumerContext.Get());
+      consumerContext->CopyResource(pendingTexture.Get(), sharedConsumer.Get());
+      if(observer) observer->endGpuWork(phase, consumerContext.Get());
+    }
+    return releaseConsumer(times);
   }
 
   HRESULT drainConsumer(DWORD timeoutMs) noexcept {
@@ -385,6 +400,7 @@ struct SharedTextureTransfer::Impl final {
   const std::thread::id owner = std::this_thread::get_id();
   std::shared_ptr<Transport> transport;
   ComPtr<ID3D11Texture2D> privateTexture;
+  Output outputMode = Output::PrivateCopy;
 
   bool onOwner() const noexcept { return owner == std::this_thread::get_id(); }
 
@@ -422,13 +438,17 @@ SharedTextureTransfer::~SharedTextureTransfer() {
 
 HRESULT SharedTextureTransfer::initialize(ID3D11Device* producer,
                                           ID3D11Device* consumer,
-                                          ImmediateExecutor* producerExecutor) noexcept {
+                                          ImmediateExecutor* producerExecutor,
+                                          Output outputMode) noexcept {
   if (!impl_ || !impl_->onOwner()) return E_ACCESSDENIED;
   if (impl_->transport) return E_INVALIDARG;
   try {
     auto transport = std::make_shared<Transport>();
     const HRESULT result = transport->validateInitialize(producer, consumer, producerExecutor);
-    if (result == S_OK) impl_->transport = std::move(transport);
+    if (result == S_OK) {
+      impl_->transport = std::move(transport);
+      impl_->outputMode = outputMode;
+    }
     return result;
   } catch (...) {
     return E_FAIL;
@@ -438,15 +458,18 @@ HRESULT SharedTextureTransfer::initialize(ID3D11Device* producer,
 HRESULT SharedTextureTransfer::initializeShared(SharedTextureTransfer& other) noexcept {
   if (!impl_ || !impl_->onOwner() || !other.impl_ || !other.impl_->onOwner())
     return E_ACCESSDENIED;
-  if (impl_->transport || !other.impl_->transport) return E_INVALIDARG;
+  if (impl_->transport || !other.impl_->transport ||
+      other.impl_->outputMode != Output::PrivateCopy) return E_INVALIDARG;
   if (!other.impl_->transport->state.ready()) return E_PENDING;
   impl_->transport = other.impl_->transport;
+  impl_->outputMode = Output::PrivateCopy;
   return S_OK;
 }
 
 bool SharedTextureTransfer::canExchangeBuffers(const SharedTextureTransfer& other) const noexcept {
   return this != &other && impl_ && other.impl_ && impl_->onOwner() && other.impl_->onOwner() &&
       impl_->transport && other.impl_->transport &&
+      impl_->outputMode == Output::PrivateCopy && other.impl_->outputMode == Output::PrivateCopy &&
       impl_->transport->state.canExchange(other.impl_->transport->state);
 }
 
@@ -480,13 +503,18 @@ HRESULT SharedTextureTransfer::enqueue(ID3D11Texture2D* source, DWORD timeoutMs,
     FormatChoice choice{};
     if (!validSource(sourceDescription) || !formatChoice(sourceDescription.Format, choice))
       return E_INVALIDARG;
+    // Direct sampling needs both linear and sRGB views of the same bits.
+    // Copy-only callers retain their existing shared-format requirements.
+    if (impl_->outputMode == Output::SharedSurface) choice.shared = choice.privateFormat;
     ComPtr<ID3D11Device> sourceDevice;
     source->GetDevice(&sourceDevice);
     if (!sameDevice(sourceDevice.Get(), transport.producer.Get())) return E_INVALIDARG;
     const HRESULT resources = transport.createResources(sourceDescription, choice, timeoutMs);
     if (resources != S_OK) return resources;
-    const HRESULT prepared = impl_->prepareTexture(sourceDescription, choice, timeoutMs);
-    if (prepared != S_OK) return prepared;
+    if (impl_->outputMode == Output::PrivateCopy) {
+      const HRESULT prepared = impl_->prepareTexture(sourceDescription, choice, timeoutMs);
+      if (prepared != S_OK) return prepared;
+    }
     return transport.producerCopy(source, timeoutMs, times, producerTiming,
                                   impl_.get(), impl_->privateTexture.Get());
   } catch (...) {
@@ -505,13 +533,34 @@ HRESULT SharedTextureTransfer::receive(ID3D11Texture2D*& output,
   auto& transport = *impl_->transport;
   if (!transport.state.pendingFor(impl_.get())) return E_UNEXPECTED;
   try {
-    const HRESULT result = transport.consume(timeoutMs, observer, phase, times);
-    if (result == S_OK) output = impl_->privateTexture.Get();
+    const bool direct = impl_->outputMode == Output::SharedSurface;
+    const HRESULT result = direct ? transport.acquireConsumer(timeoutMs, times)
+                                  : transport.consume(timeoutMs, observer, phase, times);
+    if (result == S_OK) output = direct ? transport.sharedConsumer.Get() : impl_->privateTexture.Get();
     return result;
   } catch (...) {
     transport.state.faulted = true;
     return E_FAIL;
   }
+}
+
+HRESULT SharedTextureTransfer::releaseShared(TransferWallTimes* times) noexcept {
+  if (!impl_ || !impl_->onOwner()) return E_ACCESSDENIED;
+  if (!impl_->transport || impl_->outputMode != Output::SharedSurface) return E_INVALIDARG;
+  auto& transport = *impl_->transport;
+  if (transport.state.pending() && !transport.state.pendingFor(impl_.get())) return E_PENDING;
+  return transport.releaseConsumer(times);
+}
+
+HRESULT SharedTextureTransfer::discard(DWORD timeoutMs) noexcept {
+  if (!impl_ || !impl_->onOwner()) return E_ACCESSDENIED;
+  if (timeoutMs == INFINITE) return E_INVALIDARG;
+  if (!impl_->transport) return E_FAIL;
+  auto& transport = *impl_->transport;
+  if (transport.state.faulted) return E_FAIL;
+  if (!transport.state.pending()) return S_OK;
+  if (!transport.state.pendingFor(impl_.get())) return E_PENDING;
+  return transport.consume(timeoutMs);
 }
 
 HRESULT SharedTextureTransfer::shutdown(DWORD timeoutMs) noexcept {

@@ -259,6 +259,97 @@ void sharedSlotSequence(Fixture& f) {
   check(previous.shutdown()==S_OK&&unrelated.shutdown()==S_OK,"last slot retires the transport");
 }
 
+void directCaptureIntegration(Fixture& f) {
+  for (bool bgra : {false, true}) {
+    const auto format = bgra ? DXGI_FORMAT_B8G8R8A8_UNORM : DXGI_FORMAT_R8G8B8A8_UNORM;
+    EyeCapture eyes, replay;
+    check(eyes.initializeShared(f.producer.Get(), f.consumer.Get(), &f.executor, nullptr, true) == S_OK &&
+          replay.initialize(f.consumer.Get()) == S_OK, "direct capture and private replay initialize");
+    ComPtr<ID3D11Texture2D> source[2];
+    vr::Texture_t input[2]{};
+    const vr::VRTextureBounds_t flipped{1.f, 1.f, 0.f, 0.f};
+    for (unsigned e = 0; e < 2; ++e) {
+      check(sourceTexture(f, format, W, H, 1100 + e, source[e]), "direct eye input");
+      input[e] = {source[e].Get(), vr::API_DirectX, e ? vr::ColorSpace_Linear : vr::ColorSpace_Gamma};
+      check(eyes.capture(vr::EVREye(e), &input[e], &flipped, vr::Submit_Default, true, nullptr, true) == vr::VRCompositorError_None,
+            "direct eye producer snapshot accepted");
+    }
+    SharedTextureTransfer admission;
+    check(admission.initialize(f.producer.Get(), f.consumer.Get(), &f.executor,
+          SharedTextureTransfer::Output::SharedSurface) == S_OK, "direct admission fixture initializes");
+    ID3D11Texture2D* borrowed = nullptr;
+    check(admission.copy(source[0].Get(), borrowed, 5000) == S_OK && borrowed,
+          "direct transfer returns its consumer lease");
+    const auto beforeBlocked = f.executor.calls();
+    check(admission.enqueue(source[0].Get()) == E_PENDING && f.executor.calls() == beforeBlocked,
+          "held consumer key rejects producer admission before AcquireSync can block");
+    check(admission.releaseShared() == S_OK && admission.shutdown() == S_OK,
+          "direct admission fixture retires without stranding key one");
+    const auto beforeReceive = f.executor.calls();
+    check(eyes.completePending() == S_OK && eyes.hasPending() && f.executor.calls() == beforeReceive,
+          "direct pair leases shared pixels without producer work");
+    for (unsigned e = 0; e < 2; ++e) {
+      auto* image = eyes.texture(vr::EVREye(e));
+      D3D11_TEXTURE2D_DESC desc{};
+      if (image) image->GetDesc(&desc);
+      check(image && desc.Format == (bgra ? DXGI_FORMAT_B8G8R8A8_TYPELESS : DXGI_FORMAT_R8G8B8A8_TYPELESS) &&
+            (desc.MiscFlags & D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX) != 0,
+            "live blit input is the typeless shared allocation");
+      ComPtr<ID3D11ShaderResourceView> view;
+      check(eyes.shaderView(vr::EVREye(e), &view) == S_OK && view, "typed shared eye view is legal");
+      D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc{};
+      ComPtr<ID3D11Resource> viewed;
+      if (view) { view->GetDesc(&viewDesc); view->GetResource(&viewed); }
+      const auto expectedView = bgra ? (e ? DXGI_FORMAT_B8G8R8A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM_SRGB)
+                                     : (e ? DXGI_FORMAT_R8G8B8A8_UNORM : DXGI_FORMAT_R8G8B8A8_UNORM_SRGB);
+      check(viewDesc.Format == expectedView && sameIdentity(viewed.Get(), image),
+            "sRGB and linear views sample the leased shared resource directly");
+    }
+    RecordingObserver observer;
+    check(eyes.preserveReplay(replay, &observer) == S_OK && observer.events.size() == 4,
+          "post-blit preservation copies exactly one independent pair");
+    for (unsigned e = 0; e < 2; ++e)
+      check(!sameIdentity(eyes.texture(vr::EVREye(e)), replay.texture(vr::EVREye(e))),
+            "replay pixels cannot alias producer-owned shared storage");
+    check(eyes.releaseShared() == S_OK && !eyes.hasPending() && !eyes.texture(vr::Eye_Left) &&
+          !eyes.texture(vr::Eye_Right), "release retires both direct read leases");
+
+    source[0].Reset();
+    check(sourceTexture(f, format, W, H, 1300, source[0]), "partial frame carries different eye-zero pixels");
+    input[0].handle = source[0].Get();
+    check(eyes.capture(vr::Eye_Left, &input[0], nullptr, vr::Submit_Default, true, nullptr, true) == vr::VRCompositorError_None,
+          "next partial frame can publish eye zero");
+    eyes.reset();
+    check(eyes.hasPending(), "reset cannot hide a direct publication awaiting retirement");
+    f.executor.refuse();
+    const auto beforeDiscard = f.executor.calls();
+    check(eyes.discardPending() == S_OK && !eyes.hasPending() && f.executor.calls() == beforeDiscard,
+          "partial-frame withhold retirement needs no producer callback");
+    for (unsigned e = 0; e < 2; ++e) {
+      check(readback(f, replay.texture(vr::EVREye(e)), format, W, H, pattern(format, W, H, 1100 + e)),
+            "withheld frame retains both private replay eyes");
+      check(replay.bounds(vr::EVREye(e)).uMin == 1.f && replay.bounds(vr::EVREye(e)).uMax == 0.f &&
+            replay.colorSpace(vr::EVREye(e)) == input[e].eColorSpace, "replay preserves bounds and color metadata");
+    }
+    f.executor.resume();
+    for (unsigned e = 0; e < 2; ++e) {
+      source[e].Reset();
+      check(sourceTexture(f, format, W + 3, H + 2, 1200 + e, source[e]), "resized direct source");
+      input[e].handle = source[e].Get();
+      check(eyes.capture(vr::EVREye(e), &input[e], nullptr, vr::Submit_Default, true, nullptr, true) == vr::VRCompositorError_None,
+            "resume publishes new dimensions after partial retirement");
+    }
+    check(eyes.completePending() == S_OK && eyes.preserveReplay(replay) == S_OK && eyes.releaseShared() == S_OK,
+          "resized complete pair replaces replay under the consumer leases");
+    for (unsigned e = 0; e < 2; ++e)
+      check(readback(f, replay.texture(vr::EVREye(e)), format, W + 3, H + 2, pattern(format, W + 3, H + 2, 1200 + e)),
+            "resized replay has the new complete pixels");
+    f.executor.refuse();
+    check(eyes.shutdownShared() == S_OK, "direct capture closes after producer stop");
+    f.executor.resume();
+  }
+}
+
 void captureIntegration(Fixture& f) {
   EyeCapture sameEye;
   const unsigned beforeSameEye=f.executor.calls();
@@ -537,6 +628,7 @@ int run(bool hardware){
   std::printf("shared_texture consumer_thread=%lu\n",static_cast<unsigned long>(GetCurrentThreadId()));
   invalidInputs(f);
   sharedSlotSequence(f);
+  directCaptureIntegration(f);
   captureIntegration(f);
   deferredIntegration(f);
   {
