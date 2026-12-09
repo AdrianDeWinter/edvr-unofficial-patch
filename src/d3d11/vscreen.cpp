@@ -3736,11 +3736,8 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
                 s->mappedBytes = byteWidth;
             }
         } else {
-            MapMemoEntry& stale = g_mapMemo[mapMemoIndex(res)];
-            if (stale.res.load(std::memory_order_relaxed) == res) {
-                stale.byteWidth = 0;
-                stale.stride = 0;
-            }
+            // Not a buffer now: the memo forgets the address too (draw_fast_path.h owns the slot).
+            mapMemoForget(g_mapMemo, res);
             // The address is no longer our buffer. Forget it so the next
             // composite draw can learn the real one.
             s->compositeCb = nullptr;

@@ -70,11 +70,14 @@ inline size_t mapMemoIndex(const void* res) noexcept {
 // can hand back a mappable resource forgets its address (mapMemoForget, from device_hook.cpp's create hooks), and the
 // next Map of that address asks the resource again.
 //
-// Threads. Map is the owner's immediate context only (hookedMap passes a foreign context through before the memo), so
-// byteWidth and stride have one writer and one reader and stay plain. A create runs on any thread and touches res alone,
-// as an atomic. Relaxed is enough: a Map of the new resource is ordered after its create by the game's own hand-off of
-// the pointer, and coherence then gives that Map the forget's store or a later one. A Map cannot race a create of its
-// own address, since the resource it maps is alive. All relaxed accesses here are plain moves on x64.
+// Threads. Map reaches the memo on the owner's immediate context only (hookedMap passes any other context through
+// before it, by context identity), and the game drives that context from one thread at a time, the rule every field of
+// vscreen's State already rests on. So byteWidth and stride have one writer and one reader and stay plain. A create
+// runs on any thread and touches res alone, as an atomic. Relaxed is enough: a Map of the new resource is ordered after
+// its create by the game's own hand-off of the pointer, and coherence then gives that Map the forget's store or a later
+// one. A Map cannot race a create of its own address, since the resource it maps is alive. The relaxed loads and stores
+// here are plain moves on x64; the compare-exchange in mapMemoForget is a locked cmpxchg that runs only on an address
+// match.
 struct MapMemoEntry {
     std::atomic<void*> res{nullptr};
     uint32_t byteWidth = 0;
@@ -83,9 +86,14 @@ struct MapMemoEntry {
 
 // hookedMap's lookup, Map thread only. A miss asks describe(res, &byteWidth, &stride) (vscreen.cpp's mapBufferDesc,
 // which leaves both 0 for a texture) and publishes the address after the sizes, so a forget racing the fill can only
-// turn it into a later miss.
+// turn it into a later miss. A null resource gets an empty entry, never the slot: a forgotten slot holds null with the
+// forgotten resource's sizes still in it.
 template <class Describe>
 inline const MapMemoEntry& mapMemoLookup(MapMemoEntry* table, void* res, Describe&& describe) {
+    if (!res) {
+        static const MapMemoEntry kEmpty{};
+        return kEmpty;
+    }
     MapMemoEntry& e = table[mapMemoIndex(res)];
     if (e.res.load(std::memory_order_relaxed) != res) {
         e.byteWidth = 0;
