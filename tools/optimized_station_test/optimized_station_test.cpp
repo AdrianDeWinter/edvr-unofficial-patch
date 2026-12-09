@@ -4181,21 +4181,21 @@ int main(int argc, char** argv) {
                   "concourse pane: an entry with a count still matches only that count");
             check(cc::paneTripleIndex(fam, 2, cc::kPaneFamilyVs, cc::kPaneFamilyPs, 192) == 0 && cc::paneTripleIndex(fam, 2, cc::kPaneFamilyVs, 0x2222222222222222ull, 36) == -1,
                   "concourse pane: the family's slot is its place in the list, and a vertex shader with another pixel shader is not it");
-            check(cc::kPaneFamilyVs == 0x98397963AAEC45D3ull && cc::kPaneFamilyPs == 0x66B08F89E4926C01ull && cc::kBayIndexCount == 36 && cc::kPlumePs == 0x3B0B38CD96F53BC1ull &&
+            check(cc::kPaneFamilyVs == 0xB38FE3C0DB06E947ull && cc::kPaneFamilyPs == 0x66B08F89E4926C01ull && cc::kBayIndexCount == 36 && cc::kPlumePs == 0x3B0B38CD96F53BC1ull &&
                       cc::kTwinPs == 0x34A1475B2C790DFAull,
                   "concourse pane: the family, the bay count and the withheld pixel shaders are flight 1's");
             cc::PaneTriple pe;
-            check(cc::parsePaneEntry("98397963AAEC45D3/66B08F89E4926C01", 33, &pe) && pe.vs == cc::kPaneFamilyVs && pe.ps == cc::kPaneFamilyPs && pe.n == 0,
+            check(cc::parsePaneEntry("B38FE3C0DB06E947/66B08F89E4926C01", 33, &pe) && pe.vs == cc::kPaneFamilyVs && pe.ps == cc::kPaneFamilyPs && pe.n == 0,
                   "concourse pane list: VS/PS is accepted and means any index count");
-            const char* withCount = "98397963AAEC45D3/66B08F89E4926C01/36";
+            const char* withCount = "B38FE3C0DB06E947/66B08F89E4926C01/36";
             check(cc::parsePaneEntry(withCount, std::strlen(withCount), &pe) && pe.n == 36, "concourse pane list: VS/PS/N still reads its count");
-            const char* trailing = "98397963AAEC45D3/66B08F89E4926C01/";
-            check(!cc::parsePaneEntry(trailing, std::strlen(trailing), &pe) && !cc::parsePaneEntry("98397963AAEC45D3/66B08F89E4926C0", 32, &pe) &&
-                      !cc::parsePaneEntry("98397963AAEC45D3/66B08F89E4926C01x", 34, &pe),
+            const char* trailing = "B38FE3C0DB06E947/66B08F89E4926C01/";
+            check(!cc::parsePaneEntry(trailing, std::strlen(trailing), &pe) && !cc::parsePaneEntry("B38FE3C0DB06E947/66B08F89E4926C0", 32, &pe) &&
+                      !cc::parsePaneEntry("B38FE3C0DB06E947/66B08F89E4926C01x", 34, &pe),
                   "concourse pane list: a trailing slash, a short hash or a trailing letter after VS/PS is refused");
             cc::PaneTriple two[cc::kPaneListCap];
             size_t bad2 = 9;
-            const size_t n2 = cc::parsePaneList("98397963AAEC45D3/66B08F89E4926C01,98397963AAEC45D3/66B08F89E4926C01/36,98397963AAEC45D3/66B08F89E4926C01", two, cc::kPaneListCap, &bad2);
+            const size_t n2 = cc::parsePaneList("B38FE3C0DB06E947/66B08F89E4926C01,B38FE3C0DB06E947/66B08F89E4926C01/36,B38FE3C0DB06E947/66B08F89E4926C01", two, cc::kPaneListCap, &bad2);
             check(n2 == 2 && bad2 == 0 && two[0].n == 0 && two[1].n == 36, "concourse pane list: VS/PS and VS/PS/36 are different entries, a repeat of one is dropped");
         }
 
@@ -5018,7 +5018,7 @@ int main(int argc, char** argv) {
                                         0x01DA82F8D0EA0C99ull})
                         people = people && cc::bakePeopleVs(vs);
                     check(people, "bake: the people's families are left out (the NPC's body and skin, the hair and its prepass, the suit)");
-                    check(!cc::bakePeopleVs(0) && !cc::bakePeopleVs(0xEB5234DB6ADB491Dull) && !cc::bakePeopleVs(0x66DE2CADB1F4AE6Bull) && !cc::bakePeopleVs(0x98397963AAEC45D3ull) &&
+                    check(!cc::bakePeopleVs(0) && !cc::bakePeopleVs(0x2778CA603B194DB9ull) && !cc::bakePeopleVs(0xA89938EF767C26BEull) && !cc::bakePeopleVs(0xB38FE3C0DB06E947ull) &&
                               !cc::bakePeopleVs(0x7E38A6AA1269C901ull) && !cc::bakePeopleVs(0x8BD7C37ABCEE7E45ull),
                           "bake: the station's moving records, a hull, the glass and the sun are not people");
                     check(!cc::bakePlanFor(T::kUnknown).run &&
@@ -5334,7 +5334,7 @@ int main(int argc, char** argv) {
             bool kept = true;
             for (uint64_t h : keep) kept = kept && cc::withheldPsIndex(h) == -1 && cc::withheldVsIndex(h) == -1;
             check(kept, "concourse withheld: the player's laser, the room's glows, the sky, the stars and the dust are not withheld");
-            check(cc::withheldPsIndex(0x43E5E6EB67AC751Bull) == 13 && cc::withheldVsIndex(0xACE405F428C17EF6ull) == 5, "concourse withheld: the planet surface (ps) and the terrain patch (vs) are named");
+            check(cc::withheldPsIndex(0x43E5E6EB67AC751Bull) == 13 && cc::withheldVsIndex(0xC57D51F9B5CAC21Full) == 5, "concourse withheld: the planet surface (ps) and the terrain patch (vs) are named");
         }
 
         // The largest reading wins: one mesh drawn at two places must not flip its side from frame to frame.

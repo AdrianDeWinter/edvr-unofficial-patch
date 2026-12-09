@@ -82,9 +82,9 @@ constexpr uint64_t kFlightHudPs = 0x8DEF46452FA459F5ull;
 // coverage untouched. The per-family commentary moved to the header with
 // the constants.
 // The two interface composites drawn through the interface projection: the
-// menu's and the loader's panel (vs A888D51024D9798E, ps 9107E72CB016CC02)
+// menu's and the loader's panel (vs F8B8F9BD03EE64A5, ps 9107E72CB016CC02)
 // and the loader's curved screen (vs 4EF6DDB075A927FA, ps 85565E9261812E2F).
-constexpr uint64_t kPanelVs  = 0xA888D51024D9798Eull;
+constexpr uint64_t kPanelVs  = 0xF8B8F9BD03EE64A5ull;
 constexpr uint64_t kPanelPs  = 0x9107E72CB016CC02ull;
 constexpr uint64_t kScreenVs = 0x4EF6DDB075A927FAull;
 constexpr uint64_t kScreenPs = 0x85565E9261812E2Full;
@@ -127,7 +127,7 @@ constexpr uint64_t kSpritePs  = 0x63ABD86359B57D01ull;
 // takes t1 through s1 at TEXCOORD6).
 constexpr uint64_t kHoloPanelPs = kHoloLitPs;
 constexpr uint64_t kRingVs=0xB12F7A618E1BDE98ull, kRingPs=0x42AC0CACC9CDF72Bull;
-constexpr uint64_t kOrbitalVs=0xC7FA0C0F5DD49180ull, kOrbitalPs=0x6EEF165A350DA30Full;
+constexpr uint64_t kOrbitalVs=0x922068CF3AB866A7ull, kOrbitalPs=0x6EEF165A350DA30Full;
 static_assert(kOrbitalVs==orbital_width::kVs && kOrbitalPs==orbital_width::kPs,"the orbit-line shader the module scales is the one this twin follows");
 // THE DRIVES' SMOKE (fix.temporal_aa_smoke, 2026-09-09): the trail a ship
 // leaves is a ribbon of fifty translucent quads -- vs 5E417E9DF2E7F9E6, ps
@@ -148,7 +148,7 @@ bool g_smokeCoronaCompileTried=false;
 // nothing; the interface surface in its slot 0 is a leftover binding, and
 // the surface rule took it for a composite on the loading screen
 // (2026-09-07). Never treated.
-constexpr uint64_t kNullPsMesh = 0xB018D143700AB803ull;
+constexpr uint64_t kNullPsMesh = 0x96E5335E27592314ull;
 
 constexpr uint32_t kMaxSurfaces = 64;      // a session showed thirteen
 constexpr uint32_t kMaxHashes = 16;

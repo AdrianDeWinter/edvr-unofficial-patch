@@ -717,7 +717,7 @@ enum class UiLayerFamily : uint8_t {
                  // maps, the on-foot view and its helmet HUD, cinema): samples
                  // the forced-size panel at PS slot 0
     kPanel,      // a menu / modal panel composite of a learned surface
-                 // (vs A888D51024D9798E)
+                 // (vs F8B8F9BD03EE64A5)
     kLoader,     // the loading screen's composite (vs 4EF6DDB075A927FA)
     kSurface,    // any other eye draw sampling a learned interface surface
     kGuiDirect,  // a GUI-family draw (vector/text/icon) straight into an eye
@@ -735,7 +735,7 @@ enum class UiLayerFamily : uint8_t {
                    // hashes: the 30 s table prints one row, and the per-draw
                    // first-seen lines name the VS hash (ui_layer.cpp's
                    // noteFamily keys on (family, decision, vs, ps)).
-    kOrbitLines,       // the supercruise orbit lines and ring lines (vs C7FA0C0F5DD49180 with
+    kOrbitLines,       // the supercruise orbit lines and ring lines (vs 922068CF3AB866A7 with
                        // its pixel shader 6EEF165A350DA30F: supercruise_lines.h): SCENE geometry,
                        // not interface, taken into the HDR layer so they are drawn at the layer's
                        // density instead of the render's and composited after the upscale. Its
@@ -787,7 +787,7 @@ enum class UiLayerFamily : uint8_t {
                        // family's number moves (docs\galaxy-map-vr-2026-11-03.md, Fix 2).
     kMapPlane,         // the System Map's flat icons (vs 88DCF1164C640EC3 with ps FEDE6C9825C3828E, n=6), drawn after the bodies with the depth test the game gave them, named only while the System Map's camera is up (UiFamilyFacts.mapSystem): the vertex shader is a general one, also drawn on the Galaxy Map and in the world.
     kMapGrid,          // the System Map's grid: the same pair at n=1014, drawn before most bodies at viewport depth 0. In the layer it takes no depth test; the bodies are cut out of the layer after it (galaxy_map_vs.h, THE CUT-OUT BEHIND THE BODIES). Both appended after kMapMarks (2026-11-05).
-    kLegacyGlass,      // the canopy under visual.cockpit_glass = legacy (vs 8C091FFD08644E02 with ps 4E4FF61E8A08FC7E; cockpit_glass.cpp swaps the pixel shader for EDVR's own at bind time): the whole draw is taken into the eye's additive weapons layer W, so the dirt leaves the upscaler. Named only while UiFamilyFacts.legacyGlass is set, which flat's rule and VR's set only while the legacy look is live (docs\cockpit-glass-legacy-port.md, "The dirt layer"). Appended after kMapGrid (2026-11-05).
+    kLegacyGlass,      // the canopy under visual.cockpit_glass = legacy (vs 8C091FFD08644E02 with ps 17D38FAC3280DC85; cockpit_glass.cpp swaps the pixel shader for EDVR's own at bind time): the whole draw is taken into the eye's additive weapons layer W, so the dirt leaves the upscaler. Named only while UiFamilyFacts.legacyGlass is set, which flat's rule and VR's set only while the legacy look is live (docs\cockpit-glass-legacy-port.md, "The dirt layer"). Appended after kMapGrid (2026-11-05).
     kCount
 };
 
@@ -926,7 +926,7 @@ inline bool uiLayerAfterWritePreserved(bool excluded, bool worldScreenHeld, bool
 // and writes B), and every interface draw lands in B. Keyed to A the rule
 // never fired ("after the UI the game drew 0 times", eye check "could not be
 // told", flights 055723 and 060935), so the frosted base drawn under the
-// panels (vs C4B4B334B26E81A9) stayed in the game's frame, UNDER the layer
+// panels (vs B232077D472397FD) stayed in the game's frame, UNDER the layer
 // that now held the HUD the base covers in stock.
 //
 // The identity follows the eye through that pass instead: a reader of the
@@ -977,7 +977,7 @@ inline bool uiLayerFollowReader(bool chainOpen, const void* identity, const void
 // for an owner draw into an eye target, in this order and only as far as the
 // rule reads them, and this decides. The shader hashes are the ones the
 // census and every flight since have named.
-constexpr uint64_t kUiVsPanel = 0xA888D51024D9798Eull;   // menu / modal panel composite
+constexpr uint64_t kUiVsPanel = 0xF8B8F9BD03EE64A5ull;   // menu / modal panel composite
 constexpr uint64_t kUiVsLoader = 0x4EF6DDB075A927FAull;  // loading screen composite
 constexpr uint64_t kUiVsHolo = 0x81216C77F90DEDD6ull;
 // The same cockpit panels with Elite's "Disable GUI effects" on: another vertex shader (and pixel
@@ -1120,7 +1120,7 @@ constexpr uint64_t kUiVsMapRings = 0x94EA991C3A03DBD9ull, kUiPsMapRings = 0x65DA
 constexpr uint64_t kUiVsMapStems = 0x3028E7C6E0E097F9ull, kUiPsMapStems = 0x6C28D59784CC493Dull;
 constexpr uint64_t kUiVsMapPlane = 0x88DCF1164C640EC3ull, kUiPsMapPlane = 0xFEDE6C9825C3828Eull;
 // The System Map's lines round a body in its close view (dump 100700560001): two vertex shaders with one pixel shader, drawn after the body with its depth test. They take the plane icons' family.
-constexpr uint64_t kUiVsMapLinesA = 0x1DEF9D1F9183B1B8ull, kUiVsMapLinesB = 0xBA16062A2EB66F1Full, kUiPsMapLines = 0x33758387B70944A1ull;
+constexpr uint64_t kUiVsMapLinesA = 0x1DEF9D1F9183B1B8ull, kUiVsMapLinesB = 0xD25C297596B6A0D6ull, kUiPsMapLines = 0x33758387B70944A1ull;
 inline bool uiVsIsSystemMapOnly(uint64_t vs) { return vs == kUiVsMapPlane || vs == kUiVsMapLinesA || vs == kUiVsMapLinesB; }
 // The map frame's tonemap (VR eye dumps, 2026-11-04): vs 6F4B7B60C6C15BBF with ps 5EC48683F6C86A42, the scene at PS t0 and a 1008x1008 R11G11B10F bloom at t1. Its constant
 // buffer b2 is declared CB2[11] (176 bytes).
@@ -1156,7 +1156,7 @@ struct UiFamilyFacts {
 
 // The canopy pair (holo_families.h kHoloCanopy; cockpit_glass_core.h kReplacedPsHash is the same pixel shader, which tools\cockpit_glass_test holds equal). The shadow records the game's
 // hashes, not the swapped shader's, so these are what a draw's key carries while the swap is in.
-constexpr uint64_t kUiVsLegacyGlass = kHoloCanopy, kUiPsLegacyGlass = 0x4E4FF61E8A08FC7Eull;
+constexpr uint64_t kUiVsLegacyGlass = kHoloCanopy, kUiPsLegacyGlass = 0x17D38FAC3280DC85ull;
 
 // How the rule reached its answer, for the family census (ui_layer.cpp).
 enum class UiFamilyWhy : uint8_t {
@@ -1250,7 +1250,7 @@ inline UiLayerFamily uiLayerFamilyFor(const UiFamilyFacts& f, UiFamilyWhy* why =
               : shieldRefractPair(f.vs, f.ps) ? UiLayerFamily::kShieldRipple
               : (uiHoloGenericHash(f.vs) ||
                  (f.vs == kHoloTargetSphere &&
-                  (f.ps == 0xEA02FAC2BD6C643Cull || f.ps == 0xE95634B0F61D218Full)))
+                  (f.ps == 0xF98A4172A82672DDull || f.ps == 0xE6E29EE4A860F7BEull)))
                   ? UiLayerFamily::kHoloGeneric
               : (f.nativeOnFoot && uiOnFootHudMatch(f.vs, f.ps)) ? UiLayerFamily::kOnFootHud
               : (f.scopeMark && f.vs == kUiVsScopeMark && f.ps == kUiPsScopeMark) ? UiLayerFamily::kScopeMark

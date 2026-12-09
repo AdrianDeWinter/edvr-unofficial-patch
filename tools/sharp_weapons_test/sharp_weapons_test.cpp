@@ -334,7 +334,7 @@ static void mayWantTests() {
                                  kUiVsShieldRefract, kHoloTargetSphere, kUiVsLegacyGlass, 0};
     for (size_t i = 0; i < kWeaponPairCount; ++i) vss.push_back(kWeaponPairs[i].vs);
     for (uint64_t h : kHoloFamiliesTake) vss.push_back(h);
-    std::vector<uint64_t> pss = {0, kUiPsOrbitLines, kUiPsSupercruiseBars, kUiPsSpaceDust, kUiPsScopeMark, kUiPsShieldRefract, kUiPsLegacyGlass, 0xEA02FAC2BD6C643Cull, 0xE95634B0F61D218Full};
+    std::vector<uint64_t> pss = {0, kUiPsOrbitLines, kUiPsSupercruiseBars, kUiPsSpaceDust, kUiPsScopeMark, kUiPsShieldRefract, kUiPsLegacyGlass, 0xF98A4172A82672DDull, 0xE6E29EE4A860F7BEull};
     for (size_t i = 0; i < kWeaponPairCount; ++i) pss.push_back(kWeaponPairs[i].ps);
     uint64_t x = 0x2545F4914F6CDD1Dull;
     for (unsigned i = 0; i < 200; ++i) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; pss.push_back(x); vss.push_back(x); }
@@ -555,7 +555,7 @@ static void build4WiringTests() {
           "item 6: the (X, 6, 1) shapes go before the flag loads, and scrim keeps its own order (its shape is count >= 100)");
     // Item 6: the hash test goes before the guard.
     check(beforeIn(vscreen, "const uint64_t fssVs = bindingShaderHash(BindSlot::Vs);", "guardedBudget(g_panelCbBudget, [&] {") &&
-              beforeIn(vscreen, "if (fssVs == 0xA888D51024D9798Eull || fssVs == 0xB018D143700AB803ull) guardedBudget(g_panelCbBudget, [&] {", "const uint64_t h = fssVs;"),
+              beforeIn(vscreen, "if (fssVs == 0xF8B8F9BD03EE64A5ull || fssVs == 0x96E5335E27592314ull) guardedBudget(g_panelCbBudget, [&] {", "const uint64_t h = fssVs;"),
           "item 6: the FSS chrome tracker tests the two vertex shader hashes before it sets the guard up");
 
     // Item 1: each callee keeps its own first test, and each call site tests it first.
@@ -1005,7 +1005,7 @@ static UiLayerFamily frozenFamilyFor(const UiFamilyFacts& f) {
               : (f.vs == kUiVsSupercruiseBars && f.ps == kUiPsSupercruiseBars) ? UiLayerFamily::kSupercruiseBars
               : (f.vs == kUiVsSpaceDust && f.ps == kUiPsSpaceDust)             ? UiLayerFamily::kSpaceDust
               : (f.vs == kVsNormalSpaceDust && f.ps == kPsNormalSpaceDust)     ? UiLayerFamily::kNormalSpaceDust
-              : (uiHoloGenericHash(f.vs) || (f.vs == kHoloTargetSphere && (f.ps == 0xEA02FAC2BD6C643Cull || f.ps == 0xE95634B0F61D218Full)))
+              : (uiHoloGenericHash(f.vs) || (f.vs == kHoloTargetSphere && (f.ps == 0xF98A4172A82672DDull || f.ps == 0xE6E29EE4A860F7BEull)))
                   ? UiLayerFamily::kHoloGeneric : UiLayerFamily::kNone;
     } else if (f.excluded) {
     } else if (f.panelSized) {

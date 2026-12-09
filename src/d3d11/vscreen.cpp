@@ -1077,7 +1077,7 @@ FaultBudget g_panelCbBudget("vScreen.panelBuffer", 5);  // reading the panel's t
 FaultBudget g_glitchCameraBudget("vScreen.glitchCamera", 5);          // the transition-flash engine fix's camera tap
 FaultBudget g_sunglareRowsBudget("vScreen.sunglareRows", 5);          // ...and its live true-camera feed
 FaultBudget g_temporalCameraBudget("vScreen.temporalCamera", 5);      // the temporal pass's camera rows
-FaultBudget g_srvTurretCameraBudget("vScreen.srvTurretCamera", 5);    // issue 140: the SRV radar anchor's camera rows 277..279
+FaultBudget g_srvTurretCameraBudget("vScreen.srvTurretCamera", 5);    // issue 140: the SRV radar anchor's camera rows 276..278
 FaultBudget g_uiLayerSceneBudget("vScreen.uiLayerScene", 5);          // fix.ui_quality: the hologram programs' relief radius (cb1[120].z)
 FaultBudget g_particleCaptureBudget("vScreen.particleCapture", 5);    // the particle billboards' constants
 FaultBudget g_billboardCaptureBudget("vScreen.billboardCapture", 5);  // the glare billboards' constants
@@ -2051,7 +2051,7 @@ DrawVerdict beginPanelOverride(ID3D11DeviceContext* self, char kind, UINT count,
         // The hash test is a pure shadow read, so it goes before the guard: a draw that is not one of the two pipelines never sets it up
         // (a spent budget skips the lambda either way).
         const uint64_t fssVs = bindingShaderHash(BindSlot::Vs);   // the shadow's, set with the shader
-        if (fssVs == 0xA888D51024D9798Eull || fssVs == 0xB018D143700AB803ull) guardedBudget(g_panelCbBudget, [&] {
+        if (fssVs == 0xF8B8F9BD03EE64A5ull || fssVs == 0x96E5335E27592314ull) guardedBudget(g_panelCbBudget, [&] {
             const uint64_t h = fssVs;
             // The hash names the engine's GENERAL world-quad pipeline --
             // the round-9 lesson, relearned in the field when the first
@@ -3791,7 +3791,7 @@ HRESULT STDMETHODCALLTYPE hookedMap(ID3D11DeviceContext* self, ID3D11Resource* r
     }
     // Engine-record velocity's watch on an open eye-frame's pool and scene
     // constants: the mapped pointer and the map type, so the Unmap tee can
-    // tell a re-map that keeps registers 270..275 (and a NO_OVERWRITE
+    // tell a re-map that keeps registers 269..274 (and a NO_OVERWRITE
     // append) from a write that changes what the snapshot holds. Four
     // pointer compares while live, one relaxed load while not.
     if (mapData0 && type != D3D11_MAP_READ) engineVelocityResourceMapped(res, mapped->pData, static_cast<int>(type));
@@ -3890,7 +3890,7 @@ void STDMETHODCALLTYPE hookedUnmap(ID3D11DeviceContext* self, ID3D11Resource* re
         // Each is counted and timed by unmap_read_probe.h only on a call that will read the mapped block
         // (the reader's own first early-outs, asked here), so "not exercised" means it never read.
         camBlockReadThisUnmap = true;
-        const bool camHasRows = s->camBytes >= 944 * 4;
+        const bool camHasRows = s->camBytes >= 940 * 4;
         guardedBudget(g_glitchCameraBudget, [&] {
             unmapprobe::g_probe.timedIf(glitchFrameWindowOpen(), unmapprobe::kCamGlitch,
                                         [&]() -> uint64_t {
@@ -3899,7 +3899,7 @@ void STDMETHODCALLTYPE hookedUnmap(ID3D11DeviceContext* self, ID3D11Resource* re
             });
         });
         guardedBudget(g_sunglareRowsBudget, [&] {
-            // And the live feed: the true view matrix at offset 932 of
+            // And the live feed: the true view matrix at offset 928 (932 on build 334925) of
             // the same block, named by the two-shot dump.
             unmapprobe::g_probe.timedIf(sunglareWorldActive() && camHasRows, unmapprobe::kCamSunglare,
                                         [&]() -> uint64_t {
@@ -3918,7 +3918,7 @@ void STDMETHODCALLTYPE hookedUnmap(ID3D11DeviceContext* self, ID3D11Resource* re
         });
         // fix.ui_quality: cb1[120].z, kept by buffer for the hologram programs' relief radius in the layer (ui_holo_remap.h THE RELIEF; one load otherwise).
         if (uiLayerLive()) guardedBudget(g_uiLayerSceneBudget, [&] { uiLayerNoteSceneWrite(s->camResource, s->camData, s->camBytes); });
-        // Issue 140 (experimental.srv_turret_radar_anchor): the live camera's right, up and forward (rows 277..279), kept by buffer for the SRV radar anchor's turret direction
+        // Issue 140 (experimental.srv_turret_radar_anchor): the live camera's right, up and forward (rows 276..278), kept by buffer for the SRV radar anchor's turret direction
         // while the Scorpion's turret view wants them (srv_turret.h srvTurretNoteCameraWrite; one relaxed load otherwise).
         if (srvTurretWantsCameraRows()) guardedBudget(g_srvTurretCameraBudget, [&] { srvTurretNoteCameraWrite(s->camResource, s->camData, s->camBytes); });
         s->camResource = nullptr;
@@ -3927,7 +3927,7 @@ void STDMETHODCALLTYPE hookedUnmap(ID3D11DeviceContext* self, ID3D11Resource* re
     }
     if (res == s->sceneCbResource && s->sceneCbData) {
         guardedBudget(g_sunglareRowsBudget, [&] {
-            unmapprobe::g_probe.timedIf(sunglareWorldActive() && s->sceneCbBytes >= 944 * 4, unmapprobe::kSceneCb,
+            unmapprobe::g_probe.timedIf(sunglareWorldActive() && s->sceneCbBytes >= 940 * 4, unmapprobe::kSceneCb,
                                         [&]() -> uint64_t {
                 sunglareSceneRows(s->sceneCbData, s->sceneCbBytes);
                 return 48;
@@ -4290,7 +4290,7 @@ __declspec(noinline) void crispHudTonemapReissue(ID3D11DeviceContext* self, char
 // (VrWorldInternalScope). NOINLINE for the reason pureDrawReissue is: two draws a frame, and only while the route
 // owns the world.
 // The VR camera census (vr_camera_census.h; the key is read only there): at the 2D screen's composite draw, which is one
-// an eye, tell the census the eye, so it can read that eye's view constants (b1 rows 270..273) back and log what EDVR
+// an eye, tell the census the eye, so it can read that eye's view constants (b1 rows 269..272) back and log what EDVR
 // advertised for it. Observes only: the census copies and maps under the flat compute scope and never writes a binding.
 // NOINLINE and reached only with the census key on (the caller tests the flag); two draws a frame, and only the first
 // few on-foot frames spend anything (the census's own budget).
@@ -4414,7 +4414,7 @@ __declspec(noinline) UiLayerFamily uiLayerFamilyOf(State* s, char kind, UINT cou
         if (uiVsIsMapOverlay(f.vs) || (f.mapSystem && uiVsIsSystemMapOnly(f.vs))) f.ps = bindingShaderHash(BindSlot::Ps);
     }
     if (f.targetKind == 2) {
-        // ui_depth's exclude list (the null-output mesh B018D143700AB803,
+        // ui_depth's exclude list (the null-output mesh 96E5335E27592314,
         // which samples a stale surface and draws nothing, and the ini's
         // additions): not UI to the layer either. The 2026-09-23 flight took
         // the mesh as an interface composite.
@@ -6185,7 +6185,7 @@ void STDMETHODCALLTYPE hookedDrawIndexedInstanced(ID3D11DeviceContext* self,
                 temporalPassNoteRigidDraw(temporalEye, scene, sceneVs);
                 if(scene)scene->Release();
             }
-            // TEMPORARY (the concourse cull's VR bake, concourse_pane.h): while a bake runs, each eye's camera rows (VS b1 270..279) are copied on the GPU at its first
+            // TEMPORARY (the concourse cull's VR bake, concourse_pane.h): while a bake runs, each eye's camera rows (VS b1 269..278) are copied on the GPU at its first
             // recognised scene draw of the frame. One relaxed load otherwise.
             if (recognisedScene && concourseVrBakeSnapArmed()) concoursePaneVrBakeSnapDraw(self);
             // The VR camera census (vr_camera_census.h): at the 2D screen's composite, once an eye. g_vrWorldWants is true

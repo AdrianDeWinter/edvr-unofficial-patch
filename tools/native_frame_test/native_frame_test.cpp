@@ -867,7 +867,7 @@ int wmain(int argc, wchar_t** argv) {
         // is not a scene geometry one), the trust threshold (compared and under 1 px), the icon offset e, the correction landing the marker at
         // ndc_P + e, the census's angles, and the key census's sentinel check.
         {
-            const uint64_t eb = 0xEB5234DB6ADB491Dull, de = 0xDE545DC8EE4FBB87ull, b4 = 0x5B4D8E894EEDA8B4ull, fp = 0x7B0DC42D383F694Cull;
+            const uint64_t eb = 0x2778CA603B194DB9ull, de = 0x01BC4D64051EFDEFull, b4 = 0x5B4D8E894EEDA8B4ull, fp = 0x7B0DC42D383F694Cull;   // eb, de: build 337337 (EB5234DB6ADB491D, DE545DC8EE4FBB87 on 334925; draw_record_tag.h is remapped)
             check(dt::sceneRefWhy(eb, 0x1234, true) == dt::kSceneOk && dt::sceneRefWhy(de, 0x1234, true) == dt::kSceneOk &&
                       dt::sceneRefWhy(b4, 0x1234, true) == dt::kSceneOk && dt::sceneRefWhy(fp, dt::kFpBodyPs, true) == dt::kSceneFpBodyPs &&
                       dt::sceneRefWhy(eb, dt::kFpBodyPs, true) == dt::kSceneFpBodyPs && dt::sceneRefWhy(eb, 0x1234, false) == dt::kSceneNotSceneDepth &&

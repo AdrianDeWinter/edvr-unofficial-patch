@@ -168,7 +168,7 @@ constexpr size_t kPaneListCap = 16;
 
 // The glass family seen at the bay window (flight 1): one vertex shader and one pixel shader, any index count. The bay window is 36 indices; the other
 // counts of the family (192, 864) are unidentified.
-constexpr uint64_t kPaneFamilyVs = 0x98397963AAEC45D3ull;
+constexpr uint64_t kPaneFamilyVs = 0xB38FE3C0DB06E947ull;
 constexpr uint64_t kPaneFamilyPs = 0x66B08F89E4926C01ull;
 constexpr uint32_t kBayIndexCount = 36;
 // The draws that come after the panes and paint over them: the plume and its 1024x1024 twin, named by their pixel shaders (EDVR swaps the plume's vertex
@@ -199,7 +199,7 @@ constexpr WithheldFamily kWithheldPs[] = {
     {0x34A1475B2C790DFAull, "plume twin", true},
     {0x42AC0CACC9CDF72Bull, "trail ribbon", true},
     {0xEEAAC839A9F09448ull, "trail volume", true},
-    {0x6FD4C38BA927C8C7ull, "trail haze", true},
+    {0x73DCE520EC5A6DDFull, "trail haze", true},
     {0xA75C1DB6562B8CA7ull, "beams and bolts", true},
     {0xC5DF9CC943476289ull, "multicannon rounds", true},
     {0xC49F999F7D3C801Dull, "shield strike", true},
@@ -221,14 +221,14 @@ constexpr WithheldFamily kWithheldPs[] = {
     {0x2519C9050946D545ull, "light cones", false, true},
 };
 constexpr WithheldFamily kWithheldVs[] = {
-    {0x72BDD292154158ADull, "body surface", true, false, true},
+    {0xE409CC47AB266661ull, "body surface", true, false, true},
     {0x26FC402B1274EE7Bull, "planetary pipeline", true, false, true},
     {0x9FFA5D5E79F04873ull, "planetary 2", true, false, true},
     {0x3530A6FD15EDE145ull, "planetary 3", true, false, true},
     {0x71DD9863DCFC0986ull, "planet surface vs", true, false, true},
-    {0xACE405F428C17EF6ull, "terrain patch", true, false, true},
+    {0xC57D51F9B5CAC21Full, "terrain patch", true, false, true},
     {0x19F70CE80DA3242Bull, "body sphere", true, false, true},
-    {0xC7FA0C0F5DD49180ull, "beside the bodies", true, false, true},
+    {0x922068CF3AB866A7ull, "beside the bodies", true, false, true},
     {0x8BD7C37ABCEE7E45ull, "sun", true, false, true},
     {0x1F3AD1584D7FA3C8ull, "sun arcs", true, false, true},
 };
@@ -663,7 +663,7 @@ constexpr uint64_t kLightTestShaders[] = {0x2519C9050946D545ull, 0x92FF8499ED345
                                           0x098C0764D28FC42Cull, 0x84965D3C050FB01Bull, 0x06332CA168B6DA63ull, 0x87EF79B19297B8C4ull, 0xFCFAD73924BF45B9ull, 0x057F8E2778A5AAEDull,
                                           0x7AA0441EE0E88667ull, 0x1AE6AB9A94C0456Eull, 0x66B08F89E4926C01ull, 0xAFED1D4B087E18A9ull, 0xB2DE0A41A4C2B4F5ull, 0x067CBE05E7EF7F32ull,
                                           0xAD050E528C0E8B17ull, 0x0A80DFD89B15A05Bull, 0xCC4E0188DB8E7300ull, 0xCCDB2A91490F8755ull, 0x68ABCB9FEF6CA66Cull, 0x2C3CB8F06C1CA6BCull,
-                                          0xDB899F4BD577F2E5ull, 0x0146ABCC53240479ull, 0x25D5F73A4616093Bull, kLightTestAllLights};
+                                          0xDB899F4BD577F2E5ull, 0x72B92CF7CB0182D0ull, 0x25D5F73A4616093Bull, kLightTestAllLights};
 constexpr uint32_t kLightTestSteps = static_cast<uint32_t>(sizeof(kLightTestShaders) / sizeof(kLightTestShaders[0])) + 1;
 inline uint32_t lightTestNext(uint32_t step) noexcept { return (step + 1) % kLightTestSteps; }
 inline uint64_t lightTestShaderAt(uint32_t step) noexcept { return step == 0 || step >= kLightTestSteps ? 0ull : kLightTestShaders[step - 1]; }
@@ -691,7 +691,7 @@ constexpr float kBakeRoomCutM = 50.0f;
 // The people: an NPC, the commander's own arms and suit. Their draws do not pass the store (Flight 23: "NPCs were left" by the look), so in the bake's frames they are left out by vertex
 // shader, the skinned families engine_velocity_families.h names (the NPC's rigid body 8B58 and its skin 7B0D, 114A, D99A, 61AE, the hair A6A3, the suit 01DA) and the hair's depth-only
 // prepass, 3186 with 4EBA (flat_projection_recipes.h). Not drawn, what is behind them is captured. A family not named here is cut at kBakeRoomCutM, as a hole.
-constexpr uint64_t kBakeHairPrepassVs = 0x318693134643131Aull;
+constexpr uint64_t kBakeHairPrepassVs = 0x432C0E037063CB72ull;
 inline bool bakePeopleVs(uint64_t vs) noexcept {
     if (vs == 0) return false;
     if (vs == kBakeHairPrepassVs) return true;

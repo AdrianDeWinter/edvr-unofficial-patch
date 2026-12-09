@@ -5748,7 +5748,7 @@ def self_test_gpu_work_span():
 # named and the layer did not take (the layer not armed for a frame, the world-screen gate holding the 2D screen) is also left in the scene and
 # shows with its family, beside the reasons the layer's `left in the game's frame` line already gives. A log with the layer's 30 s lines and no
 # composites line is a build from before this census, or a census that never ran: that is what the zeros are for.
-# One pair is neither taken nor a defect: the engine's NULL-OUTPUT QUAD (vs B018D143700AB803 / ps 258B95AC99520C1F), which samples a leftover interface
+# One pair is neither taken nor a defect: the engine's NULL-OUTPUT QUAD (vs 96E5335E27592314 / ps 258B95AC99520C1F), which samples a leftover interface
 # surface and writes nothing (docs/ui-layer-2026-09-23.md, 2026-10-01, "the composite the 15:09 flight left in the scene"). The census keeps it out of the
 # count of composites left and says it in a clause of its own at the end of <detail>: `vs <16 hex> ps <16 hex> (<name>, kept in the scene by design) <n>
 # draws, <rate> a frame`, after `none: ...` when nothing else is left. Builds before that (13c62cd6 to 069ebee4) counted it as a composite no family names,
@@ -5769,7 +5769,7 @@ UICOMP_KEPT_WHY = {
 }
 # The pairs the DLL keeps (src/d3d11/ui_scene_composites.h kUiSceneKeptPairs; the self-test holds this table to that one). A log from a build between 13c62cd6 and
 # 069ebee4 has no kept clause and counts the pair as a composite left with no family: read as kept, with a note, so such a log does not STOP on a no-op.
-UICOMP_KEPT_PAIRS = {("B018D143700AB803", "258B95AC99520C1F"): "null-output quad"}
+UICOMP_KEPT_PAIRS = {("96E5335E27592314", "258B95AC99520C1F"): "null-output quad"}
 UICOMP_NONE = "none: every interface composite drawn into an eye went into the layer"
 UICOMP_IDLE = "no draw into an eye sampled an interface surface in this window"
 UICOMP_NO_FAMILY = "no family"
@@ -24022,7 +24022,7 @@ def self_test_health():
 
         # ---- F158 (measure only): the local body's draws over the first 30 s on foot, written once when the window ends ----
         P158 = "body draws at spawn (F158)"
-        PACK_VS, PACK_PS = 0x7B0DC42D383F694C, 0x0DF03E64DF9DBEF1
+        PACK_VS, PACK_PS = 0x7B0DC42D383F694C, 0x634A942BBE49F2BD
 
         def hd158(win=1, opened="native on foot beginning", ran=30003, ended="the clock", switch=7100, listed=5, odraws=0, oids=0, plus="", ign=0):
             pack = R158("first drawn at %u ms", switch) if switch is not None else R158("not drawn in the window")
@@ -28195,12 +28195,12 @@ def self_test_ui_composites():
     # The kept pair: a loading screen with only the null-output quad (0 left of 16182, the quad in its own clause), and a defect with the quad beside it.
     k = ws[9]
     if (k["ts"], k["left"], k["seen"], k["rate"], k["state"], k["pairs"], k["past"]) != ("16:05:00.001", 0, 16182, 0.0, "none", [], None) or k["kept"] != [
-            {"vs": "B018D143700AB803", "ps": "258B95AC99520C1F", "name": "null-output quad", "n": 5394, "rate": 2.0}]:
+            {"vs": "96E5335E27592314", "ps": "258B95AC99520C1F", "name": "null-output quad", "n": 5394, "rate": 2.0}]:
         fail("the kept-only window reads as %r" % k)
     b = ws[10]
     if (b["left"], b["seen"], b["state"], b["past"]) != (56320, 66560, "left", None) or b["pairs"] != [
             {"vs": "1989E6D3B405FDE0", "ps": "EAB8A1C95A13FFBE", "family": "no family", "rate": 22.0}] or b["kept"] != [
-            {"vs": "B018D143700AB803", "ps": "258B95AC99520C1F", "name": "null-output quad", "n": 5120, "rate": 2.0}]:
+            {"vs": "96E5335E27592314", "ps": "258B95AC99520C1F", "name": "null-output quad", "n": 5120, "rate": 2.0}]:
         fail("the window with a pair left and the kept pair beside it reads as %r / %r" % (b["pairs"], b["kept"]))
     # The table of kept pairs here is the DLL's (src/d3d11/ui_scene_composites.h kUiSceneKeptPairs): the same pairs, the same names.
     try:
@@ -28265,33 +28265,33 @@ def self_test_ui_composites():
     # STOP and never a NAMED/UNCLAIMED finding. The 15:09 flight as the DLL now writes it.
     loading, mixed = "16:05:00.001", "16:05:30.001"
     out = verdict("a loading screen with the kept pair", pick(layer1, cockpit, loading), 0, "PASS",
-                  "PASS (KEPT) vs B018D143700AB803 ps 258B95AC99520C1F (null-output quad): kept in the scene by design in 1 of 2 counted window(s), up to 2.00 draws a frame (5394 draws in all)",
+                  "PASS (KEPT) vs 96E5335E27592314 ps 258B95AC99520C1F (null-output quad): kept in the scene by design in 1 of 2 counted window(s), up to 2.00 draws a frame (5394 draws in all)",
                   "writes zero and reads nothing", "so the layer never takes it",
                   "PASS (TAKEN) every interface composite drawn into an eye went into the layer: 72228 composite draws in 2 window(s), none left in the scene (5394 more draws are the kept pair's, above, and are not interface)",
-                  "0 of 16182 composite draws (0.00 a frame) in 2697 frames (2697 live)  none; B018D143700AB803/258B95AC99520C1F (null-output quad, kept by design) 5394 draws, 2.00")
+                  "0 of 16182 composite draws (0.00 a frame) in 2697 frames (2697 live)  none; 96E5335E27592314/258B95AC99520C1F (null-output quad, kept by design) 5394 draws, 2.00")
     if "UNCLAIMED" in out or "NAMED" in out:
         fail("the kept pair is read as a finding:\n%s" % out)
     # ...and a real defect beside it is still a STOP: the kept pair hides nothing.
     verdict("the defect with the kept pair beside it", pick(layer1, mixed), 1, "STOP", "STOP (UNCLAIMED) vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE: left in the scene in 1 of 1 counted window(s), up to 22.00 draws a frame",
-            "PASS (KEPT) vs B018D143700AB803 ps 258B95AC99520C1F (null-output quad)")
+            "PASS (KEPT) vs 96E5335E27592314 ps 258B95AC99520C1F (null-output quad)")
     # Nothing but the kept pair drawn: the zero does not show a composite taken (a WARN, as an idle window is).
     only_kept_text = pick(layer1, loading).replace("0 of 16182 composite draws", "0 of 5394 composite draws")
     verdict("only the kept pair drawn", only_kept_text, 0, "WARN", "WARN (TAKEN) no composite was drawn into an eye in any counted window but the kept pair's (5394 draws, above)")
     # A build between 13c62cd6 and 069ebee4 has no kept clause: it counted the quad as a composite left with no family (the 15:10:50 window of the 15:09 flight, verbatim).
-    legacy_line = "[15:10:50.165] ui quality: composites left in the scene: 5394 of 16182 composite draws (2.00 a frame) in 2697 frames (2697 live) -- vs B018D143700AB803 ps 258B95AC99520C1F (no family) 2.00 a frame."
+    legacy_line = "[15:10:50.165] ui quality: composites left in the scene: 5394 of 16182 composite draws (2.00 a frame) in 2697 frames (2697 live) -- vs 96E5335E27592314 ps 258B95AC99520C1F (no family) 2.00 a frame."
     legacy = version + "\n" + legacy_line + "\n"
-    out = verdict("an older build's line", legacy, 0, "PASS", "PASS (KEPT) vs B018D143700AB803 ps 258B95AC99520C1F (null-output quad): kept in the scene by design in 1 of 1 counted window(s)",
+    out = verdict("an older build's line", legacy, 0, "PASS", "PASS (KEPT) vs 96E5335E27592314 ps 258B95AC99520C1F (null-output quad): kept in the scene by design in 1 of 1 counted window(s)",
                   "(5394 draws in all)", "read here as kept", "PASS (TAKEN) every interface composite drawn into an eye went into the layer: 10788 composite draws in 1 window(s)")
     if "UNCLAIMED" in out:
         fail("an older build's null-output quad is still read as unclaimed:\n%s" % out)
     # ...but only that exact pair: one bit off, or with a family named, it is what it always was.
-    verdict("an older line, one bit off", version + "\n" + legacy_line.replace("B018D143700AB803", "B018D143700AB802") + "\n", 1, "STOP", "STOP (UNCLAIMED) vs B018D143700AB802 ps 258B95AC99520C1F")
-    verdict("an older line, ps one bit off", version + "\n" + legacy_line.replace("258B95AC99520C1F", "258B95AC99520C1E") + "\n", 1, "STOP", "STOP (UNCLAIMED) vs B018D143700AB803 ps 258B95AC99520C1E")
-    verdict("an older line, a family named", version + "\n" + legacy_line.replace("(no family)", "(interface composite, not taken)") + "\n", 0, "WARN", "WARN (NAMED) vs B018D143700AB803 ps 258B95AC99520C1F (interface composite)")
+    verdict("an older line, one bit off", version + "\n" + legacy_line.replace("96E5335E27592314", "B018D143700AB802") + "\n", 1, "STOP", "STOP (UNCLAIMED) vs B018D143700AB802 ps 258B95AC99520C1F")
+    verdict("an older line, ps one bit off", version + "\n" + legacy_line.replace("258B95AC99520C1F", "258B95AC99520C1E") + "\n", 1, "STOP", "STOP (UNCLAIMED) vs 96E5335E27592314 ps 258B95AC99520C1E")
+    verdict("an older line, a family named", version + "\n" + legacy_line.replace("(no family)", "(interface composite, not taken)") + "\n", 0, "WARN", "WARN (NAMED) vs 96E5335E27592314 ps 258B95AC99520C1F (interface composite)")
     # Beside another pair an older line's kept draws are the rate over the frames, and the other pair is still said.
     mixed_legacy = version + "\n" + ("[15:10:50.165] ui quality: composites left in the scene: 61440 of 66560 composite draws (24.00 a frame) in 2560 frames (2560 live) -- "
-                                     "vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE (no family) 22.00 a frame; vs B018D143700AB803 ps 258B95AC99520C1F (no family) 2.00 a frame.") + "\n"
-    verdict("an older line beside a defect", mixed_legacy, 1, "STOP", "STOP (UNCLAIMED) vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE", "PASS (KEPT) vs B018D143700AB803 ps 258B95AC99520C1F (null-output quad)", "(5120 draws in all)")
+                                     "vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE (no family) 22.00 a frame; vs 96E5335E27592314 ps 258B95AC99520C1F (no family) 2.00 a frame.") + "\n"
+    verdict("an older line beside a defect", mixed_legacy, 1, "STOP", "STOP (UNCLAIMED) vs 1989E6D3B405FDE0 ps EAB8A1C95A13FFBE", "PASS (KEPT) vs 96E5335E27592314 ps 258B95AC99520C1F (null-output quad)", "(5120 draws in all)")
     # The layer's own 30 s lines and no census line: a build before it, or a census that never ran. Exit 3 and a STOP line that says so.
     verdict("no census line", pick(layer1, layer2), 3, "STOP", "STOP (INSTRUMENT) the layer printed 2 30 s line(s) and not one `composites left in the scene` line")
     # No ui quality line at all: the key was off.

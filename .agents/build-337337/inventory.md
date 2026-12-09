@@ -45,3 +45,22 @@ on-foot and SRV re-derivation.
 - Object record writer probe: outer rig +0x20/+0x50/+0x180/+0x1B8/+0x1C0 not re-verified.
 - `verify_data.py` not ported (vtable slot and name-table checks).
 - `all_functions.csv` (16 MB) moved to `analysis\build_337337_all_functions.csv`, not committed.
+
+## b1 row shift and game shader hash remap (branch fix/retarget/337337-b1-row-shift, stacked on the retarget)
+
+The game's per-frame b1 lost one row in old 211..221 (issue #387; EDPE f3a4fd30 found the same layout): rows >= 222 are
+N-1, the buffer is 335 rows / 5360 bytes. Done:
+- src: every read of a game b1 row >= 222 (resolve shaders' EN/EB/SEN/SEB camera reads, screen motion's src/old/eye
+  copies, C++ row/offset/size constants, scene-buffer size gates 5376 -> 5360, float 932 -> 928 and 1100 -> 1096, the
+  90 slot-1 ForwardColumns recipes 270 -> 269, DXBC operand matchers, the transcriptions of game shaders). The frame
+  stamp ED-UP writes into its own copies stays at row 276; engine_velocity.cpp's source-free cell now spans the camera
+  rows to the stamp (kCellBytes) so the stamp still lands at 276.
+- Hashes: shader_remap.cpp (forward: 334925 bytecode -> 337337 form and hash; --reverse for a 337337 dump) over every
+  captured fixture -> shader_fixture_table.txt; shader_map.txt (48 pairs: 43 fixtures + 5 captured on #387) applied
+  with shader_apply_map.py to src/ and tools/ (held files and lines naming 334925 left), and the 43 fixtures replaced
+  by their 337337 forms. Proof: the transform reproduces #387's 29A981F1 and 72B92CF7, an independent transformer
+  agreed on 8 shaders byte for byte, and all 43 round-trip.
+- Rigs: fixtures moved to the 337337 layout; captured draw fixtures (orbit, orbital width) converted by moving rows
+  >= 222 down (old 221 dropped; no rig reads it).
+Open: hashes ED-UP names without a capture (a 337337 shader dump + shader_remap --reverse finishes them); native on foot
+and the SRV radar stay held (they still read the 334925 rows and hashes, and stand down on identity).

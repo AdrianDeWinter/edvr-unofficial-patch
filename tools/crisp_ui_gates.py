@@ -74,7 +74,7 @@ KNOWN = {
     '68842760565CC3BA': 'SMAA edges? (R8G8 out)',
     '03D186CE0EC031E3': 'SMAA weights? (160x560 area + 64x16 search)',
     '98E6F9986FDC9A53': 'SMAA blend? (two colour reads)',
-    'A888D51024D9798E': 'FSS colour/prepass family (build-332753.md)',
+    'F8B8F9BD03EE64A5': 'FSS colour/prepass family (build-332753.md)',
 }
 DIRECT = ('B7790CBFC6554097', '5DA53D8B0133341E')
 
@@ -672,7 +672,7 @@ def self_test():
     themselves are not asserted here; the PARSE is, because that is the half
     that fails silently."""
     old = ('[12:00:00.000] DC 0 #1 X n=360 i=1 r=@1 d=@2 c=@3 s=@4,-,-,- '
-           'vh=A888D51024D9798E ds=02wA st=14 bm=F pr=- q=804')
+           'vh=F8B8F9BD03EE64A5 ds=02wA st=14 bm=F pr=- q=804')
     # ...with ia=/ib= (2026-09-08), the draw's own arguments and its index
     # buffer, on the IA tail: two more pairs to parse past.
     new = ('[12:00:00.000] DC 0 #2 X n=360 i=1 r=@1 d=@2 c=@3 s=@4,-,-,- '

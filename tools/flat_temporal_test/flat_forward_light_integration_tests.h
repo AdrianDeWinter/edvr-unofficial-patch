@@ -31,8 +31,8 @@ inline unsigned run() {
         if(n==0)bad.owner=9;if(n==1)bad.originalVs=9;if(n==2)bad.originalPs=9;if(n==3)bad.shadowVs=9;if(n==4)bad.shadowPs=9;
         if(n==5)bad.actualVs=9;if(n==6)bad.actualPs=9;if(n==7)bad.currentVsGeneration=9;if(n==8)bad.currentPsGeneration=9;if(n==9)bad.context=0;
         expect(!cloneReceipt(bad),"wrong-context/stale/mixed-stage clone receipt refuses");}
-    expect(typedRole(0xEB5234DB6ADB491Dull,0xB7D50283329322C3ull)==Role::Origin&&
-        typedRole(0xEB5234DB6ADB491Dull,0xBAD)==Role::Unknown,"exact observed colour-only pool PS certified; other family PS unknown");
+    expect(typedRole(0x2778CA603B194DB9ull,0xD6EF0CB9E2044EFFull)==Role::Origin&&
+        typedRole(0x2778CA603B194DB9ull,0xBAD)==Role::Unknown,"exact observed colour-only pool PS certified; other family PS unknown");
     Authority authority{900,4,2,3,5,true};
     expect(authority.affected(900,2)&&authority.affected(900,3)&&authority.affected(900,0),"post-donation raw/linear/unknown mutation revokes");
     expect(!authority.affected(901,2)&&!authority.affected(900,4)&&!authority.affected(900,99),"new frame/H accumulation/unrelated MRT preserve authority");

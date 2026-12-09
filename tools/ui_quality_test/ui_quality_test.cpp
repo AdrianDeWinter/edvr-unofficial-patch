@@ -1444,14 +1444,14 @@ void testFlatLayerRules() {
     // the frame's phase -- and flatUiFamilyOf names kHoloGeneric for it alone. The radar's pairs (no camera rows on any draw; the 2026-10-09 13:51 loading screen's ghost was one
     // pair of a hologram taken and the rest left) are not named, so they are never asked and stay in the scene. Before 2026-11-20 no hologram was taken.
     {
-        static const uint64_t kSphereVs = 0x5559BD94B6852E83ull, kSpherePsA = 0xEA02FAC2BD6C643Cull, kSpherePsB = 0xE95634B0F61D218Full;
+        static const uint64_t kSphereVs = 0x5559BD94B6852E83ull, kSpherePsA = 0xF98A4172A82672DDull, kSpherePsB = 0xE6E29EE4A860F7BEull;
         check(flatUiLayerTakesFamily(UiLayerFamily::kHoloGeneric), "flat layer: the hologram family is asked for (flatUiFamilyOf names it for the target sphere alone)");
         check(flatUiFamilyOf(kSphereVs, kSpherePsA) == UiLayerFamily::kHoloGeneric && flatUiFamilyOf(kSphereVs, kSpherePsB) == UiLayerFamily::kHoloGeneric &&
                   flatUiLayerTakesFamily(flatUiFamilyOf(kSphereVs, kSpherePsA)) && flatUiLayerTakesFamily(flatUiFamilyOf(kSphereVs, kSpherePsB)),
               "flat layer: both target-sphere pairs (EA02FAC2, E95634B0 with VS 5559BD94) are named and taken");
-        check(flatUiFamilyOf(kSphereVs, 0x0146ABCC53240479ull) == UiLayerFamily::kNone && flatUiFamilyOf(kSphereVs, 0x1ull) == UiLayerFamily::kNone,
+        check(flatUiFamilyOf(kSphereVs, 0x72B92CF7CB0182D0ull) == UiLayerFamily::kNone && flatUiFamilyOf(kSphereVs, 0x1ull) == UiLayerFamily::kNone,
               "flat layer: the sphere VS with the frosted base or any other pixel shader is not named (the remap's two exact programs only)");
-        static const uint64_t kHoloVs[] = {0x94D5C556DFD6D705ull, 0xDF3503CD07F9B10Cull, 0x9B34C331902DC1EDull, 0x9611A454527F7FEBull};
+        static const uint64_t kHoloVs[] = {0x65A104DD004F56B8ull, 0xDF3503CD07F9B10Cull, 0x9B34C331902DC1EDull, 0x9611A454527F7FEBull};
         static const uint64_t kHoloPs[] = {0x912477AEF6958379ull, 0x76BF170A625F18E3ull, 0x9FDA9FAB05B654BDull, 0x5270C41523EAF95Aull};
         bool anyTaken = false, anyNamed = false;
         for (int i = 0; i < 4; ++i) {
@@ -2380,7 +2380,7 @@ void testFamilyRule() {
         check(uiLayerFamilyFor(f, &why) == UiLayerFamily::kHoloGeneric && why == UiFamilyWhy::kDirect, what);
     }
     f.vs = kHoloTargetSphere;
-    for (uint64_t ps : {0xEA02FAC2BD6C643Cull, 0xE95634B0F61D218Full}) {
+    for (uint64_t ps : {0xF98A4172A82672DDull, 0xE6E29EE4A860F7BEull}) {
         f.ps = ps;
         check(uiLayerFamilyFor(f, &why) == UiLayerFamily::kHoloGeneric && why == UiFamilyWhy::kDirect,
               "exact model composite pair is considered for depth-address remap");
@@ -2553,7 +2553,7 @@ void testSupercruiseLines() {
     UiFamilyFacts f;
     f.targetKind = 1;  // the lit HDR eye target
     UiFamilyWhy why = UiFamilyWhy::kOther;
-    check(kUiVsOrbitLines == 0xC7FA0C0F5DD49180ull && kUiPsOrbitLines == 0x6EEF165A350DA30Full &&
+    check(kUiVsOrbitLines == 0x922068CF3AB866A7ull && kUiPsOrbitLines == 0x6EEF165A350DA30Full &&
               kUiVsSupercruiseBars == 0xA47A3315FFF5E2E4ull && kUiPsSupercruiseBars == 0x869FFF43E875906Eull,
           "SC1a: the pairs are the disassembled ones (vs C7FA0C0F.. / ps 6EEF165A.., vs A47A3315.. / ps 869FFF43..)");
     f.vs = kUiVsOrbitLines;
@@ -3379,7 +3379,7 @@ void testSupercruiseLines() {
                   ui.find("vScreenPSSetShaderResourcesRaw(ctx, 0, 1, &srv0);") != std::string::npos && ui.find("D3D11_ASYNC_GETDATA_DONOTFLUSH") != std::string::npos &&
                   ui.find("noteUnavailable(\"the occlusion query\")") != std::string::npos && ui.find("GetData(", ui.find("GetData(") + 1) == std::string::npos,
               "GP19: the swap is through the raw setter, a failed creation leaves the game's shader, the probe puts topology, shaders and t0 back after a fault and never waits on its query");
-        check(edvr::mapui::isPanelVs(0xC4B4B334B26E81A9ull) && !edvr::mapui::isPanelVs(0xB10B032BDFD46700ull) && edvr::mapui::isPanelVs(0x5DAD41AA66757CE3ull) && !edvr::mapui::isPanelVs(edvr::mapui::kVsArrow) &&
+        check(edvr::mapui::isPanelVs(0xB232077D472397FDull) && !edvr::mapui::isPanelVs(0xB10B032BDFD46700ull) && edvr::mapui::isPanelVs(0x5DAD41AA66757CE3ull) && !edvr::mapui::isPanelVs(edvr::mapui::kVsArrow) &&
                   edvr::mapui::panelIndex(0x5DAD41AA66757CE3ull) == 1 && edvr::mapui::panelIndex(0xB10B032BDFD46700ull) == -1 && edvr::mapui::panelIndex(edvr::mapui::kVsArrow) == -1,
               "GP20: the shell meshes (C4B4B3) and the movie (5DAD41) are the mask's; the hover halo's shader (B10B03) and the arrow's are not");
         const D3D11_BLEND_DESC maskBlend = edvr::mapui::maskBlendDesc(), probeBlend = edvr::mapui::probeBlendDesc();

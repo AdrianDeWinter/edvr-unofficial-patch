@@ -1330,7 +1330,7 @@ inline FlatMonoFrame flatRuntimeObserve(FlatRuntimePrefix& p, const FlatRuntimeD
             // family) draws into the scene HDR/depth with its own qualified
             // second projection -- same position and orientation, narrower
             // FOV, near 0.0675 versus 0.025; its b0[4..7] transposes its own
-            // b1[270..273]. A differing weapon projection neither sets nor
+            // b1[269..272]. A differing weapon projection neither sets nor
             // vetoes the scene camera; its pixels fail strict depth ownership
             // at resolve and fall back to current colour. This exact pair may
             // set H's scene camera only when an earlier supported pool source

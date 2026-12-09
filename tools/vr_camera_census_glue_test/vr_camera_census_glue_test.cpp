@@ -409,7 +409,7 @@ void refresh(Model& m, View& v, uint32_t caller, bool toneNow, bool inject = fal
     ++g_hot.calls;
 }
 
-// ---- a WARP device and a scene constant buffer of 336 float4s, rows 270..273 being the eye camera's rows ----
+// ---- a WARP device and a scene constant buffer of 335 float4s (build 337337), rows 269..272 being the eye camera's rows ----
 struct Gpu {
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> context;
@@ -421,10 +421,10 @@ struct Gpu {
         if (!create) return;
         D3D_FEATURE_LEVEL level{};
         if (FAILED(create(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &device, &level, &context))) return;
-        cpu.resize(336 * 4);
+        cpu.resize(335 * 4);
         for (size_t i = 0; i < cpu.size(); ++i) cpu[i] = 100.0f + static_cast<float>(i) * 0.25f;
         D3D11_BUFFER_DESC bd{};
-        bd.ByteWidth = 336 * 16;
+        bd.ByteWidth = 335 * 16;
         bd.Usage = D3D11_USAGE_DEFAULT;
         bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
         D3D11_SUBRESOURCE_DATA init{cpu.data(), 0, 0};
@@ -438,12 +438,12 @@ struct Gpu {
         if (FAILED(device->CreateBuffer(&tinyDesc, &init2, &tiny))) return;
         ok = true;
     }
-    // The eye camera's rows into rows 270..273, composed by the DECOMPILE-CITED composer (FUN_140596990's model), not by the
+    // The eye camera's rows into rows 269..272, composed by the DECOMPILE-CITED composer (FUN_140596990's model), not by the
     // census's own function: the census recomputes the same rows from the camera it saw, and the two must agree.
     void setEyeRows(Model& eye) {
         float rows[16];
         c2derive::composeSceneCb(eye.cam, rows);
-        std::memcpy(&cpu[270 * 4], rows, sizeof(rows));
+        std::memcpy(&cpu[269 * 4], rows, sizeof(rows));
         context->UpdateSubresource(scene.Get(), 0, nullptr, cpu.data(), 0, 0);
     }
     void bindScene() { ID3D11Buffer* b = scene.Get(); context->VSSetConstantBuffers(1, 1, &b); }
@@ -593,7 +593,7 @@ WindowSums sumWindows(const std::string& log) {
 // Two episodes through the real glue, with the key on and the WARP device behind the join's readbacks:
 //   - the KEY-ON episode, aboard (the journal says not on foot, GuiFocus 0): frame 31 records ALL its calls (the first-three rule would record none of an aboard frame), and at its
 //     draws the join finds the screen's depth and each eye's: signatures per (depth, vertex shader, pixel shader), the depth write read from the bound state, the b1 size, and the
-//     rows 270..273 read back for the first signature of each depth and matched to the calls that composed them; the temporal pass's rows (stubbed) are matched to the calls' view axes;
+//     rows 269..272 read back for the first signature of each depth and matched to the calls that composed them; the temporal pass's rows (stubbed) are matched to the calls' view axes;
 //   - an episode armed by the journal flipping to on foot (frame 41, sampled at 71) while a GuiFocus change and a naming flip arrive after it (both counted and skipped), sampled
 //     with the naming held and the screen's depth drawn into.
 // And the contract around them: the per-draw hook is null except in a sampled frame, a depth view is resolved once a frame, nothing allocates (the observer's halves, the join's
@@ -728,10 +728,10 @@ int runEpisodes(Gpu& gpu) {
         // The join of episode 3: four signatures in the order their first draws came (the shadow map's draws joined nothing).
         const std::string s1 = lineWith(log, "vr camera census: join ep=3 sig=1 "), s2 = lineWith(log, "vr camera census: join ep=3 sig=2 "),
                           s3 = lineWith(log, "vr camera census: join ep=3 sig=3 "), s4 = lineWith(log, "vr camera census: join ep=3 sig=4 ");
-        check(has(s1, "depth=eye eye=0 size=2620x2533 draw=21 draws=30 vs=0xA1 ps=0xB1 dw=yes b1=" + b1 + " first=0 bytes=5376 rows=read match=7,9") &&
-                  has(s2, "depth=eye eye=0 size=2620x2533 draw=51 draws=5 vs=0xC1 ps=0xB1 dw=no b1=" + b1 + " first=0 bytes=5376 rows=- why=skip") &&
-                  has(s3, "depth=eye eye=1 size=2620x2533 draw=56 draws=30 vs=0xA1 ps=0xB1 dw=yes b1=" + b1 + " first=0 bytes=5376 rows=read match=8,10") &&
-                  has(s4, "depth=screen eye=- size=5040x2835 draw=86 draws=10 vs=0xD1 ps=0xE1 dw=yes b1=" + b1 + " first=0 bytes=5376 rows=read match=3,4,5,6"),
+        check(has(s1, "depth=eye eye=0 size=2620x2533 draw=21 draws=30 vs=0xA1 ps=0xB1 dw=yes b1=" + b1 + " first=0 bytes=5360 rows=read match=7,9") &&
+                  has(s2, "depth=eye eye=0 size=2620x2533 draw=51 draws=5 vs=0xC1 ps=0xB1 dw=no b1=" + b1 + " first=0 bytes=5360 rows=- why=skip") &&
+                  has(s3, "depth=eye eye=1 size=2620x2533 draw=56 draws=30 vs=0xA1 ps=0xB1 dw=yes b1=" + b1 + " first=0 bytes=5360 rows=read match=8,10") &&
+                  has(s4, "depth=screen eye=- size=5040x2835 draw=86 draws=10 vs=0xD1 ps=0xE1 dw=yes b1=" + b1 + " first=0 bytes=5360 rows=read match=3,4,5,6"),
               "EPISODE 3's join: the left eye's depth (draws 21-50, writes depth, rows matched to the left eye's kind-5 calls 7 and 9), a second shader pair into it (5 draws, no depth "
               "write, no readback), the right eye's (matched to 8 and 10) and the screen's depth (matched to the world camera's four calls): the rows were read from the GPU and equal what "
               "each camera's calls composed");
@@ -910,7 +910,7 @@ int run() {
     gpu.unbind();
     for (int f = 5; f <= 7; ++f) frame(f);
     frame(8);         // the first frame with a phase: sampled, and its eye draws find no b1 bound
-    gpu.bindTiny();   // frame 9: a b1 too small to hold rows 270..273
+    gpu.bindTiny();   // frame 9: a b1 too small to hold rows 269..272
     frame(9);
     gpu.bindScene();  // frames 10 and 11: the real scene buffer; frame 12 is past the eight-draw budget
     for (int f = 10; f <= 12; ++f) frame(f);
@@ -1104,7 +1104,7 @@ int run() {
                 const std::string l = lineWith(log, key);
                 const char* why = f == 8 ? "why=no-b1" : f == 9 ? "why=b1-too-small" : nullptr;
                 if (why) lines = lines && has(l, why) && has(l, "rows=- meas=-");
-                else lines = lines && has(l, "bytes=5376") && has(l, " first=0 ") && has(l, " meas=(") && !has(l, "why=");
+                else lines = lines && has(l, "bytes=5360") && has(l, " first=0 ") && has(l, " meas=(") && !has(l, "why=");
             }
         }
         check(lines, "frames 8-11, both eyes, and only those, each line carrying its frame's phase: an unbound b1, a too-small b1 (named), then two frames of real rows and a measure");

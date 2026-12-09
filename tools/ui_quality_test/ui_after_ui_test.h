@@ -6,7 +6,7 @@
 // The defect: docked, with the station services menu open, the cockpit HUD
 // showed over the menu panel; with the game's own menu over it, the station
 // menu showed through. Both were one draw left in the game's frame, under the
-// layer: the frosted base (vs C4B4B334B26E81A9, n=360) the game draws right
+// layer: the frosted base (vs B232077D472397FD, n=360) the game draws right
 // before the panel's content. In stock it is drawn after the tonemap and hides
 // the HUD; the crisp re-issue had moved the HUD into the layer, so the layer
 // held HUD, then panel content, and the base sat below both. The after-the-UI
@@ -100,13 +100,13 @@ inline int eyeOf(int r) {
 }
 
 // The hashes the census names.
-constexpr uint64_t kFrostVs = 0xC4B4B334B26E81A9ull, kFrostPs = 0x0146ABCC53240479ull;
+constexpr uint64_t kFrostVs = 0xB232077D472397FDull, kFrostPs = 0x72B92CF7CB0182D0ull;
 constexpr uint64_t kPanelPsTinted = 0x015EF9349EC097E8ull, kPanelPsEsc = 0x9107E72CB016CC02ull;
 constexpr uint64_t kWashPs = 0x8ADB2A81A45E8A4Bull;
 constexpr uint64_t kToneVs = 0x2D78DC3FD2C0C543ull, kTonePs = 0x99C21CEB7A699821ull;
 constexpr uint64_t kPostVs = 0x20F383BBAC05C031ull, kPostPs = 0xDED8796049C7BB4Aull;
 constexpr uint64_t kHudPs = 0x8DEF46452FA459F5ull, kHoloPs = 0xA2965EC2931A39C8ull;
-constexpr uint64_t kSpherePs = 0xEA02FAC2BD6C643Cull;
+constexpr uint64_t kSpherePs = 0xF98A4172A82672DDull;
 constexpr uint64_t kQuadVs = 0x2CECEC3065EF0D4Aull, kQuadPs = 0xA4D03619D631B186ull;
 
 // One recorded draw, as the census line prints it (DC ... vh= ph= n= r= s= ds= st=

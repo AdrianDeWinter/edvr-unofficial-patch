@@ -501,7 +501,7 @@ struct State {
     bool refusalView = false, refusalViewRead = false;
     // advanced.flat_cpu_timing: the census's clocks. Read once a Present; cpuTimingRead makes the first read say its state in the log.
     bool cpuTimingRead = false;
-    // The camera term's translation precision (design doc section 104): row 275 is the render origin the camera term subtracts
+    // The camera term's translation precision (design doc section 104): row 274 is the render origin the camera term subtracts
     // frame to frame (cameraBefore, flat_mono_shader_source.h). One 5 s window over the non-reset frames handed to the resolver.
     struct CameraOriginWindow { uint64_t frames = 0, moved = 0; float maxAbs = 0, maxStep = 0, minStep = 0; float last[3] = {}; };
     CameraOriginWindow origin;
@@ -1029,7 +1029,7 @@ bool flatRuntimeMapOpenFrame() {
     const MapFocusWatch& w = mapFocusWatch();
     return flatUiMapFamiliesOpen(w.frameKnown, w.frameFocus);
 }
-// Row 275's size and its frame-to-frame step (design doc section 104). The float32 spacing at that size is the finest step the camera
+// Row 274's size and its frame-to-frame step (design doc section 104). The float32 spacing at that size is the finest step the camera
 // term can see: a walking step near it reaches the upscaler quantised.
 // The vehicle frame (vehicle_frame.h, vehicle_rig.cpp's cockpit rig root; FlatMonoResolveFrame::vehicleFrame), at both treatment sites. The gate asks the FLAT journal reader,
 // journalFlatOnFoot: the VR-side known-status helper goes through journalWatchActive(), which is false in the flat profile, so a gate on it never opened. The frame is taken only in a vehicle
@@ -2241,8 +2241,8 @@ constexpr LocalRows kLocalRowsA[] = {
 };
 constexpr LocalRows kLocalRowsB[] = {
     {false,0,4,8,"vs-b0-local-clip"},
-    {false,1,125,1,"vs-b1-local-origin"}, {false,1,275,1,"vs-b1-scene-origin"},
-    {false,1,277,3,"vs-b1-camera-axes"}, {false,2,0,2,"vs-b2-local-scale"},
+    {false,1,125,1,"vs-b1-local-origin"}, {false,1,274,1,"vs-b1-scene-origin"},
+    {false,1,276,3,"vs-b1-camera-axes"}, {false,2,0,2,"vs-b2-local-scale"},
     {true,1,90,1,"ps-b1-exposure"}, {true,1,126,1,"ps-b1-depth-scale"},
     {true,1,210,1,"ps-b1-viewport-scale"}, {true,2,0,3,"ps-b2-material-scale"}
 };
@@ -2291,7 +2291,7 @@ uint32_t captureCameraConflict(State& s, const FlatRuntimeDraw& draw) {
             attempt,names[i],present?"present":"unavailable",present?hex:"unavailable");
     }
     bool complete=actualMatches && namedPresent && s.projection && s.projectionContext;
-    const UINT slots[]={0,1},rows[]={4,270},counts[]={4,6};
+    const UINT slots[]={0,1},rows[]={4,269},counts[]={4,6};
     for(uint32_t i=0;i<2;++i){
         Ptr<ID3D11Buffer> buffer;UINT first=0,count=0;
         if(s.projectionContext)s.projectionContext->VSGetConstantBuffers1(slots[i],1,&buffer,&first,&count);
@@ -3011,7 +3011,7 @@ void recordProjectionReference(State& s, State::AuditOutcome& outcome,
     FlatProjectionOwnershipInput input{};
     uint32_t bytes=0;
     if(request.stage==FlatProjectionStage::Vertex && request.slot==1 &&
-       patch.byteOffset==270u*16u && patch.layout==FlatProjectionPatchLayout::ForwardColumns) {
+       patch.byteOffset==269u*16u && patch.layout==FlatProjectionPatchLayout::ForwardColumns) {
         input.layout=FlatProjectionOwnershipLayout::CanonicalVsB1;bytes=kFlatCameraBytes;
     } else if(request.stage==FlatProjectionStage::Vertex && patch.layout==FlatProjectionPatchLayout::ForwardDp4) {
         input.layout=FlatProjectionOwnershipLayout::ForwardDp4;bytes=64;
@@ -5188,7 +5188,7 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
             // creation-cache probes run once per manual F10 arm, never per draw.
             constexpr uint64_t unknownVs[]={0xA1B7CFCD0BE7493Eull,0xCE24A73943632F55ull,
                 0x41E245D488BFE83Eull,0xB12F7A618E1BDE98ull,0x203DF51758AADC4Dull,
-                0x98397963AAEC45D3ull,0xB75A6FF2CA9FA5D6ull,0x124D7F3F649138D4ull,
+                0xB38FE3C0DB06E947ull,0xB75A6FF2CA9FA5D6ull,0x124D7F3F649138D4ull,
                 0x5C1D8EF529324A22ull,0x820E5C131B99361Dull};
             constexpr uint64_t unknownPs[]={0x2DB678B6B558B604ull,0x1F64463B15189104ull,
                 0x6EF82262EB12A037ull,0x42AC0CACC9CDF72Bull,0xEEAAC839A9F09448ull,
@@ -5445,7 +5445,7 @@ void flatRuntimePresent(IDXGISwapChain* swap, uint64_t frame, HRESULT hr, UINT f
                     (unsigned long long)steady.counts[kFlatMonoRefusalStaleKept],(unsigned long long)steady.skinned,s.refusalView?"on":"off",
                     used?classes:"none",usedReasons?reasons:"none");
             }
-            // The camera term's translation precision (section 104): float32 spacing at row 275's size against its per-frame step.
+            // The camera term's translation precision (section 104): float32 spacing at row 274's size against its per-frame step.
             // A spacing near a walking step (a few centimetres a frame) quantises the motion the camera term hands the upscaler.
             if(s.origin.frames) {
                 const State::CameraOriginWindow& o=s.origin;
@@ -8805,8 +8805,8 @@ void FlatRuntimeDrawScope::takeFgHudless() {
 // The on-foot HUD replay: the three pairs of the on-foot HUD's composites (docs\xess-fg-artifacts-2026-11-28.md, A8).
 bool flatOnFootHudPair(uint64_t vs, uint64_t ps) {
     return (vs == 0xB10B032BDFD46700ull && ps == 0xDB899F4BD577F2E5ull) ||
-           (vs == 0xC4B4B334B26E81A9ull && ps == 0x0146ABCC53240479ull) ||
-           (vs == 0xA888D51024D9798Eull && ps == 0x015EF9349EC097E8ull);
+           (vs == 0xB232077D472397FDull && ps == 0x72B92CF7CB0182D0ull) ||
+           (vs == 0xF8B8F9BD03EE64A5ull && ps == 0x015EF9349EC097E8ull);
 }
 namespace {
 // The game's blend state with the alpha made coverage (ONE / INV_SRC_ALPHA) and every channel written; the game's depth-stencil
@@ -8916,7 +8916,7 @@ bool flatFgOnFootHudBegin(ID3D11DeviceContext* ctx, uint64_t vs) {
     vScreenOMSetBlendStateRaw(ctx, blendAt->second.Get(), r.factor, r.mask);
     vScreenOMSetDepthStencilStateRaw(ctx, depthAt->second.Get(), r.ref);
     r.active = true;
-    const char* name = vs == 0xB10B032BDFD46700ull ? "B10B032B/DB899F4B" : vs == 0xC4B4B334B26E81A9ull ? "C4B4B334/0146ABCC" : "A888D510/015EF934";
+    const char* name = vs == 0xB10B032BDFD46700ull ? "B10B032B/DB899F4B" : vs == 0xB232077D472397FDull ? "C4B4B334/0146ABCC" : "A888D510/015EF934";
     xessFgOnFootHudCount(XessFgOnFootHud::Replayed, name);
     return true;
 }

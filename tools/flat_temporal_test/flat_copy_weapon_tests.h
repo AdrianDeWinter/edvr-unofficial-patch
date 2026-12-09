@@ -42,7 +42,7 @@ using hdr_route_test::tok;
 
 // The model never reads these (the runtime's predicate names the weapon family; the model sees only the flags and the cameras). They
 // are the pairs the flights name, so a trace dump of a weapon frame reads like these streams.
-constexpr uint64_t kCohortVs = 0xAACFDCF2FB9AD809ull, kCohortPs = 0xCF534B32F491561Aull;
+constexpr uint64_t kCohortVs = 0xB2652AC486875E77ull, kCohortPs = 0xBE4D858CA791CEC9ull;
 constexpr uint64_t kGlowVs = 0x025B4B9FF54622EDull, kGlowPs = 0x46F92DC71BF8DFA5ull;
 constexpr uint64_t kLaserVs = 0x88DCF1164C640EC3ull, kLaserPs = 0x494506A63091DF8Cull;
 

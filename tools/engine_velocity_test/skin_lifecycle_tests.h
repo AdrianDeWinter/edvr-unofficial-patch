@@ -195,12 +195,12 @@ struct Fixture {
         for (int eye = 0; eye < 2; ++eye) {
             auto& r = rows[eye];
             std::fill(r.begin(), r.end(), 0.0f);
-            r[270 * 4 + 0] = 0.4f;
-            r[271 * 4 + 1] = 0.4f;
-            r[273 * 4 + 2] = 0.5f;
-            r[273 * 4 + 3] = 1.0f;
-            r[273 * 4 + 0] = eye ? 0.01f : 0.0f;   // the eyes' own offsets
-            std::memcpy(&r[275 * 4], state.pos, 12);
+            r[269 * 4 + 0] = 0.4f;
+            r[270 * 4 + 1] = 0.4f;
+            r[272 * 4 + 2] = 0.5f;
+            r[272 * 4 + 3] = 1.0f;
+            r[272 * 4 + 0] = eye ? 0.01f : 0.0f;   // the eyes' own offsets
+            std::memcpy(&r[274 * 4], state.pos, 12);
         }
     }
 

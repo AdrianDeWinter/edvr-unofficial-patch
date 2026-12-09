@@ -301,7 +301,7 @@ inline unsigned run() {
         w.see(w.writer());
         expect(w.donor(w.lighting()).role == Role::Witness && w.entry(w.gbuf)->writers == 1, "a writer after the write speaks for SRV0 again");
         Scene lo;   // the loadout order: a prepass binding the G-buffer, a clear of it, then the G-buffer fill
-        lo.see(lo.writer(nullptr, 0xF516BF0201303B87ull));
+        lo.see(lo.writer(nullptr, 0xA084ED9D2DBAC4CEull));
         lo.see(lo.writer(nullptr, 0x0123456789ABCDEFull, .5f));   // a second camera, drawn before the clear
         expect(!lo.donor(lo.lighting()) && lo.entry(lo.gbuf)->conflict == FlatWitnessConflict::Camera, "before the clear, two cameras: none");
         flatRuntimeWritten(*lo.p, lo.gbuf);

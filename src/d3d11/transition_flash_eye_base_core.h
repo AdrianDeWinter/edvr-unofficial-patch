@@ -82,13 +82,13 @@ inline ModeSwitchEdge classifyModeSwitchEdge(int32_t gameMode, bool unrefilled,
 }
 
 // ---------------------------------------------------------------------------
-// The scene constant buffer the render tap reads: 5376 bytes, cb1[275] (floats
-// [1100..1102]) the eye origin. On the bad frame it lands on the head pose
+// The scene constant buffer the render tap reads: 5360 bytes, cb1[274] (floats
+// [1096..1098]) the eye origin (5376 bytes and cb1[275] on build 334925). On the bad frame it lands on the head pose
 // alone -- within a metre of the frame origin -- while every ordinary eye
 // origin is hundreds of metres to kilometres out in a ship's frame.
-inline constexpr uint32_t kSceneCBBytes = 5376;
-inline constexpr int kSceneCBOriginFloat = 1100;
-inline constexpr float kHeadOnlyRadius2 = 1.0f;   // |row 275|^2 under this = head-only (1 m)
+inline constexpr uint32_t kSceneCBBytes = 5360;
+inline constexpr int kSceneCBOriginFloat = 1096;
+inline constexpr float kHeadOnlyRadius2 = 1.0f;   // |row 274|^2 under this = head-only (1 m)
 
 inline bool isHeadOnlyEye(const float origin[3]) noexcept {
     const float r2 = origin[0] * origin[0] + origin[1] * origin[1] + origin[2] * origin[2];

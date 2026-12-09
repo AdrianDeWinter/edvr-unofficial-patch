@@ -63,7 +63,7 @@ public:
     static constexpr uint64_t kHoloGuiFxOff = kHoloGuiFxOffVs;
     static constexpr uint64_t kHud = 0xB7790CBFC6554097ull, kSprite=0xE508648660A352B2ull;
     static constexpr uint64_t kSpritePs=0x63ABD86359B57D01ull;
-    static constexpr uint64_t kPanel=0xA888D51024D9798Eull,kScreen=0x4EF6DDB075A927FAull;
+    static constexpr uint64_t kPanel=0xF8B8F9BD03EE64A5ull,kScreen=0x4EF6DDB075A927FAull;
     static constexpr uint64_t kVscreen=0x5C36AF051B98B9F1ull,kVscreenPs=0xCFE84157BC76E921ull;
     static constexpr uint64_t kScene=0x4435F2E50020E7F3ull;
     static constexpr uint64_t kNight=0xFCF7BD2896751D96ull,kNightPs=0xF786D34B5E118D5Eull;
@@ -76,10 +76,10 @@ public:
     static constexpr uint64_t kF77OpticVs=0x025B4B9FF54622EDull,kF77OpticPs=0x46F92DC71BF8DFA5ull;
     static constexpr uint64_t kWeaponUiVs=0xB10B032BDFD46700ull,kWeaponUiPs=0xDB899F4BD577F2E5ull;
     static constexpr uint64_t kLateMenuVs=0x5DAD41AA66757CE3ull,kLateMenuPs=0x25D5F73A4616093Bull;
-    static constexpr uint64_t kLateMenuBaseVs=0xC4B4B334B26E81A9ull,kLateMenuBasePs=0x0146ABCC53240479ull;
+    static constexpr uint64_t kLateMenuBaseVs=0xB232077D472397FDull,kLateMenuBasePs=0x72B92CF7CB0182D0ull;
     static bool lateMenuFamily(uint64_t vs) noexcept {return vs==kLateMenuVs || vs==kLateMenuBaseVs;}
     static bool lateMenuSceneReference(uint64_t vs) noexcept {
-        return vs==kScene || vs==0xDE545DC8EE4FBB87ull || vs==0xAACFDCF2FB9AD809ull || vs==0x61AE8EB05FDC18DDull;
+        return vs==kScene || vs==0x01BC4D64051EFDEFull || vs==0xB2652AC486875E77ull || vs==0x61AE8EB05FDC18DDull;
     }
     static bool f77Candidate(uint64_t vs,uint64_t ps) noexcept {
         return vs==kF77HeldCandidateVs || (vs==kF77OpticVs && ps==kF77OpticPs) || (vs==kWeaponUiVs && ps==kWeaponUiPs);
@@ -124,7 +124,7 @@ public:
     // billboard/flare vertices, not the weapon's t33 instance records.
     // Capture their placement; do not infer attachment from proximity.
     static bool sourceEffect(uint64_t vs) {
-        return vs==0x9AEC596A2B036EA6ull || vs==0x3D05E7CF11AC9BEEull ||
+        return vs==0x479789D0AA4876DFull || vs==0x3D05E7CF11AC9BEEull ||
                vs==0x0357BBB2DEE43C1Full || vs==0x963B52C73B4143ACull ||
                vs==0xE904D334BC8B11EAull || vs==0x7F894EB5B6BA82A1ull ||
                vs==0x359BF8FF5CFAA4C3ull;
@@ -164,23 +164,23 @@ public:
     // scenery: proximity/weapon identity must be proved from their records.
     static bool sourceMesh(uint64_t vs) {
         switch(vs) {
-        case 0xF516BF0201303B87ull:case 0x7B0DC42D383F694Cull:
-        case 0x8B589D25B2A0ADDCull:case 0xEB5234DB6ADB491Dull:
-        case 0xDE545DC8EE4FBB87ull:case 0x889A5279E68F0672ull:
+        case 0xA084ED9D2DBAC4CEull:case 0x7B0DC42D383F694Cull:
+        case 0x8B589D25B2A0ADDCull:case 0x2778CA603B194DB9ull:
+        case 0x01BC4D64051EFDEFull:case 0x889A5279E68F0672ull:
         case 0x9D800F45B12A6AACull:
         case kScene:case 0x154FB5A453F3D2E9ull:
         case 0x8106B439CD518CFCull:case 0x39CC20727A27FD17ull:
         case 0xA4A19FAF8D08E1D6ull:case 0x114AF608F86D9ED8ull:
         // Complete the weapon/tool material evidence, including optics and
         // additional surfaces drawn separately from the opaque mesh.
-        case 0xAACFDCF2FB9AD809ull:case 0x34CCFAAB1EAD90BEull:
+        case 0xB2652AC486875E77ull:case 0x34CCFAAB1EAD90BEull:
         // Multi-UV hull materials share the rigid pool transform but have
         // distinct output registers; retain their draw evidence as well.
-        case 0x61AE8EB05FDC18DDull:case 0x66DE2CADB1F4AE6Bull:
+        case 0x61AE8EB05FDC18DDull:case 0xA89938EF767C26BEull:
         case 0x174E8D76363BE337ull:case 0x025B4B9FF54622EDull:
         case 0x7F9B650EC1A1E570ull:
         // The laser rifle's glow strips and the root triangle (2026-09-17).
-        case 0xBB31244E30265F2Dull:case 0xCFCA8FFC6B058630ull:
+        case 0xBB31244E30265F2Dull:case 0x29A981F1A8AC3462ull:
         case 0x88DCF1164C640EC3ull:return true;
         // Census unknown-A/B settlement prop batches, 2026-09-21.
         case kUnknownA:case kUnknownB:return true;
@@ -191,11 +191,11 @@ public:
         const bool bodyCount=count==13260 || count==30216 || count==23784 || count==7692 || count==37080;
         return bodyMeshCandidate(vs,ps,stencilRef,count) || (stencilRef==21 && bodyCount &&
             ((vs==0x9D800F45B12A6AACull && ps==0x194DD6A677084A74ull) ||
-             (vs==0x7B0DC42D383F694Cull && ps==0x0DF03E64DF9DBEF1ull)));
+             (vs==0x7B0DC42D383F694Cull && ps==0x634A942BBE49F2BDull)));
     }
     static bool bodyMeshCandidate(uint64_t vs,uint64_t ps,uint32_t stencilRef,uint32_t count) noexcept {
         // Observed body-material draws in the 05:27:44 census; their part identity is not established.
-        return vs==0x7B0DC42D383F694Cull && ps==0x0DF03E64DF9DBEF1ull && stencilRef==21 && (count==10050 || count==3216);
+        return vs==0x7B0DC42D383F694Cull && ps==0x634A942BBE49F2BDull && stencilRef==21 && (count==10050 || count==3216);
     }
     static int otherTrackedPaletteIndex(uint32_t count,ID3D11Buffer* const* palettes,ID3D11Buffer* bound) noexcept {
         if(count!=2 || !palettes || !bound || !palettes[0] || !palettes[1] || palettes[0]==palettes[1])return -1;
@@ -214,16 +214,16 @@ public:
         case kScreen:
         case kVscreen:
         case kNight: // 05:23:39 stationary night-vision terrain blur
-        case 0xACE405F428C17EF6ull: // matching 2304/104448-index depth/colour draws
-        case 0x72BDD292154158ADull:
-        case 0x19F70CE80DA3242Bull: // sphere draw using cb0[9..11], cb1[270..273]
+        case 0xC57D51F9B5CAC21Full: // matching 2304/104448-index depth/colour draws
+        case 0xE409CC47AB266661ull:
+        case 0x19F70CE80DA3242Bull: // sphere draw using cb0[9..11], cb1[269..272]
         case 0x26FC402B1274EE7Bull: // planetary pipeline, including the surface
         case 0x9FFA5D5E79F04873ull:
         case 0x71DD9863DCFC0986ull:
         case 0x3530A6FD15EDE145ull:
         case 0xB12F7A618E1BDE98ull:
         case 0x203DF51758AADC4Dull:
-        case 0xC7FA0C0F5DD49180ull: // six 8194-vertex instances beside the bodies
+        case 0x922068CF3AB866A7ull: // six 8194-vertex instances beside the bodies
         // The System Map's markers on a body (docs/galaxy-map-vr-2026-11-03.md, "The System Map"): the atmosphere ring and the landable arc are this shader's sprites, and the sizes of their mesh variants are in its vertex streams, which no dump held.
         case 0x12382D2EA45E9632ull:
         // The weapons fire (weapons_fire.h; docs/dlss-blur-elements-2026-10-14.md W3/A1): an eye dump holds each pair's VS
@@ -601,7 +601,7 @@ public:
             else ctx->VSGetConstantBuffers(cameraSlot,1,&b0);
             if(b0){D3D11_BUFFER_DESC bd{};b0->GetDesc(&bd);c.b0Identity=reinterpret_cast<uint64_t>(b0.Get());
                 const bool rangeValid=(!c.b0RangeKnown || (c.b0FirstConstant<=4096&&c.b0NumConstants<=4096)) &&
-                    (cameraSlot==0 || (c.b0RangeKnown?(c.b0NumConstants>=276&&uint64_t(c.b0FirstConstant+276u)*16u<=bd.ByteWidth):bd.ByteWidth>=276u*16u));
+                    (cameraSlot==0 || (c.b0RangeKnown?(c.b0NumConstants>=275&&uint64_t(c.b0FirstConstant+275u)*16u<=bd.ByteWidth):bd.ByteWidth>=275u*16u));
                 if(bd.ByteWidth && bd.ByteWidth<=64*1024 && rangeValid){bd.Usage=D3D11_USAGE_STAGING;bd.BindFlags=bd.MiscFlags=bd.StructureByteStride=0;bd.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
                     Microsoft::WRL::ComPtr<ID3D11Device> dev;ctx->GetDevice(&dev);
                     if(SUCCEEDED(dev->CreateBuffer(&bd,nullptr,&c.b0Stage))){ctx->CopyResource(c.b0Stage.Get(),b0.Get());c.b0Bytes=bd.ByteWidth;
@@ -797,7 +797,7 @@ public:
     // the scene is complete. This diagnostic never selects temporal inputs.
     void captureSource(ID3D11DeviceContext* ctx,uint32_t frame,uint64_t vs,uint64_t ps,
                        char kind,uint32_t count,uint32_t instances,uint32_t startInstance,uint32_t start,int32_t base) {
-        if(!ctx || (vs!=kScene && vs!=0xACE405F428C17EF6ull))return;
+        if(!ctx || (vs!=kScene && vs!=0xC57D51F9B5CAC21Full))return;
         if(sourceFrame==frame)return;
         Microsoft::WRL::ComPtr<ID3D11DepthStencilView> dsv;ctx->OMGetRenderTargets(0,nullptr,&dsv);
         if(!dsv)return;

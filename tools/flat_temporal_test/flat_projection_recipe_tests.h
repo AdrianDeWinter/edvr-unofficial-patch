@@ -10,7 +10,7 @@ inline int flatProjectionRecipeTests() {
     expect(flatProjectionDrawRecipes(0xDEF19B035D5EDEDCull,0xCB95394B50D737D6ull).count==0,"view-Z conversion has no projection consumer");
     expect(flatProjectionDrawRecipes(0x5453D19B6D362364ull,0).count==0 &&
         flatProjectionDrawRecipes(0x5453D19B6D362364ull,0xF321711CF47EB970ull).requests[0].patches[0].byteOffset==6*16,"embedded HUD requires captured pair");
-    const auto glare=flatProjectionDrawRecipes(0x94D5C556DFD6D705ull,0x912477AEF6958379ull);
+    const auto glare=flatProjectionDrawRecipes(0x65A104DD004F56B8ull,0x912477AEF6958379ull);
     expect(glare.count==1 && glare.requests[0].slot==0 && glare.requests[0].patches[0].byteOffset==4*16,"glare leaves viewport and extent constants untouched");
     const auto screen=flatProjectionDrawRecipes(0,0x7EAC71963E66C5FEull);
     expect(screen.count==1 && screen.requests[0].stage==FlatProjectionStage::Pixel && screen.requests[0].slot==2,"screen inverse uses independent pixel binding");
@@ -20,28 +20,28 @@ inline int flatProjectionRecipeTests() {
     struct ObservedPair { uint64_t vs,ps; UINT slot; FlatProjectionPatchLayout layout; uint32_t row; };
     // All 33 projection-bearing unknown pairs in the verified Epic f1ea02fe census.
     const ObservedPair observed[] = {
-        {0xBFE51414CC3024B4ull,0xDB79AE788E049DFDull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xEB5234DB6ADB491Dull,0xB7D50283329322C3ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x7B0DC42D383F694Cull,0x0DF03E64DF9DBEF1ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xC53F124D7D591509ull,0x41DDAD26FE2034A7ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x87FCE198053AA4B9ull,0x50A516DA6DFE2A7Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xDE545DC8EE4FBB87ull,0x91F8937EDA723663ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5DA53D8B0133341Eull,0xE23C45251B7ECDFEull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5DA53D8B0133341Eull,0xBF0CE0DA543D491Full,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x4A0748B67A27F71Eull,0x1E1E004BD5442A7Aull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x4A0748B67A27F71Eull,0x4411D5EF62CDC66Aull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x39CC20727A27FD17ull,0xBFD75730622BB17Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x68DDDEF04D9894AFull,0x06332CA168B6DA63ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xF7A6E916F14A3B1Aull,0x06332CA168B6DA63ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xD95905C18B7FAD93ull,0x5BCB6B95BE7C0700ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xD1281DF454A153ADull,0x97DBC87FCAA429C4ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x025B4B9FF54622EDull,0xC5A5C7E8216CB9AFull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x6DB587D29F43A9A6ull,0xB2DE0A41A4C2B4F5ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x0B5981F2AEF7D80Aull,0xC5A5C7E8216CB9AFull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x8C091FFD08644E02ull,0x4E4FF61E8A08FC7Eull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5559BD94B6852E83ull,0xEA02FAC2BD6C643Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5559BD94B6852E83ull,0xE95634B0F61D218Full,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x9F4BBCFCD3B68BC9ull,0x2BAE3742FEB916D9ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xBFE51414CC3024B4ull,0xDB79AE788E049DFDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x2778CA603B194DB9ull,0xD6EF0CB9E2044EFFull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x7B0DC42D383F694Cull,0x634A942BBE49F2BDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xC53F124D7D591509ull,0x41DDAD26FE2034A7ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x87FCE198053AA4B9ull,0x50A516DA6DFE2A7Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x01BC4D64051EFDEFull,0x91F8937EDA723663ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5DA53D8B0133341Eull,0xE23C45251B7ECDFEull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5DA53D8B0133341Eull,0xBF0CE0DA543D491Full,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x4A0748B67A27F71Eull,0x1E1E004BD5442A7Aull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x4A0748B67A27F71Eull,0x4411D5EF62CDC66Aull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x39CC20727A27FD17ull,0xBFD75730622BB17Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x68DDDEF04D9894AFull,0x06332CA168B6DA63ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xF7A6E916F14A3B1Aull,0x06332CA168B6DA63ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xD95905C18B7FAD93ull,0x5BCB6B95BE7C0700ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xD1281DF454A153ADull,0x97DBC87FCAA429C4ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x025B4B9FF54622EDull,0xC5A5C7E8216CB9AFull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x6DB587D29F43A9A6ull,0xB2DE0A41A4C2B4F5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x0B5981F2AEF7D80Aull,0xC5A5C7E8216CB9AFull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x8C091FFD08644E02ull,0x17D38FAC3280DC85ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5559BD94B6852E83ull,0xF98A4172A82672DDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5559BD94B6852E83ull,0xE6E29EE4A860F7BEull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5FE3BC280DFEFE15ull,0x2BAE3742FEB916D9ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x5E417E9DF2E7F9E6ull,0xBD801F2FB02522EBull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x88DCF1164C640EC3ull,0x494506A63091DF8Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xE904D334BC8B11EAull,0x095030F27D2C362Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
@@ -68,7 +68,7 @@ inline int flatProjectionRecipeTests() {
         {0xE8FDC0D92EEBA6D7ull,0x258B95AC99520C1Full},
         {0x53211E8C072CD02Eull,0xB403F48CB35D9739ull},
         {0xCFA91824129ECBBCull,0xFCFAD73924BF45B9ull},
-        {0x525D47E3D5E2EFF4ull,0xF0BAE053476F8730ull},
+        {0x525D47E3D5E2EFF4ull,0x34E6C6448C83257Cull},
     };
     for (const auto& pair : unchanged) {
         expect(flatProjectionDrawUnchanged(pair[0],pair[1]) &&
@@ -78,15 +78,15 @@ inline int flatProjectionRecipeTests() {
     // Complete ce715126 unknown-pair census. F512's missing PS arrived in
     // the 6e9bde74 capture below, and 4361's PS in ad7607c6; CC2B remains unknown.
     const ObservedPair latest[] = {
-        {0x84F6596FAF22CCFAull,0,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xDE545DC8EE4FBB87ull,0x03B17F89B31C4788ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x124D7F3F649138D4ull,0x8085AE8DD1906CDCull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x361CD4B7FF213A01ull,0xFA7411BF7E4C4088ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x3064D7F445192FDDull,0xCCDB2A91490F8755ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x9AEC596A2B036EA6ull,0x3789CA2062E196FBull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xEB787F983BC1F5A3ull,0x8591A46B10497299ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x8106B439CD518CFCull,0x3BC6B5B66B852BB5ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xAFBCD3ADB9092F78ull,0x2BAE3742FEB916D9ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x89DD0A0BC175604Aull,0,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x01BC4D64051EFDEFull,0x03B17F89B31C4788ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x124D7F3F649138D4ull,0x8085AE8DD1906CDCull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x7A0059C9974D8403ull,0xFA7411BF7E4C4088ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x3064D7F445192FDDull,0xCCDB2A91490F8755ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x479789D0AA4876DFull,0x3789CA2062E196FBull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xEB787F983BC1F5A3ull,0x8591A46B10497299ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x8106B439CD518CFCull,0x3BC6B5B66B852BB5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x655BAD446020636Cull,0x2BAE3742FEB916D9ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xCFC9094F7EEE21E2ull,0xFD77C2EBFFAC7D9Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xCFC9094F7EEE21E2ull,0xAE3D10F3D40D688Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xCFC9094F7EEE21E2ull,0x4DBE9258D3C4D3DAull,0,FlatProjectionPatchLayout::ForwardDp4,4},
@@ -108,45 +108,45 @@ inline int flatProjectionRecipeTests() {
         {0xA1B7CFCD0BE7493Eull,0x2DB678B6B558B604ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0xCE24A73943632F55ull,0x1F64463B15189104ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         // Complete menu VS/PS blobs from the Epic 5c78c34d flight.
-        {0x61AE8EB05FDC18DDull,0x4504BC268E109C31ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x61AE8EB05FDC18DDull,0x4504BC268E109C31ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x0357BBB2DEE43C1Full,0x222188632125D14Bull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0x4EF6DDB075A927FAull,0x098C0764D28FC42Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x95D01BA609BF7500ull,0xF10792B40AE3ED42ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         // Complete automatic capture from Epic 85bf7652.
-        {0x0C4E76889907B963ull,0xA90825082F36756Eull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x0C4E76889907B963ull,0xA90825082F36756Eull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x989E043933A369ABull,0xCE844D87026C684Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         // Projected effect from the subsequent Epic 85d590e0 run.
         {0x2D8263CC54D55398ull,0x89B662E266E5D73Eull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         // Epic 20260927_203919, Caspian Explorer and fleet-carrier scene:
         // colour-only companions verified by bytecode review (clip rows never
         // read; coordinates from varyings/scalar grids; no depth output).
-        {0x9BFC7FD232328391ull,0xCB7AF179DF4E6A60ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x2BB766C168B450A2ull,0x4888F2B05460FA9Bull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x9BFC7FD232328391ull,0xCB7AF179DF4E6A60ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x2BB766C168B450A2ull,0x4888F2B05460FA9Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xA47A3315FFF5E2E4ull,0xC67370DE72E4422Cull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0xB43A856E285815E3ull,0x9A664735737E2667ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x99B41C87E45319E6ull,0xA9975F91040B0BCDull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xACE405F428C17EF6ull,0ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x72BDD292154158ADull,0x76849D64AC657DB9ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xB43A856E285815E3ull,0x9A664735737E2667ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x99B41C87E45319E6ull,0xA9975F91040B0BCDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xC57D51F9B5CAC21Full,0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xE409CC47AB266661ull,0x88D0953403630544ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xDF3503CD07F9B10Cull,0x02CC981DF36257C3ull,2,FlatProjectionPatchLayout::ForwardColumns,6},
-        {0x66DE2CADB1F4AE6Bull,0x235567BE2840B3EDull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x66DE2CADB1F4AE6Bull,0x818212B5F404C002ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xA89938EF767C26BEull,0x235567BE2840B3EDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xA89938EF767C26BEull,0x818212B5F404C002ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         // 2026-11-03: the supercruise space dust and bars pairs the flat UI layer takes (their vertex shaders' other pixel shaders are
         // the 9BFC7FD2/CB7AF179 and A47A3315/C67370DE pairs above): colour-only pixel shaders by the dumps' disassembly, the same
         // vertex shaders (the same hashes), so the same clip spans.
-        {0x9BFC7FD232328391ull,0xDBF1725726018F52ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x9BFC7FD232328391ull,0xDBF1725726018F52ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xA47A3315FFF5E2E4ull,0x869FFF43E875906Eull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         // 2026-11-03: the supercruise orbit lines (the vertex shader's one pixel shader: the offset it adds to clip xy is a screen-space
         // direction times 1/W,1/H of the target and never reads the jitter; the pixel shader reads SV_Position.w only), so the jitter in
-        // rows 270..273 reaches the rasteriser unchanged.
-        {0xC7FA0C0F5DD49180ull,0x6EEF165A350DA30Full,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        // rows 269..272 reaches the rasteriser unchanged.
+        {0x922068CF3AB866A7ull,0x6EEF165A350DA30Full,1,FlatProjectionPatchLayout::ForwardColumns,269},
     };
     expect(sizeof(latest)/sizeof(latest[0])==49,"latest supported ordinary pair census size");
     // The orbit lines' vertex shader is keyed by its one pixel shader: none, the bars' and the dust's pixel shaders get no recipe from it.
-    expect(flatProjectionDrawRecipes(0xC7FA0C0F5DD49180ull,0ull).count==0 &&
-        flatProjectionDrawRecipes(0xC7FA0C0F5DD49180ull,0x869FFF43E875906Eull).count==0 &&
-        flatProjectionDrawRecipes(0xC7FA0C0F5DD49180ull,0xDBF1725726018F52ull).count==0 &&
-        flatProjectionDrawRecipes(0xC7FA0C0F5DD49180ull,0xC67370DE72E4422Cull).count==0 &&
-        flatProjectionDrawRecipes(0xC7FA0C0F5DD49180ull,0xCB7AF179DF4E6A60ull).count==0,
+    expect(flatProjectionDrawRecipes(0x922068CF3AB866A7ull,0ull).count==0 &&
+        flatProjectionDrawRecipes(0x922068CF3AB866A7ull,0x869FFF43E875906Eull).count==0 &&
+        flatProjectionDrawRecipes(0x922068CF3AB866A7ull,0xDBF1725726018F52ull).count==0 &&
+        flatProjectionDrawRecipes(0x922068CF3AB866A7ull,0xC67370DE72E4422Cull).count==0 &&
+        flatProjectionDrawRecipes(0x922068CF3AB866A7ull,0xCB7AF179DF4E6A60ull).count==0,
         "the orbit lines' vertex shader names a recipe for its own pixel shader only");
     expect(flatProjectionDrawRecipes(0x9BFC7FD232328391ull,0x6EEF165A350DA30Full).count==0 &&
         flatProjectionDrawRecipes(0xA47A3315FFF5E2E4ull,0x6EEF165A350DA30Full).count==0,
@@ -215,11 +215,11 @@ inline int flatProjectionRecipeTests() {
         std::abs(effectNew[1]/effectNew[3]-effectOld[1]/effectOld[3]-jitter.ndcY)<.000001f &&
         effectNew[2]==effectOld[2] && effectNew[3]==effectOld[3],
         "projected effect raster/depth UV align and depth-occlusion W stays invariant");
-    const auto oldCab=flatProjectionDrawRecipes(0x98397963AAEC45D3ull,0xCAB49794BB439D03ull);
+    const auto oldCab=flatProjectionDrawRecipes(0xB38FE3C0DB06E947ull,0xCAB49794BB439D03ull);
     expect(oldCab.count==1 && oldCab.requests[0].slot==1 && oldCab.requests[0].patchCount==1 &&
         oldCab.requests[0].patches[0].layout==FlatProjectionPatchLayout::ForwardColumns &&
-        oldCab.requests[0].patches[0].byteOffset==270*16 &&
-        flatProjectionDrawRecipes(0x98397963AAEC45D3ull,0xCAB49794BB439D02ull).count==0,
+        oldCab.requests[0].patches[0].byteOffset==269*16 &&
+        flatProjectionDrawRecipes(0xB38FE3C0DB06E947ull,0xCAB49794BB439D02ull).count==0,
         "earlier pair admitted after exact Epic CAB pixel blob capture");
     // B75's CB0[4,5,7] is used to project an anchor, then divided before
     // building its occlusion sample centers and nonlinear billboard shape.
@@ -261,10 +261,10 @@ inline int flatProjectionRecipeTests() {
         expect(flatProjectionDrawRecipes(pair[0],pair[1]).count==0 &&
             !flatProjectionDrawUnchanged(pair[0],pair[1]),"unproven latest pair stays unknown");
     // Epic 6e9bde74: all captured VS blobs below feed SV_Position through
-    // CB1[270..273], and their exact PS blobs have no projection/inverse span.
+    // CB1[269..272], and their exact PS blobs have no projection/inverse span.
     const uint64_t epic6e9b[][2] = {
-        {0xF516BF0201303B87ull,0xB40B0462256E31C2ull},
-        {0x318693134643131Aull,0x4EBA794D13603735ull},
+        {0xA084ED9D2DBAC4CEull,0xB40B0462256E31C2ull},
+        {0x432C0E037063CB72ull,0x4EBA794D13603735ull},
         {0xD99AFDC250D19A3Full,0xE86271E464CCDC1Dull},
         {0x114AF608F86D9ED8ull,0xA17504A2627767F2ull},
         {0x01DA82F8D0EA0C99ull,0x2C3ADCD2FCD47298ull},
@@ -288,7 +288,7 @@ inline int flatProjectionRecipeTests() {
         expect(recipe.count==1 && recipe.requests[0].stage==FlatProjectionStage::Vertex &&
             recipe.requests[0].slot==1 && recipe.requests[0].patchCount==1 &&
             recipe.requests[0].patches[0].layout==FlatProjectionPatchLayout::ForwardColumns &&
-            recipe.requests[0].patches[0].byteOffset==270*16,
+            recipe.requests[0].patches[0].byteOffset==269*16,
             "Epic 6e9b exact pair patches measured SV_Position columns");
         expect(flatProjectionDrawRecipes(pair[0],pair[1]^1ull).count==0,
             "Epic 6e9b companion identity required");
@@ -296,9 +296,9 @@ inline int flatProjectionRecipeTests() {
     // Epic 22fe85d2: all five unknown pairs seen after display changes.
     // Only the measured vertex span changes; no pixel binding is requested.
     const ObservedPair epic22fe[] = {
-        {0x71DD9863DCFC0986ull,0x43E5E6EB67AC751Bull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x3530A6FD15EDE145ull,0x13B224F056C39D85ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x19F70CE80DA3242Bull,0xC8FBD8A982C0729Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x71DD9863DCFC0986ull,0x43E5E6EB67AC751Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x3530A6FD15EDE145ull,0x13B224F056C39D85ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x19F70CE80DA3242Bull,0xC8FBD8A982C0729Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x9FFA5D5E79F04873ull,0x8134D09E3462E904ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xA52ECB960783BB35ull,0x84965D3C050FB01Bull,2,FlatProjectionPatchLayout::InverseClip,11},
     };
@@ -319,36 +319,36 @@ inline int flatProjectionRecipeTests() {
     // Epic ad7607c6: complete station/hangar/concourse unknown-pair census.
     // The unchanged screen composite is tested separately from these 30.
     const ObservedPair epicStation[] = {
-        {0xEB5234DB6ADB491Dull,0xDC603C35BBE74B31ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x637C27B86091BD60ull,0x48D45E37C62839E9ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xC171BD0C4B585221ull,0x6855D1919FC5E0C0ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x436193B352A2897Eull,0x51EE1F922FD220B0ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x4D24A7A6C2D12733ull,0xB70DF49F678E806Full,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xDE545DC8EE4FBB87ull,0xA6070F9DD1CFB601ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x98397963AAEC45D3ull,0x8717694A527EC745ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x98397963AAEC45D3ull,0x33DFFE4870508698ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x2778CA603B194DB9ull,0x03D864AE0E759465ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x637C27B86091BD60ull,0x48D45E37C62839E9ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xC171BD0C4B585221ull,0x6855D1919FC5E0C0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x436193B352A2897Eull,0x51EE1F922FD220B0ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x4D24A7A6C2D12733ull,0xB70DF49F678E806Full,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x01BC4D64051EFDEFull,0xA6070F9DD1CFB601ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xB38FE3C0DB06E947ull,0x8717694A527EC745ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xB38FE3C0DB06E947ull,0x33DFFE4870508698ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xD005EBB14A22EA0Eull,0x302226F2D8C0938Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xD005EBB14A22EA0Eull,0xE92C14AA3E51C743ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0xE308565BF97FDE0Bull,0x0544F1CC95FD1F12ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5B0068AF5630F96Bull,0xA5E2331517988BD8ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xE308565BF97FDE0Bull,0x0544F1CC95FD1F12ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5B0068AF5630F96Bull,0xA5E2331517988BD8ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x24DE25E496342EB8ull,0x1A53D2791C12CE92ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
-        {0x1C5062229AA40CE4ull,0x2519C9050946D545ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xABF539A8C5CCC1B7ull,0x3F71C89CA34DF25Bull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x2B3F53DDA00256E2ull,0xB2DE0A41A4C2B4F5ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x1C5062229AA40CE4ull,0x2519C9050946D545ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xABF539A8C5CCC1B7ull,0x3F71C89CA34DF25Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x2B3F53DDA00256E2ull,0xB2DE0A41A4C2B4F5ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x38470D38E07CBDEBull,0x0A80DFD89B15A05Bull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x6D8886012A4C6785ull,0x6F3252AB8579C1E3ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0xB018D143700AB803ull,0xB403F48CB35D9739ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0x899165B9EE284E74ull,0x26EA0826BD6824E6ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x96E5335E27592314ull,0xB403F48CB35D9739ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
+        {0x899165B9EE284E74ull,0x26EA0826BD6824E6ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xB121A79E457669E8ull,0x777BF099CBAA7C50ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0xA7339D1F8A5AC0D0ull,0xD3891373E13BAD40ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
-        {0xC2208C162D010083ull,0x0000000000000000ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x44C290CC444D1EBEull,0x3154942271AD5810ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x44C290CC444D1EBEull,0xFD32C5433BD4C015ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xEB686C4180DFC6A6ull,0xB11CD77D729C2AEEull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x0B71713BCDE4B6C0ull,0xFA7411BF7E4C4088ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xC2208C162D010083ull,0x0000000000000000ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x44C290CC444D1EBEull,0x3154942271AD5810ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x44C290CC444D1EBEull,0xFD32C5433BD4C015ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xEB686C4180DFC6A6ull,0xB11CD77D729C2AEEull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x0B71713BCDE4B6C0ull,0xFA7411BF7E4C4088ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0xAFFEF0187F1EBC9Full,0x41152F82C6E8BE1Full,2,FlatProjectionPatchLayout::InverseScreenRay,41},
         {0xA1B7CFCD0BE7493Eull,0x992DE24C01E04A27ull,2,FlatProjectionPatchLayout::ForwardDp4,10},
-        {0x889A5279E68F0672ull,0xF70549D991FF0E9Bull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x889A5279E68F0672ull,0xF70549D991FF0E9Bull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x76ED1E4F8C72C26Eull,0x7ECF7C83FD5AD373ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
     };
     expect(sizeof(epicStation)/sizeof(epicStation[0])==31,
@@ -379,15 +379,15 @@ inline int flatProjectionRecipeTests() {
         !flatProjectionDrawUnchanged(0xB553BB479B7C0B96ull,0x68ABCB9FEF6CA66Cull),
         "station screen composite is unchanged only for its exact pair");
     expect(flatProjectionDrawUnchanged(0x53211E8C072CD02Eull,0xB403F48CB35D9739ull) &&
-        !flatProjectionDrawUnchanged(0xB018D143700AB803ull,0xB403F48CB35D9739ull),
+        !flatProjectionDrawUnchanged(0x96E5335E27592314ull,0xB403F48CB35D9739ull),
         "shared constant-output PS does not make a skinned projected VS inert");
     // Epic 20260925_122208 on-foot hangar/concourse: exact captured pairs,
     // including the skinned HDR draw and the multi-UV hull VS's new companion.
     const ObservedPair epicOnFoot[] = {
-        {0x0A298DE7DF833A46ull,0x6FD4C38BA927C8C7ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xD8FCE3CEA16B9B51ull,0x06AA136E4D58CBA2ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xBA16062A2EB66F1Full,0x33758387B70944A1ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
-        {0x66DE2CADB1F4AE6Bull,0xBBDE4E71FB78528Aull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x27C00040F754630Bull,0x73DCE520EC5A6DDFull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x3217EC31A43D73ACull,0x3E405053C3FF29DDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xD25C297596B6A0D6ull,0x33758387B70944A1ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
+        {0xA89938EF767C26BEull,0xA67821C901672FE2ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
     };
     for (size_t i=0;i<sizeof(epicOnFoot)/sizeof(epicOnFoot[0]);++i) {
         const auto& pair=epicOnFoot[i];
@@ -411,9 +411,9 @@ inline int flatProjectionRecipeTests() {
     // (d3d11_edhm.dll): mod-patched PS variants of already-mapped VS
     // families, classified from captured bytecode in build/flat-audit-menu.
     const ObservedPair epicEdhm[] = {
-        {0xAACFDCF2FB9AD809ull,0xCAD1F585EDDC5641ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xEB5234DB6ADB491Dull,0x63B1524A9F805A4Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x361CD4B7FF213A01ull,0xCDDFE2157F5654B8ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xB2652AC486875E77ull,0x19F93A94D2792964ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x2778CA603B194DB9ull,0xAC7319C2ADC03F66ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x7A0059C9974D8403ull,0xCDDFE2157F5654B8ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x0357BBB2DEE43C1Full,0xBE02244365AD810Cull,2,FlatProjectionPatchLayout::ForwardDp4,10},
     };
     for (size_t i=0;i<sizeof(epicEdhm)/sizeof(epicEdhm[0]);++i) {
@@ -434,16 +434,16 @@ inline int flatProjectionRecipeTests() {
             expect(pair.vs!=epicEdhm[j].vs || pair.ps!=epicEdhm[j].ps,
                 "EDHM census has no duplicate exact pairs");
     }
-    expect(flatProjectionDrawUnchanged(0x525D47E3D5E2EFF4ull,0x0D617929FED842F0ull) &&
-        flatProjectionDrawRecipes(0x525D47E3D5E2EFF4ull,0x0D617929FED842F0ull).count==0 &&
+    expect(flatProjectionDrawUnchanged(0x525D47E3D5E2EFF4ull,0x4627DE2364DDE981ull) &&
+        flatProjectionDrawRecipes(0x525D47E3D5E2EFF4ull,0x4627DE2364DDE981ull).count==0 &&
         !flatProjectionDrawUnchanged(0x525D47E3D5E2EFF4ull,0x0D617929FED842F1ull),
         "EDHM screen variant is unchanged only for its exact pair");
     // Epic 20260926_054653, all graphics settings maxed: stock heavy lighting
     // variants (no mod-patched bytes), classified from captured bytecode in
     // build/flat-audit-menu.
     const ObservedPair epicMaxed[] = {
-        {0xF512712C40D93C12ull,0xAFED1D4B087E18A9ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xEB787F983BC1F5A3ull,0x3B0B38CD96F53BC1ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0xF512712C40D93C12ull,0xAFED1D4B087E18A9ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xEB787F983BC1F5A3ull,0x3B0B38CD96F53BC1ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x24DE25E496342EB8ull,0x3D8442D2FC1DCADDull,2,FlatProjectionPatchLayout::ForwardDp4,10},
         {0x0357BBB2DEE43C1Full,0x70E6FCA6CF692D2Aull,2,FlatProjectionPatchLayout::ForwardDp4,10},
     };
@@ -469,12 +469,12 @@ inline int flatProjectionRecipeTests() {
     // settings-tier variants of mapped VS families, plus the mod-patched
     // 7F89 glare VS, classified from captured bytecode in build/flat-audit-menu.
     const ObservedPair epicFlight[] = {
-        {0x33A5025C48FC8259ull,0x7AA0441EE0E88667ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x617C6E44A034E0C2ull,0x057F8E2778A5AAEDull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xA6A39338C06E03A1ull,0x1AE6AB9A94C0456Eull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0xA8E4D93B8B294505ull,0x988711D4745DC5C7ull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5559BD94B6852E83ull,0xA8570CC2875ECC7Cull,1,FlatProjectionPatchLayout::ForwardColumns,270},
-        {0x5559BD94B6852E83ull,0xA8A8C196617726EAull,1,FlatProjectionPatchLayout::ForwardColumns,270},
+        {0x33A5025C48FC8259ull,0x7AA0441EE0E88667ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x617C6E44A034E0C2ull,0x057F8E2778A5AAEDull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xA6A39338C06E03A1ull,0x1AE6AB9A94C0456Eull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0xA8E4D93B8B294505ull,0x988711D4745DC5C7ull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5559BD94B6852E83ull,0xA8570CC2875ECC7Cull,1,FlatProjectionPatchLayout::ForwardColumns,269},
+        {0x5559BD94B6852E83ull,0xA8A8C196617726EAull,1,FlatProjectionPatchLayout::ForwardColumns,269},
         {0x7F894EB5B6BA82A1ull,0x095030F27D2C362Aull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0x81216C77F90DEDD6ull,0x16F88966C091FC55ull,0,FlatProjectionPatchLayout::ForwardDp4,4},
         {0xB7790CBFC6554097ull,0xB1CA8D8EEF7C886Dull,0,FlatProjectionPatchLayout::ForwardDp4,4},

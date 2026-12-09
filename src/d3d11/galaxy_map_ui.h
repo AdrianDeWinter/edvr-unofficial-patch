@@ -1,7 +1,7 @@
 // The VR Galaxy Map's drawn UI (docs/galaxy-map-vr-2026-11-03.md, Fix 3 and "After the second flight"): the icons, labels, rings and stems fixed in the world, the mouse arrow at the stars' depth when its tip is not on a
 // panel, and the probe that says so.
 //
-// THE DESIGN. The panels (vertex shaders C4B4B334B26E81A9 and 5DAD41AA66757CE3) are drawn as the game made them, at about 1 m in the UI frame, and the
+// THE DESIGN. The panels (vertex shaders B232077D472397FD and 5DAD41AA66757CE3) are drawn as the game made them, at about 1 m in the UI frame, and the
 // arrow (4EF6DDB075A927FA) at the stars' depth (its vertex shader taking the eye origin out of its record, galaxy_map_vs.h) while its tip is off the panels; on a panel it
 // is the game's own, at the panels' depth, so it neither clips through nor doubles over them in stereo. Whether the tip is on a panel is read back from the GPU:
 //   * the panels' alpha. The panels are one full-screen shell mesh whose alpha comes from a mask texture, so no geometry test can tell where a panel is. Each panel draw the
@@ -39,7 +39,7 @@ constexpr uint64_t kVsIconA = 0xC31238331D8AC3D4ull, kVsIconB = 0x12382D2EA45E96
 // so with it in the mask a hovered star put the halo under the tip and the arrow flipped between the stars' depth and the panels' about every frame, a shift of 0.027 tan (about 25
 // pixels at the eye's half-size image) with the arrow's own record unmoved. It keeps the game's depth and is drawn as the game draws it (docs/galaxy-map-vr-2026-11-03.md, Part 1 of the
 // 11-04 afternoon build).
-constexpr uint64_t kVsPanelA = 0xC4B4B334B26E81A9ull, kVsPanelC = 0x5DAD41AA66757CE3ull, kVsHoverHalo = 0xB10B032BDFD46700ull;
+constexpr uint64_t kVsPanelA = 0xB232077D472397FDull, kVsPanelC = 0x5DAD41AA66757CE3ull, kVsHoverHalo = 0xB10B032BDFD46700ull;
 
 inline bool isPanelVs(uint64_t vs) { return vs == kVsPanelA || vs == kVsPanelC; }
 inline int panelIndex(uint64_t vs) { return vs == kVsPanelA ? 0 : vs == kVsPanelC ? 1 : -1; }
@@ -173,7 +173,7 @@ inline bool systemOpen() noexcept { return g_systemOpen.load(std::memory_order_r
 // Each body's centre and surface radius come from the per-body constants at b1 (cb1[125].yzw, cb1[126].x), read at the Unmap of a constant buffer of that exact size, so a build with another size leaves the markers as the game drew them.
 constexpr float kMarkerFitRadius = 0.4355f;
 constexpr float kMarkerScaleMax = 4.0f;
-constexpr uint32_t kBodyConstantBytes = 5376;
+constexpr uint32_t kBodyConstantBytes = 5360;   // 5376 on build 334925
 inline float markerScale(float surfaceRadius) {
     if (!(surfaceRadius > 0.0f)) return 1.0f;
     const float k = surfaceRadius / kMarkerFitRadius;

@@ -28,7 +28,7 @@ constexpr Family kFamilies[] = {
     // the real corpus preserves their G-buffer/depth and exports exact MRT6.
     // Not E06E61AE, DCCCEDD6 or AD6196D0 (keyed and removed 2026-11-20): the census showed them on this vertex shader, but
     // each writes EDVR's o6 marker, so they are this family's generated substitutes (kSelfMarking's note), not game materials.
-    {0xEB5234DB6ADB491Dull, "vs_EB5234DB6ADB491D", {0xCB9F297EFF264251ull, 0x9ABF60B4B51F2C1Full, 0x3434972DB5336AA4ull, 0xDC603C35BBE74B31ull, 0x63B1524A9F805A4Cull}},
+    {0x2778CA603B194DB9ull, "vs_2778CA603B194DB9", {0xCB9F297EFF264251ull, 0x9ABF60B4B51F2C1Full, 0x3434972DB5336AA4ull, 0x03D864AE0E759465ull, 0xAC7319C2ADC03F66ull}},
     {0x5B4D8E894EEDA8B4ull, "vs_5B4D8E894EEDA8B4", {0x4375B72964F386CDull, 0, 0, 0}},
     {0xBBE58E40FE88EC80ull, "vs_BBE58E40FE88EC80", {0xDB3E8D20CF53FBC0ull, 0, 0, 0}},
     // PS91 needs a separate rasterizer-position input beside SV_IsFrontFace.
@@ -45,7 +45,7 @@ constexpr Family kFamilies[] = {
     // pixels were stale slots the depth check refused on alternate jitter phases and the raw frame showed: the plants shimmered.
     // Passes the corpus harness whole on WARP (survivors and discard). Both profiles. 430AF34F and 3AF0C44D, seen beside it in
     // the census, write EDVR's own o6 marker: they are this family's generated substitutes (kSelfMarking's note), not game variants.
-    {0xDE545DC8EE4FBB87ull, "vs_DE545DC8EE4FBB87", {0xE46E3E4832B2FDB0ull, 0xCB429E043DBB2506ull, 0x03B17F89B31C4788ull, 0x60D69AB6C65C549Aull,
+    {0x01BC4D64051EFDEFull, "vs_01BC4D64051EFDEF", {0x3505920C4AF897A7ull, 0xCB429E043DBB2506ull, 0x03B17F89B31C4788ull, 0x60D69AB6C65C549Aull,
         0xA6070F9DD1CFB601ull, 0}, false, 0x91F8937EDA723663ull},
     // 2026-11-20 (Epic bar, docs/fsr-upscaler-design-2026-09-16.md journal): the light strips under the bar, 6-index quads into the
     // G-buffer with depth write on. The same instance-record inputs as DE54 (INSTANCEANDMODELDATAINDEX at v0) and a pixel shader
@@ -56,7 +56,7 @@ constexpr Family kFamilies[] = {
     // every draw of this vertex shader uses it, world objects and the held tool alike, so unkeyed it left an on-foot view with no ship in
     // sight without a supported draw, and the tool's glow pass was refused hdr-camera-changed on the copy route. Patched, reflected,
     // created and identical in o0..o3 and depth on WARP with a 1D dummy at t120. Both profiles.
-    {0xAACFDCF2FB9AD809ull, "vs_AACFDCF2FB9AD809", {0xCF534B32F491561Aull, 0xCAD1F585EDDC5641ull, 0, 0}},
+    {0xB2652AC486875E77ull, "vs_B2652AC486875E77", {0xBE4D858CA791CEC9ull, 0x19F93A94D2792964ull, 0, 0}},
     // 2026-09-29, the Krait's main-menu F10 capture: 235567BE is the stock pixel
     // shader of the hull PLATING (5 draws, ~70k vertices). Unkeyed, its draws wrote
     // depth over pool records without writing a slot, so 22.5% of the frame had a
@@ -68,7 +68,7 @@ constexpr Family kFamilies[] = {
     // (flatPs): VR never keyed it and stays as it was. Left for later, not keyed:
     // BBE58E40/7311054A (an SV_Position input); the flat census names it when it
     // draws. (AACFDCF2/CAD1F585, EDHM's build, was keyed 2026-11-16, above.)
-    {0x66DE2CADB1F4AE6Bull, "vs_66DE2CADB1F4AE6B", {0x864F1F949851B8DEull, 0xBBDE4E71FB78528Aull, 0, 0}, false, 0x235567BE2840B3EDull},
+    {0xA89938EF767C26BEull, "vs_A89938EF767C26BE", {0x864F1F949851B8DEull, 0xA67821C901672FE2ull, 0, 0}, false, 0x235567BE2840B3EDull},
     {0x61AE8EB05FDC18DDull, "vs_61AE8EB05FDC18DD", {0xFC43E42710010343ull, 0x451A82D4DD1BA254ull, 0x4504BC268E109C31ull, 0}, false, 0, false, true},
     {0x436193B352A2897Eull, "vs_436193B352A2897E", {0x16940F576006BE65ull, 0x51EE1F922FD220B0ull, 0, 0}},
     {0x889A5279E68F0672ull, "vs_889A5279E68F0672", {0xB46E52A1E0B2F39Cull, 0xEBA95E15B0A66102ull, 0xD31DCAFA7C05CB47ull, 0}},
@@ -88,8 +88,8 @@ constexpr Family kFamilies[] = {
     // 2026-11-20 concourse did not create it. 7B0D, 114A and D99A are keyed on flat too (Epic concourse edvr_gfx_20261120_082441).
     // 7B0D and 114A are also weapon vertex shaders; flat's foreground candidate ignores a draw that shares the world camera,
     // so an NPC body is not captured as the gun.
-    {0x8B589D25B2A0ADDCull, "vs_8B589D25B2A0ADDC", {0x7268762D11A610F2ull, 0, 0, 0}, false, 0, true, true},
-    {0x7B0DC42D383F694Cull, "vs_7B0DC42D383F694C", {0x0DF03E64DF9DBEF1ull, 0, 0, 0}, false, 0, false, true, 0, false},
+    {0x8B589D25B2A0ADDCull, "vs_8B589D25B2A0ADDC", {0xA63F538442BEB4F0ull, 0, 0, 0}, false, 0, true, true},
+    {0x7B0DC42D383F694Cull, "vs_7B0DC42D383F694C", {0x634A942BBE49F2BDull, 0, 0, 0}, false, 0, false, true, 0, false},
     {0x114AF608F86D9ED8ull, "vs_114AF608F86D9ED8", {0xA17504A2627767F2ull, 0, 0, 0}, false, 0, false, true, 0, false},
     {0xD99AFDC250D19A3Full, "vs_D99AFDC250D19A3F", {0xE86271E464CCDC1Dull, 0, 0, 0}, false, 0, false, true, 0, false},
     // 2026-11-01, an NPC's hair (Frontier 15:43 flight, eye runs 154737-154858; docs/kinematic-motion-injection-2026-09-19.md, "NPC hair"). Its
@@ -118,8 +118,8 @@ constexpr SkinPair kSkinPairs[] = {
     {0xD99AFDC250D19A3Full, 0xE86271E464CCDC1Dull},
     {0x61AE8EB05FDC18DDull, 0x451A82D4DD1BA254ull},
     {0x114AF608F86D9ED8ull, 0xA17504A2627767F2ull},
-    {0x7B0DC42D383F694Cull, 0x0DF03E64DF9DBEF1ull},
-    {0x8B589D25B2A0ADDCull, 0x7268762D11A610F2ull},
+    {0x7B0DC42D383F694Cull, 0x634A942BBE49F2BDull},
+    {0x8B589D25B2A0ADDCull, 0xA63F538442BEB4F0ull},
     {0xA6A39338C06E03A1ull, 0x1AE6AB9A94C0456Eull},
     {0x01DA82F8D0EA0C99ull, 0x2C3ADCD2FCD47298ull},
     {0x33A5025C48FC8259ull, 0x7AA0441EE0E88667ull},
@@ -136,7 +136,7 @@ constexpr bool skinPair(uint64_t vs, uint64_t ps) noexcept {
 //   51EE1F922FD220B0 -> BCF75CEA37060EAE
 //   D31DCAFA7C05CB47 -> 2F924695596C8195
 //   DB3E8D20CF53FBC0 -> 25CC28229319DFA8
-//   CF534B32F491561A -> C4835018A5128866
+//   BE4D858CA791CEC9 -> C4835018A5128866
 //   FC43E42710010343 -> C21E17F391CC04AF
 // The device's creation hook dumps/registers EDVR shaders too. A census
 // reading these hashes live while the PS hook sees zero binds is expected
@@ -151,7 +151,7 @@ constexpr SelfMarking kSelfMarking[] = {
     // The 15:46 session's marker-bearing draws: these are also EDVR's
     // generated shaders, as the exact lineage above proves.
     {0xBBE58E40FE88EC80ull, 0x25CC28229319DFA8ull},
-    {0xAACFDCF2FB9AD809ull, 0xC4835018A5128866ull},
+    {0xB2652AC486875E77ull, 0xC4835018A5128866ull},
     {0x61AE8EB05FDC18DDull, 0xC21E17F391CC04AFull},
 };
 constexpr bool selfMarkingPair(uint64_t vs, uint64_t ps) noexcept {

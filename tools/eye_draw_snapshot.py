@@ -54,8 +54,8 @@ import math
 
 import dump_io   # tools\dump_io.py: drawstate_/candidates_/menu_ .bin are NAME or NAME.z
 
-MENU_FAMILIES=(0x5DAD41AA66757CE3,0xC4B4B334B26E81A9)
-MENU_SCENES=(0x4435F2E50020E7F3,0xDE545DC8EE4FBB87,0xAACFDCF2FB9AD809,0x61AE8EB05FDC18DD)
+MENU_FAMILIES=(0x5DAD41AA66757CE3,0xB232077D472397FD)
+MENU_SCENES=(0x4435F2E50020E7F3,0x01BC4D64051EFDEF,0xB2652AC486875E77,0x61AE8EB05FDC18DD)
 
 
 def read(path):
@@ -761,8 +761,8 @@ def read_candidates(unpack,take,draws,effect_images,version=11):
             if issue_status==2 and (issued!=1 or not b0_id or not target_id or not width or not height or not b0_expected):
                 raise ValueError('Issued UI state lacks its bound b0/target payload')
             if issue_status==2 and version>=15 and camera_cb_slot==1 and (
-                    b0_expected < (b0_first+276)*16 or (b0_range and b0_count<276)):
-                raise ValueError('025B issued camera b1 does not cover declared cb1[270..275]')
+                    b0_expected < (b0_first+275)*16 or (b0_range and b0_count<275)):
+                raise ValueError('025B issued camera b1 does not cover declared cb1[269..274]')
             if issue_status!=2 and (b0_size or b0_expected):
                 raise ValueError('Unmatched/refused issued UI state carries b0 bytes')
             issue=dict(status=issue_status,b0_identity=b0_id,camera_cb_identity=b0_id,camera_cb_slot=camera_cb_slot,
@@ -1369,8 +1369,8 @@ def self_test():
             draws.append(dict(frame=frame_no,vs=vs,ps=ps,kind=ord('I'),count=2,start=0,base=0,layout=[],
                               streams=[{}, {}, dict(offset=0,stride=2,capture_offset=0,data=struct.pack('<2H',0,1))]))
             frames.append(struct.pack('<3I',i,frame_no,501+i)+struct.pack('<i3I',i,1,0,0))
-            cb=bytes(16 if camera_slot==0 else 276*16)
-            frames.append(struct.pack('<I4Q6I',2,vs,ps,camera_id,target,512,512,26,0,276 if camera_slot else 1,1))
+            cb=bytes(16 if camera_slot==0 else 275*16)
+            frames.append(struct.pack('<I4Q6I',2,vs,ps,camera_id,target,512,512,26,0,275 if camera_slot else 1,1))
             frames.append(struct.pack('<I',camera_slot)+struct.pack('<I',20)+bytes(20)+struct.pack('<2I',1,1))
             frames.append(struct.pack('<I',24)+viewport+struct.pack('<I',16)+scissor)
             frames.append(struct.pack('<2I',len(cb),len(cb))+cb)
@@ -1527,7 +1527,7 @@ def self_test():
         mesh += struct.pack('<2I',4+3*2,len(idx)) + idx + struct.pack('<I',1) + b'PACKEDVERTEXDATAA'.ljust(64,b'\0') + struct.pack('<6I',0,3,1,0,0,0)
         state = struct.pack('<I',7) + struct.pack('<I',264) + bytes(264) + struct.pack('<4f',1,1,1,1) + struct.pack('<I',0xffffffff)
         state += struct.pack('<I',52) + struct.pack('<2i',1,1) + bytes(44) + struct.pack('<I',0) + struct.pack('<I',40) + bytes(40)
-        draw = struct.pack('<4I',2,123,0,0) + struct.pack('<2Q',0xEB5234DB6ADB491D,0x1) + struct.pack('<2I',5,29178)
+        draw = struct.pack('<4I',2,123,0,0) + struct.pack('<2Q',0x2778CA603B194DB9,0x1) + struct.pack('<2I',5,29178)
         body = struct.pack('<4I',2,1,0,0) + mesh + struct.pack('<I',1) + state + struct.pack('<I',1) + draw
         p.write_bytes(h9 + v8_tail + body + struct.pack('<I',0))
         g = read(p)['geometry']

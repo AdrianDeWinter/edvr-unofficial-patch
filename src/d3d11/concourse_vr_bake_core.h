@@ -16,7 +16,7 @@
 //   so EDVR hands it S*E*S (openvr_system.cpp GetEyeToHeadTransform; docs\canted-projection.md 2026-10-09: 0x4E4CB0 emulated equals S*H*S, the product is E @ H). In Elite's rows
 //   either becomes G(X) = (S X S) transposed: G(X)[i][j] = s_i s_j X[j][i], row 3 = (t_x, t_y, -t_z). G(X * E) = G(E) * G(X), so eye_i = G(E_i) * G(H) * B.
 // - The aim. For a face with rows D (right, up, forward, the centre), B = G(H)^-1 * D gives eye_i = G(E_i) * D while Elite's head is the H read: each eye sits at the centre
-//   less its own eye-to-head offset, looking along the face. Elite multiplies in a head a frame newer, so the frame's own rows (cb1 270..279) are what the capture uses.
+//   less its own eye-to-head offset, looking along the face. Elite multiplies in a head a frame newer, so the frame's own rows (cb1 269..278) are what the capture uses.
 #include <cmath>
 #include <cstdint>
 
@@ -324,7 +324,7 @@ private:
 };
 
 // The capture shader's 4x4 inverse (cofactors, each written once below and turned into both the C++ and the HLSL, so the two cannot differ): m is the clip matrix in column
-// form (m[r * 4 + c]: clip_r = sum over c of m[r * 4 + c] * p_c), as the flat bake builds it from b1 270..273 (concourse_pane.cpp concoursePaneBakeFrame).
+// form (m[r * 4 + c]: clip_r = sum over c of m[r * 4 + c] * p_c), as the flat bake builds it from b1 269..272 (concourse_pane.cpp concoursePaneBakeFrame).
 #define EDVR_CV_INV4(X)                                                                                                                                          \
     X(0, m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10])                  \
     X(4, -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10])                 \
@@ -368,7 +368,7 @@ inline const char* inverse4Hlsl() noexcept {
            "}\n";
 }
 
-// The clip matrix in column form from b1 rows 270..273 (rows[r] = row 270 + r): m[r * 4 + c] = rows[c][r], as the flat bake builds it.
+// The clip matrix in column form from b1 rows 269..272 (rows[r] = row 270 + r): m[r * 4 + c] = rows[c][r], as the flat bake builds it.
 inline void clipColumns(const float rows[4][4], float m[16]) noexcept {
     for (int r = 0; r < 4; ++r)
         for (int c = 0; c < 4; ++c) m[r * 4 + c] = rows[c][r];

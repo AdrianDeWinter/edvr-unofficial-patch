@@ -462,9 +462,9 @@ int wmain(int argc, wchar_t** argv) {
     D3D11_INPUT_ELEMENT_DESC effectElements[2]={{"POSITION",0,DXGI_FORMAT_R32G32_FLOAT,0,0,D3D11_INPUT_PER_VERTEX_DATA,0},
         {"TEXCOORD",0,DXGI_FORMAT_R32G32B32A32_FLOAT,1,16,D3D11_INPUT_PER_INSTANCE_DATA,1}};
     ComPtr<ID3D11InputLayout> effectLayout;hr(dev->CreateInputLayout(effectElements,2,effectBlob->GetBufferPointer(),effectBlob->GetBufferSize(),&effectLayout));
-    edvr::EyeDrawSnapshot::rememberLayout(effectLayout.Get(),effectElements,2,0x9AEC596A2B036EA6ull);ctx->IASetInputLayout(effectLayout.Get());
+    edvr::EyeDrawSnapshot::rememberLayout(effectLayout.Get(),effectElements,2,0x479789D0AA4876DFull);ctx->IASetInputLayout(effectLayout.Get());
     for(uint32_t frame:{100u,118u}) {
-        effects.captureSourceMesh(ctx.Get(),frame,0x9AEC596A2B036EA6ull,0,'X',6,1,0,150000,8000);
+        effects.captureSourceMesh(ctx.Get(),frame,0x479789D0AA4876DFull,0,'X',6,1,0,150000,8000);
         effects.captureSourceMesh(ctx.Get(),frame,0x3D05E7CF11AC9BEEull,0,'N',6,209,0,0,0);
     }
     check(effects.draws.size()==4 && effects.vertexDraws==4,"source effects capture vertices throughout eye run");
@@ -475,10 +475,10 @@ int wmain(int argc, wchar_t** argv) {
         check(d.layout.size()==2 && d.layout[1].offset==16 && d.layout[1].classification==1,"source effects retain actual instance layout");
         check(d.streams[0].captureOffset==d.streams[0].offset && d.streams[1].captureOffset==d.streams[1].offset,"effect binding windows do not assume packed mesh layout");
     }
-    effects.capture(ctx.Get(),119,0,0x9AEC596A2B036EA6ull,0,'X',6,1,0);
+    effects.capture(ctx.Get(),119,0,0x479789D0AA4876DFull,0,'X',6,1,0);
     check(effects.draws.size()==4,"effect diagnostic restricted to source image");
     effects.vertexBytes=32*1024*1024;
-    effects.captureSourceMesh(ctx.Get(),119,0x9AEC596A2B036EA6ull,0,'X',6,1,0,0,0);
+    effects.captureSourceMesh(ctx.Get(),119,0x479789D0AA4876DFull,0,'X',6,1,0,0,0);
     check(effects.vertexDeclined>0 && effects.draws.size()==5,"effect vertex budget declines explicitly but retains constants");
 
     // The exact rifle bolt pair reads two endpoint positions plus a stepped
@@ -757,7 +757,7 @@ int wmain(int argc, wchar_t** argv) {
     ctx->VSSetShaderResources(33,1,meshPoolView.GetAddressOf());ctx->VSSetShaderResources(38,1,meshBoneView.GetAddressOf());
     UINT meshStride=8;ctx->IASetVertexBuffers(0,1,meshIds.GetAddressOf(),&meshStride,&zero);
     constexpr uint64_t meshVs=0x7B0DC42D383F694Cull;
-    constexpr uint64_t meshPs=0x0DF03E64DF9DBEF1ull;
+    constexpr uint64_t meshPs=0x634A942BBE49F2BDull;
     wchar_t longestPath[MAX_PATH];for(auto& ch:longestPath)ch=L'x';longestPath[MAX_PATH-1]=0;char bodyReport[1200]{};
     const int bodyLength=std::snprintf(bodyReport,sizeof(bodyReport),edvr::EyeDrawSnapshot::kBodyCaptureReport,longestPath,
         UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,"WRITE FAILED",UINT32_MAX,UINT32_MAX,UINT32_MAX);
@@ -987,12 +987,13 @@ int wmain(int argc, wchar_t** argv) {
             ComPtr<ID3D11Texture2D> c;hr(dev->CreateTexture2D(&eyeColDesc,nullptr,&c));
             hr(dev->CreateRenderTargetView(c.Get(),nullptr,&eyeRtv[e]));
         }
-        // The game's pool-VS b1 is 336 float4 registers (5376 bytes, the
-        // eyemesh snapshot's copy); the camera sits at registers 270..275.
+        // The game's pool-VS b1 is 335 float4 registers (5360 bytes; 336 and
+        // 5376 on build 334925; the eyemesh snapshot's copy); the camera sits at
+        // registers 269..274.
         // Every fixture float holds its own cb1 float index (+ a per-eye and
         // per-frame offset), exact in f32, so a window counted in the wrong
         // units shows up as the wrong index -- version 1 counted floats.
-        constexpr unsigned kCb1Floats=336*4;
+        constexpr unsigned kCb1Floats=335*4;
         auto cb1Value=[](unsigned k,unsigned eye,unsigned frameIndex){
             return float(k)+0.5f*float(eye)+2000.0f*float(frameIndex);
         };
@@ -1082,16 +1083,16 @@ int wmain(int argc, wchar_t** argv) {
                   hd.format==int(DXGI_FORMAT_R32_FLOAT),
                   "depth fixture header round-trips (version 2) with an R32_FLOAT payload format");
             check(hd.constFirstFloat==1024,"the header names the block's first cb1 float: register 256");
-            check(constants.size()==320,"VS b1 registers 256..335 from the first pool draw");
-            bool exact=constants.size()==320;
+            check(constants.size()==316,"VS b1 registers 256..334 (the whole 335-register buffer) from the first pool draw");
+            bool exact=constants.size()==316;
             for(unsigned j=0;exact && j<constants.size();++j)exact=constants[j]==cb1Value(1024+j,eye,0);
-            check(exact,"every block float is its own cb1 float index: registers 256..335, not floats 256..591");
+            check(exact,"every block float is its own cb1 float index: registers 256..334, not floats 256..591");
             // The camera the join needs: the clip matrix's columns at
-            // registers 270..273 and the eye origin at 275.
-            check(constants[(270-256)*4]==cb1Value(1080,eye,0) && constants[(273-256)*4+3]==cb1Value(1095,eye,0),
-                  "view-projection columns cb1[270..273] inside the block");
-            check(constants[(275-256)*4]==cb1Value(1100,eye,0) && constants[(275-256)*4+2]==cb1Value(1102,eye,0),
-                  "eye origin cb1[275] inside the block");
+            // registers 269..272 and the eye origin at 274.
+            check(constants[(269-256)*4]==cb1Value(1076,eye,0) && constants[(272-256)*4+3]==cb1Value(1091,eye,0),
+                  "view-projection columns cb1[269..272] inside the block");
+            check(constants[(274-256)*4]==cb1Value(1096,eye,0) && constants[(274-256)*4+2]==cb1Value(1098,eye,0),
+                  "eye origin cb1[274] inside the block");
             check(grid.size()==64,"64 depth texels");
             for(int y=0;y<8;++y)for(int x=0;x<8;++x) {
                 const float want=0.001f*float(x+y*8)+0.5f*float(eye);
@@ -1146,7 +1147,7 @@ int wmain(int argc, wchar_t** argv) {
             check(readDepthFile(name,hd,constants,grid),"converted depth fixture parses");
             check(hd.format==int(DXGI_FORMAT_R32_FLOAT),"converted payload saved as plain R32_FLOAT");
             check(hd.width==8 && hd.height==8 && grid.size()==64,"converted grid shape");
-            check(constants.size()==320 && constants[(270-256)*4]==cb1Value(1080,eye,0),
+            check(constants.size()==316 && constants[(269-256)*4]==cb1Value(1076,eye,0),
                   "constants intact alongside the conversion");
             for(int i=0;i<64;++i) {
                 const float want=0.25f+0.001f*float(i)+0.5f*float(eye);
@@ -1159,7 +1160,7 @@ int wmain(int argc, wchar_t** argv) {
         check(off.count()==0 && !off.enabled(),"depth capture stays silent while off");
         // A non-eye draw between the two eye passes is skipped (not
         // declined), must not end the open pass, and a constants buffer
-        // that stops short of register 275 keeps an explicit zero-float
+        // that stops short of register 274 keeps an explicit zero-float
         // block on disk.
         edvr::EyeDepthCapture odd;
         odd.configure(true);
@@ -1187,20 +1188,20 @@ int wmain(int argc, wchar_t** argv) {
         check(readDepthFile(oddName,oh,oc,og),"short-constants depth file parses");
         check(oh.constFloats==0 && oc.empty() && oh.constFirstFloat==1024,
               "constants block explicit when b1 is too short");
-        // A buffer that ends exactly after the camera (CB1[276], 4416 bytes):
-        // the window clamps to registers 256..275 and keeps all of it.
-        check(edvr::EyeDepthCapture::constWindowEnd(4416)==4416 &&
-              edvr::EyeDepthCapture::constWindowEnd(4400)==0 &&
+        // A buffer that ends exactly after the camera (CB1[275], 4400 bytes):
+        // the window clamps to registers 256..274 and keeps all of it.
+        check(edvr::EyeDepthCapture::constWindowEnd(4400)==4400 &&
+              edvr::EyeDepthCapture::constWindowEnd(4384)==0 &&
               edvr::EyeDepthCapture::constWindowEnd(8192)==336*16,
-              "the constants window clamps to the buffer and needs register 275");
+              "the constants window clamps to the buffer and needs register 274");
         {
             edvr::EyeDepthCapture tight;
             tight.configure(true);
-            D3D11_BUFFER_DESC tightDesc{};tightDesc.ByteWidth=276*16;tightDesc.Usage=D3D11_USAGE_DEFAULT;
+            D3D11_BUFFER_DESC tightDesc{};tightDesc.ByteWidth=275*16;tightDesc.Usage=D3D11_USAGE_DEFAULT;
             tightDesc.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
             ComPtr<ID3D11Buffer> tightCb1;hr(dev->CreateBuffer(&tightDesc,nullptr,&tightCb1));
-            std::vector<float> tightData(276*4);
-            for(unsigned k=0;k<276*4;++k)tightData[k]=cb1Value(k,0,0);
+            std::vector<float> tightData(275*4);
+            for(unsigned k=0;k<275*4;++k)tightData[k]=cb1Value(k,0,0);
             ctx->UpdateSubresource(tightCb1.Get(),0,nullptr,tightData.data(),0,0);
             ctx->VSSetConstantBuffers(1,1,tightCb1.GetAddressOf());
             const unsigned tightFrame=9300;
@@ -1212,8 +1213,8 @@ int wmain(int argc, wchar_t** argv) {
             _snwprintf_s(tightName,64,_TRUNCATE,L"depth_TIGHT_f%u_A.bin",tightFrame);
             DepthHeader th{};std::vector<float> tc,tg;
             check(readDepthFile(tightName,th,tc,tg),"tight-constants depth file parses");
-            check(th.constFirstFloat==1024 && tc.size()==80 && tc[(275-256)*4+2]==cb1Value(1102,0,0),
-                  "a CB1[276] buffer yields registers 256..275, the eye origin included");
+            check(th.constFirstFloat==1024 && tc.size()==76 && tc[(274-256)*4+2]==cb1Value(1098,0,0),
+                  "a CB1[275] buffer yields registers 256..274, the eye origin included");
         }
         // A multisampled depth target is declined, never half-copied.
         edvr::EyeDepthCapture msaa;
@@ -1388,8 +1389,8 @@ int wmain(int argc, wchar_t** argv) {
         UINT first=16,num=288;ranged->VSSetConstantBuffers1(1,1,camera.GetAddressOf(),&first,&num);
         edvr::EyeMeshJoinStamp join;join.sceneFrame=799;join.validFlags=1;
         for(int eye=0;eye<2;++eye) {
-            menu.capture(ctx.Get(),801,0,eye,join,eye*10,0xDE545DC8EE4FBB87ull,0,'I',900,1,0,2,static_cast<int32_t>(opticBase),1);
-            menu.evidence.candidateDrawIssued(ctx.Get(),true,0xDE545DC8EE4FBB87ull,0);
+            menu.capture(ctx.Get(),801,0,eye,join,eye*10,0x01BC4D64051EFDEFull,0,'I',900,1,0,2,static_cast<int32_t>(opticBase),1);
+            menu.evidence.candidateDrawIssued(ctx.Get(),true,0x01BC4D64051EFDEFull,0);
             for(unsigned family=0;family<3;++family) {
                 const uint64_t vs=family==1?S::kLateMenuBaseVs:S::kLateMenuVs,ps=family==1?S::kLateMenuBasePs:S::kLateMenuPs;
                 menu.capture(ctx.Get(),801,0,eye,join,eye*10+family+1,vs,ps,'I',family==0?6u:360u,1,1,2,static_cast<int32_t>(opticBase),2);
