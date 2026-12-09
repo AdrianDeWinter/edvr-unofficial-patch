@@ -19,8 +19,8 @@
 #endif
 
 // Fleet Carrier corridor bulkhead doorway occlusion-culling exemption (carrier_door_occlusion_core.h explains the
-// mechanism and build-334925 pins). This file places two CodeHooks through 44-byte relays on TestBox (exe+0x288C760)
-// and TestSphere (exe+0x288D1C0), both sharing g_relayGate (0 outside Fleet Carriers on foot -> zero detour overhead).
+// mechanism and build-337337 pins). This file places two CodeHooks through 44-byte relays on TestBox (exe+0x28D2150)
+// and TestSphere (exe+0x28D2BB0), both sharing g_relayGate (0 outside Fleet Carriers on foot -> zero detour overhead).
 // While on foot aboard a Fleet Carrier, kinematic_eval_hook scopes matching doorway records on each worker thread so
 // main-view (slot < 2) occlusion tests return visible and count/log any prevented native culls.
 
