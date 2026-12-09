@@ -1,7 +1,7 @@
 #pragma once
 // Fleet Carrier corridor bulkhead doorway occlusion-culling exemption (issue #343).
 // Always on in both VR and flat profiles (no config key); idle at zero relay cost outside Fleet Carriers on foot.
-// Pure rules, build-334925 pins, and formatters live in carrier_door_occlusion_core.h; the rig is
+// Pure rules, build-337337 pins, and formatters live in carrier_door_occlusion_core.h; the rig is
 // tools/carrier_door_occlusion_test.
 #include <cstddef>
 #include <cstdint>
@@ -9,7 +9,7 @@
 namespace edvr {
 
 // Install the TestBox and TestSphere hooks once at D3D11 startup (both VR and flat profiles).
-// Stands down cleanly with one log line on any build other than 334925 or on any prologue/call-site mismatch.
+// Stands down cleanly with one log line on any build other than 337337 or on any prologue/call-site mismatch.
 void carrierDoorOcclusionInstall();
 
 // Poll once a second on the Present thread after the config reload: activates the exemption only while on foot
