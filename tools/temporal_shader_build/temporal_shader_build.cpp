@@ -1286,7 +1286,7 @@ static void selfTest() {
                 D3D11_SHADER_INPUT_BIND_DESC bind{};
                 ID3D11ShaderReflectionConstantBuffer* cbuffer = reflection ? reflection->GetConstantBufferByName("Turret") : nullptr;
                 D3D11_SHADER_BUFFER_DESC bufferDesc{};
-                // Signature H (the Scorpion's hologram) also reads the draw's own vertex constants at b1, GameVS: 280 registers, of which rows 277 to 279 are the camera's right, up and forward.
+                // Signature H (the Scorpion's hologram) also reads the draw's own vertex constants at b1, GameVS: 279 registers, of which rows 276 to 278 are the camera's right, up and forward.
                 // Signature I reads the draw's VS b0 at GS b1 (SheetClip) and VS b1 at GS b2 (SheetCam) and keeps only the card interior.
                 const bool scene = i == stm::kSceneSignature;
                 const bool turret = SUCCEEDED(reflection ? reflection->GetResourceBindingDescByName("Turret", &bind) : E_FAIL) && bind.Type == D3D_SIT_CBUFFER &&
@@ -1311,7 +1311,7 @@ static void selfTest() {
                     ID3D11ShaderReflectionConstantBuffer* sceneBuffer = reflection ? reflection->GetConstantBufferByName("GameVS") : nullptr;
                     check(reflection && SUCCEEDED(reflection->GetResourceBindingDescByName("GameVS", &sceneBind)) && sceneBind.Type == D3D_SIT_CBUFFER && sceneBind.BindPoint == stm::kGameCbSlot &&
                           sceneBind.BindCount == 1 && sceneBuffer && SUCCEEDED(sceneBuffer->GetDesc(&sceneDesc)) && sceneDesc.Size == 16u * stm::kSceneRows,
-                          "...signature H's GameVS is the draw's vertex constants at b1, 280 registers, so rows 277 to 279 are in range");
+                          "...signature H's GameVS is the draw's vertex constants at b1, 279 registers, so rows 276 to 278 are in range");
                 }
             }
         }
