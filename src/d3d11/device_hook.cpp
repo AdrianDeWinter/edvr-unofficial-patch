@@ -963,6 +963,8 @@ HRESULT STDMETHODCALLTYPE hookedCreateTexture2D(ID3D11Device* self,
         if (shrunk) desc = &netDesc;
     }
     const HRESULT hr = createTexture2DForwarded(self, desc, init, out);
+    // The Map hook's memo forgets the new texture's address, as hookedDevCreate does for the other resource creates.
+    if (SUCCEEDED(hr) && out && *out) vScreenMapMemoForget(*out);
     if (self == g_state->device) {
         if (FAILED(hr)) {
             noteDeviceCreateFailure(kDevCreateTexture2D, hr, desc, init, false);
@@ -1149,6 +1151,12 @@ template <size_t Slot, bool FirstIsResource>
 HRESULT STDMETHODCALLTYPE hookedDevCreate(ID3D11Device* self, const void* first,
                                           const void* second, void** out) {
     const HRESULT hr = g_state->realDevCreate[Slot](self, first, second, out);
+    // A new buffer or texture may sit where a destroyed resource lived: the Map hook's memo forgets the address
+    // (vscreen.h, vScreenMapMemoForget). Every device, not only ours: it is a load and a compare, and it leaves no
+    // address memoised across a create whatever device made it. Views are not resources and are never mapped.
+    if constexpr (Slot == kDevCreateBuffer || Slot == kDevCreateTexture1D || Slot == kDevCreateTexture3D) {
+        if (SUCCEEDED(hr) && out && *out) vScreenMapMemoForget(*out);
+    }
     // Patching in place hooks the CLASS, so another device sharing the table
     // arrives here too. It gets the same forward; only ours gets the line.
     if (self == g_state->device) {
@@ -3189,17 +3197,17 @@ void hookDevice(ID3D11Device* device) {
             if (runtimeFlatProfile()) introSkipConfigure(Config::get());
             flatTemporalStart(device);
             // The game's own vertex-buffer cache repair (vertex_resync_hook.cpp): a CodeHook on Frontier's input-assembler flush, once, in BOTH profiles -- the stale
-            // cache is the game's, not VR's. A build that is not 334925 is one log line and nothing patched.
+            // cache is the game's, not VR's. A build that is not 337337 is one log line and nothing patched.
             vertexResyncInstall();
             // The light grid cache (light_grid_cache_hook.cpp; docs/light-grid-cache-2026-10-13.md): a CodeHook on the game's fragment-culling cluster builder, once, in BOTH
-            // profiles -- the builder is the game's. No key: exact, and verified against the game's own rebuild while it runs. A build that is not 334925 is one log line.
+            // profiles -- the builder is the game's. No key: exact, and verified against the game's own rebuild while it runs. A build that is not 337337 is one log line.
             lightGridCacheInstall();
-            // System-adaptive asset streaming boost (stream_boost.cpp): lifts the build-334925 StreamLoad cap, fResStreamPool cap, and backlog pump budget scaled to host storage, CPU, RAM, profile, and VRAM headroom.
+            // System-adaptive asset streaming boost (stream_boost.cpp): lifts the build-337337 StreamLoad cap, fResStreamPool cap, and backlog pump budget scaled to host storage, CPU, RAM, profile, and VRAM headroom.
             streamBoostInstall();
-            // The vehicle rig (vehicle_rig.cpp, issue 186): a hook on the camera's SetTarget that reads the player vehicle's rigs and supplies the flat profile's vehicle frame, both profiles; no key. A build that is not 334925 is one log line.
+            // The vehicle rig (vehicle_rig.cpp, issue 186): a hook on the camera's SetTarget that reads the player vehicle's rigs and supplies the flat profile's vehicle frame, both profiles; no key. A build that is not 337337 is one log line.
             vehicleRigInstall();
             // The terrain cull cover (terrain_cull_cover_hook.cpp; docs/terrain-culling.md): a CodeHook on the game's cull-plane builder, always on for a scope with VR (the flat
-            // profile passes through per call). A build that is not 334925 is scanned for the call site; anything short of one match is one log line and nothing patched.
+            // profile passes through per call). A build that is not 337337 is scanned for the call site; anything short of one match is one log line and nothing patched.
             terrainCullCoverInstall(!runtimeScopeIncludesVr());
             // Fleet Carrier bulkhead doorway occlusion exemption (carrier_door_occlusion_hook.cpp, issue #343): CodeHooks on TestBox and TestSphere, idle until on foot aboard a Fleet Carrier in either VR or flat.
             carrierDoorOcclusionInstall();
