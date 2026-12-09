@@ -57,12 +57,12 @@ inline void run209(Check&& check) {
     const uintptr_t base = 0x7FF600000000ull;
     // ---- 1. the constants: build 334925's addresses, offsets and prologues (the RE note's, read from the exe) ----------------------------------------------------------------------------
     {
-        check(shop::kShowRva == 0x9C3960 && shop::kCloseRva == 0x9C22A0 && shop::kSetStateRva == 0xA237B0 && shop::kKioskStartRva == 0x1973820 && shop::kKioskStopRva == 0x1916440 &&
-                  shop::kSuitVtableRva == 0x5255D20 && shop::kWeaponsVtableRva == 0x5255A20 && shop::kKioskVtableRva == 0x51E9770 && shop::kOffOpen == 0x79 && shop::kOffKiosk == 0x1F8,
-              "F209: the addresses are build 334925's (Show 0x9C3960, Close 0x9C22A0, SetState 0xA237B0, kiosk start 0x1973820 and stop 0x1916440; vtables suit 0x5255D20, weapons 0x5255A20, kiosk 0x51E9770; bytes +0x79 and +0x1F8)");
-        check(shop::kLiveryVtableRva == 0x5612F30 && shop::kWeaponLiveryVtableRva == 0x5614328 && shop::kClassCount == 6 && shop::kLivery == 3 && shop::kWeaponLivery == 4 && shop::kOutfitting == 5 &&
-                  shop::kOutfittingVtableRva == 0x524D908,
-              "F228: the Livery screens' vtables are build 334925's (HumanoidLiveryActivity 0x5612F30, HumanoidWeaponLiveryActivity 0x5614328; their Show, IsOpen and Close slots hold the buy screens' functions; F234: and the loadout browser's 0x524D908), six classes");
+        check(shop::kShowRva == 0x9C6900 && shop::kCloseRva == 0x9C5240 && shop::kSetStateRva == 0xA26750 && shop::kKioskStartRva == 0x19AF000 && shop::kKioskStopRva == 0x1951FE0 &&
+                  shop::kSuitVtableRva == 0x5307920 && shop::kWeaponsVtableRva == 0x5307620 && shop::kKioskVtableRva == 0x529A668 && shop::kOffOpen == 0x79 && shop::kOffKiosk == 0x1F8,
+              "F209: the addresses are build 337337's (Show 0x9C6900, Close 0x9C5240, SetState 0xA26750, kiosk start 0x19AF000 and stop 0x1951FE0; vtables suit 0x5307920, weapons 0x5307620, kiosk 0x529A668; bytes +0x79 and +0x1F8)");
+        check(shop::kLiveryVtableRva == 0x56CDB78 && shop::kWeaponLiveryVtableRva == 0x56CEF70 && shop::kClassCount == 6 && shop::kLivery == 3 && shop::kWeaponLivery == 4 && shop::kOutfitting == 5 &&
+                  shop::kOutfittingVtableRva == 0x52FF3E0,
+              "F228: the Livery screens' vtables are build 337337's (HumanoidLiveryActivity 0x56CDB78, HumanoidWeaponLiveryActivity 0x56CEF70; their Show, IsOpen and Close slots hold the buy screens' functions; F234: and the loadout browser's 0x52FF3E0), six classes");
         check(shop::kShowPrologueBytes == 14 && shop::kShowPrologue[0] == 0x40 && shop::kShowPrologue[1] == 0x53 && shop::kShowPrologue[13] == 0xE8 && shop::kClosePrologueBytes == 15 &&
                   shop::kClosePrologue[6] == 0x80 && shop::kClosePrologue[7] == 0x79 && shop::kClosePrologue[8] == 0x79 && shop::kSetStatePrologueBytes == 10 && shop::kSetStatePrologue[9] == 0xE8 &&
                   shop::kKioskStartPrologueBytes == 16 && shop::kKioskStartPrologue[0] == 0x48 && shop::kKioskStartPrologue[2] == 0xC4 && shop::kKioskStopPrologueBytes == 16 &&

@@ -14008,7 +14008,7 @@ def _hclip_why(text):
 
 def _hclip_text(clip, clipparts, clipw):
     """F143: the coat's clip modifiers. The fade hook's step reads the clip modifier ("pVertexClipAmount": amount, enable, dirty) of every part of the local third-person avatar that
-    has an instance, with [AMC+0x321] and [AMC+0x322] and the view masks, at the first call, when the outfit changes and when EDVR's armed state first changes to a state not yet
+    has an instance, with the AMC flag bytes 1 and 2 ([AMC+0x321] and [AMC+0x322] on 334925, +0x329 and +0x32A on 337337) and the view masks, at the first call, when the outfit changes and when EDVR's armed state first changes to a state not yet
     read in that outfit, at most 24 a session (F147; the F143 to F146 builds read every 5 s and at every armed change, and their logs say "on the 5 s clock"); the lines name the
     armed state (unarmed, weapon, tool) and why they were read.
     The text gives the snapshots by armed state, the parts whose modifier (set or not, enable, amount) differs between unarmed and an armed state (the discriminating read: what
@@ -14022,7 +14022,7 @@ def _hclip_text(clip, clipparts, clipw):
         flags = collections.OrderedDict()
         for x in clip:
             flags.setdefault(x["armed"], set()).add("%s/%s" % (x["f321"], x["f322"]))
-        out.append("[AMC+0x321]/[AMC+0x322] by state: " + ", ".join("%s %s" % (a, " ".join(sorted(v))) for a, v in flags.items()))
+        out.append("AMC flag bytes 1/2 by state: " + ", ".join("%s %s" % (a, " ".join(sorted(v))) for a, v in flags.items()))
     sigs = collections.OrderedDict()   # name -> armed -> set of (kind, enable, amount)
     for x in clipparts:
         for m in _HCLIP_ENTRY_RE.finditer(x["body"]):
@@ -18337,7 +18337,7 @@ HEALTH_RULES = (
         # that outfit; the builds before read every 5 s and at each armed change, and their words are still read), and the coat's unclip writes
         ("clip", r"native on foot outfit clip \(F143\) #(?P<n>\d+) armed (?P<armed>unarmed|weapon|tool) \(read (?P<why>on the 5 s clock|when the armed state changed \(or at the first call\)|"
                  r"when the armed state first changed to this state in this outfit|at the first call|when the outfit changed)\): "
-                 r"\[AMC\+0x321\] (?P<f321>0x[0-9A-F]{2}|unread) \[AMC\+0x322\] (?P<f322>0x[0-9A-F]{2}|unread), (?P<parts>\d+) parts have instances, (?P<mods>\d+) of them a clip "
+                 r"\[AMC\+0x32[19]\] (?P<f321>0x[0-9A-F]{2}|unread) \[AMC\+0x32[2A]\] (?P<f322>0x[0-9A-F]{2}|unread), (?P<parts>\d+) parts have instances, (?P<mods>\d+) of them a clip "
                  r"modifier; the parts follow$"),
         ("clipparts", r"native on foot outfit clip parts \(F143\) #(?P<n>\d+) armed (?P<armed>unarmed|weapon|tool): (?P<body>\[.+\])$"),
         ("clipw", r"native on foot full outfit clip \(F143\) " + H_WL + r": modifiers unclipped (?:by the A/B|for the coat) (?P<writes>\d+) \(by name: (?P<names>.+?)\), write faults (?P<faults>\d+)$"),
@@ -23754,7 +23754,7 @@ def self_test_health():
         check("F143 full outfit: the clip modifiers differ between unarmed and armed (the discriminating read)",
               [clip_hdr(why="at the first call"), clip_parts(), clip_hdr(n=2, armed="weapon", why="when the armed state first changed to this state in this outfit", f322="0x04"),
                clip_parts(n=2, armed="weapon", body=CLIPBODY_OFF)], 0, [("IDLE", FO142)],
-              has=["clip: 2 snapshot(s) (unarmed 1, weapon 1)", "read: first call 1, armed state changed 1", "[AMC+0x321]/[AMC+0x322] by state: unarmed 0x08/0x00, weapon 0x08/0x04",
+              has=["clip: 2 snapshot(s) (unarmed 1, weapon 1)", "read: first call 1, armed state changed 1", "AMC flag bytes 1/2 by state: unarmed 0x08/0x00, weapon 0x08/0x04",
                    "modifier differs between unarmed and armed on: EVASuit_Gear_Back (unarmed enable 1 amount 0.000, weapon enable 0 amount 0.000)",
                    "parts with a modifier: EVASuit_Gear_Back, EVASuit_Torso"], lacks=["UNPARSED", "EVASuit_Torso (unarmed"])
         check("F143 full outfit: no modifier differs between unarmed and armed", [clip_hdr(), clip_parts(), clip_hdr(n=2, armed="weapon"), clip_parts(n=2, armed="weapon")], 0,
