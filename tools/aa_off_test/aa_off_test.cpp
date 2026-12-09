@@ -161,6 +161,26 @@ void testMarkerFixWiring() {
           "marker bind wiring: every write of the pending decision mirrors the flag the fast path reads (two sets, two clears, and the shutdown's)");
 }
 
+// The marker probe's Map tee reads a watched buffer's description from the buffer, never from hookedMap's MapMemo: the memo keys it by address and
+// keeps it, so a buffer the game re-creates at a freed address would arrive with the old buffer's size (on 337337 the marker composite's instance
+// stream, 557,056 bytes, arrived as 21,400). Red before 8df99496: the tee took bufferDescKnown/bufferBytes/bufferStride from the memo.
+void testMarkerProbeMapDesc() {
+    const std::string v = slurpFile("src/d3d11/vscreen.cpp"), n = slurpFile("src/d3d11/native_on_foot.cpp"), h = slurpFile("src/d3d11/native_on_foot.h");
+    check(!v.empty() && !n.empty() && !h.empty(), "probe map desc: vscreen.cpp, native_on_foot.cpp and native_on_foot.h open (run from the repository root)");
+    check(countOf(h, "void nativeOnFootMarkerProbeMap(ID3D11Resource* resource, void* data, int mapType);") == 1 &&
+              countOf(v, "nativeOnFootMarkerProbeMap(res, mapped->pData, static_cast<int>(type));") == 1 && countOf(v, "knownBuf") == 0,
+          "probe map desc: the tee takes the resource, its data and the map type only; hookedMap passes no memoised description");
+    const std::string sig = "void nativeOnFootMarkerProbeMap(ID3D11Resource* res, void* data, int mapType) {";
+    const size_t at = n.find(sig), lambda = at == std::string::npos ? at : n.find("auto ensureDesc = [&] {", at), body = lambda == std::string::npos ? lambda : n.find("\n    };", lambda);
+    const std::string head = lambda == std::string::npos ? std::string() : n.substr(at, lambda - at);
+    const std::string desc = body == std::string::npos ? std::string() : n.substr(lambda, body - lambda);
+    check(countOf(n, sig) == 1 && countOf(head, "bool descQueried = false;") == 1 && countOf(head, "byteWidth = 0;") == 1 && countOf(head, "stride = 0;") == 1,
+          "probe map desc: the tee starts with no description, so every watched branch asks for one");
+    check(countOf(desc, "res->GetType(&dim);") == 1 && countOf(desc, "->GetDesc(&d);") == 1 && countOf(desc, "byteWidth = d.ByteWidth;") == 1 &&
+              countOf(desc, "stride = d.StructureByteStride;") == 1,
+          "probe map desc: ensureDesc reads GetType and GetDesc from the resource itself");
+}
+
 // Cut B: the bind records. Only AA off with engine velocity closed skips VsSrv33 and Blend.
 void testBindShadows() {
     check(edvr::bindShadowsSkipped(true, false), "bind shadows: skipped with AA off and engine velocity closed");
@@ -619,6 +639,7 @@ int main(int argc, char** argv) {
     testFastPathTable();
     testMarkerFixBind();
     testMarkerFixWiring();
+    testMarkerProbeMapDesc();
     testBindShadows();
     testThunkModel();
     testBindToggle();

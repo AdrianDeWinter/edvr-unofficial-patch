@@ -15,7 +15,7 @@
 //
 // THE MATCH. A draw's instance stream entry (stride 8; x is the record index counted from the t33 view's FirstElement) names the record the
 // draw reads: record = FirstElement + x. The view-space position the vertex shader forms is rows . (X - o, 1): the view rows (b0 rows 9-11)
-// applied to the record position less the scene origin (b1 row 275).
+// applied to the record position less the scene origin (b1 row 274).
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -269,7 +269,7 @@ inline bool matchStream(const uint8_t* entries, uint32_t n, uint32_t first, cons
     return any;
 }
 
-// F45: THE VIEW CACHE. An eye's view as a draw read it: b0 rows 9-11 and b1 row 275, by frame and eye; the last N kept.
+// F45: THE VIEW CACHE. An eye's view as a draw read it: b0 rows 9-11 and b1 row 274, by frame and eye; the last N kept.
 struct View {
     bool valid = false;
     uint32_t frame = 0;
@@ -327,7 +327,7 @@ inline double markerAngle(const float rowsA[12], const float oA[4], const float 
 }
 
 // F46: THE NDC PAIR. The world pool draws' view-projection is b1 rows 269..272 in row-vector form, clip = x r270 + y r271 + z r272 + r273,
-// applied to (P - o, 1) with o = b1 row 275 (rows[16]: rows 269..272, row after row). The marker composite (VS 40A7736ED56EF38F) reads b0
+// applied to (P - o, 1) with o = b1 row 274 (rows[16]: rows 269..272, row after row). The marker composite (VS 40A7736ED56EF38F) reads b0
 // rows 4, 5 and 7 only: clip.x = r4 . p, clip.y = r5 . p and w = |r7 . p|, with p = (X0 - o_hud, 1).
 inline void worldClip(const float rows[16], const double p[3], const double o[3], double clip[4]) noexcept {
     const double v[3] = {p[0] - o[0], p[1] - o[1], p[2] - o[2]};
@@ -769,7 +769,7 @@ inline bool axisFromTangents(const float tan[4], double axis[2]) noexcept {
 // The icon's offset from its anchor, from the draw's own geometry as the vertex shader forms it (40A7736ED56EF38F, disassembled): a vertex position
 // is decoded from PACKEDVERTEXDATAA.xyz (two forms, selected by bits 24..30 of z), turned by the instance record's quaternion (words 2 and 3 of the
 // record: four unorm16 as u / 32768 - 1; q = (w2 lo, w2 hi, w3 lo, w3 hi); v' = (2 w^2 - 1) v + 2 (q . v) q + 2 w (q x v)), scaled by the record's
-// word 1 (a float) and added to the anchor (record +16 less b1 row 275). e = ndc(anchor) - ndc(the centre vertex): the anchor sits e above the disc.
+// word 1 (a float) and added to the anchor (record +16 less b1 row 274). e = ndc(anchor) - ndc(the centre vertex): the anchor sits e above the disc.
 inline bool decodePackedPosition(uint32_t a0, uint32_t a1, uint32_t a2, double out[3]) noexcept {
     const uint32_t mode = (a2 >> 24) & 0x7Fu;
     if (mode == 64u) {
@@ -918,7 +918,7 @@ inline bool readIndexRange(const uint8_t* bytes, uint32_t count, uint32_t indexS
 
 // F62c: THE PATCH DECISION (fix.native_on_foot_marker_fix). F53's trust gate (P through the scene rows and through the temporal pass's camera
 // agreeing under 1 px) is gone: the two are not meant to agree, and it refused about 45% of frames. The target stays ndc(P through the eye's
-// scene rows) + e: the 16-frame image dump of log 034818 shows P through cb1 270..273 following the displayed world within 5..10%, and the
+// scene rows) + e: the 16-frame image dump of log 034818 shows P through cb1 270..273 (on 334925; 269..272 on 337337) following the displayed world within 5..10%, and the
 // drawn marker lagging it about 1.75 frames. A draw whose key is matched in this eye and in the other is patched when the eye's scene rows
 // are usable (sceneRowsState), P has a find, both w > 0 and |dx|, |dy| < kPatchGateNdc; otherwise the draw is refused for the first reason
 // that holds.
