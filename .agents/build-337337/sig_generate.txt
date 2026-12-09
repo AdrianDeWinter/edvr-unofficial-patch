@@ -1,0 +1,12 @@
+reference scan: 2870 candidate fields for 64 wanted addresses
+338 targets: 286 code in 154 units, 52 data
+table: 272 units, 2570 mask ranges, 67403 bytes (unit lengths 4..4355)
+code targets: leaf 21, in a non-unique function 12 (8 of those have no caller reference, 0 no neighbour either), undecodable or suspect 0, in no unit 0
+data targets: no usable reference 8 (of those, no other way to find 0), references only outside the code targets' units 31
+clone targets with fingerprints 10; named only by neighbours (layout-only) 0
+  non-unique: 0x1F2410 0x5294E0 0x8BEA20 0x19B3F40 0x19B3FD5 0x19B4059 0x2864CE0 0x42B8380 0x42E2150 0x4333F60 0x106D8E0 0xF81910
+  non-unique, no caller: 0x8BEA20 0x19B3F40 0x19B3FD5 0x19B4059 0x2864CE0 0x42E2150 0x106D8E0 0xF81910
+  non-unique, fingerprinted: 0x8BEA20 0x19B3F40 0x19B3FD5 0x19B4059 0x2864CE0 0x42B8380 0x42E2150 0x4333F60 0x106D8E0 0xF81910
+  data, no reference: 0x4E27438 0x4E27440 0x4E27600 0x51FCAD0 0x52EB4F8 0x52EC240 0x52EC248 0x5552000
+generated in 2.9s
+wrote build\hook_signatures_334925.json

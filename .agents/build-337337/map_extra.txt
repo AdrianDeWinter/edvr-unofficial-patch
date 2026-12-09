@@ -1,0 +1,233 @@
+﻿old EliteDangerous64-334925.exe: 301531 code units; new EliteDangerous64-337337.exe: 304725 code units; map loaded from cache (built in 44s)
+old RVA      new RVA      status      detail
+0x100000     0x101060     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100012     0x101072     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100022     0x101082     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100032     0x101092     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100046     0x1010A6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100072     0x1010D2     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x1000C2     0x101122     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x1000F2     0x101152     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 8 data refs, 0 image-base refs
+0x100406     0x101466     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x100AE6     0x101B46     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x100E46     0x101EA6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x100EA6     0x101F06     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x100FF6     0x102056     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x10103A     0x10209A     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x101046     0x1020A6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x101406     0x102466     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x101E46     0x102EA6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x101FF6     0x103056     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x1020F2     0x103152     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 141 data refs, 0 image-base refs
+0x106000     ~0x107060    CHANGED     unit 0x1059B0 (7388 bytes); in-order; same-length; 24B at T: 3 differ; 12 unexplained diff run(s) at +0x234,0x67E,0x89D,0xACD
+0x107000     0x108060     RELOC-ONLY  in-order; 41 code refs exact, 0 code refs in span, 77 data refs, 0 image-base refs
+0x107E46     0x108EA6     RELOC-ONLY  in-order; 41 code refs exact, 0 code refs in span, 77 data refs, 0 image-base refs
+0x111111     0x112171     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 128 data refs, 0 image-base refs
+0x123456     0x1244B6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x155543     0x156C43     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x199983     0x19B083     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x1A2B3C     0x1A423C     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x1B8803     0x1B9F03     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x208006     0x209626     IDENTICAL   in-order
+0x208046     0x209666     IDENTICAL   in-order
+0x208EA6     0x20A4C6     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x30C07A     0x30D69A     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x30F9B0     0x310FD0     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x31B1EF     0x31C80F     IDENTICAL   in-order
+0x4D5E0F     0x4D742F     RELOC-ONLY  in-order; 190 code refs exact, 0 code refs in span, 35 data refs, 32 image-base refs
+0x4E3821     0x4E4E41     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x4E3822     0x4E4E42     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x4E3921     0x4E4F41     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x4E9E10     0x4EB430     IDENTICAL   in-order
+0x4E9E4F     0x4EB46F     IDENTICAL   in-order
+0x50EC09     0x50FCA9     RELOC-ONLY  in-order; 4 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x50ED69     0x50FE09     RELOC-ONLY  in-order; 4 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x5103A4     0x511444     RELOC-ONLY  in-order; 10 code refs exact, 0 code refs in span, 4 data refs, 0 image-base refs
+0x518553     0x5195B3     RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 7 data refs, 0 image-base refs
+0x519100     0x51A160     RELOC-ONLY  in-order; 8 code refs exact, 0 code refs in span, 24 data refs, 0 image-base refs
+0x519CF2     0x51AD52     RELOC-ONLY  in-order; 16 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0x519CFC     0x51AD5C     RELOC-ONLY  in-order; 16 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0x519D28     0x51AD88     RELOC-ONLY  in-order; 16 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0x519DAB     0x51AE0B     RELOC-ONLY  in-order; 16 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0x51A08B     0x51B0EB     RELOC-ONLY  in-order; 16 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0x51AF0B     0x51BF6B     RELOC-ONLY  in-order; 4 code refs exact, 0 code refs in span, 7 data refs, 3 image-base refs
+0x51B06B     0x51C0CB     RELOC-ONLY  in-order; 4 code refs exact, 0 code refs in span, 7 data refs, 3 image-base refs
+0x51D6E0     0x51E740     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x51D6E6     0x51E746     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x51D6F5     0x51E755     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x51FA10     0x520A70     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x51FAD2     0x520B32     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x51FB3C     0x520B9C     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x51FB49     0x520BA9     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x522C7C     0x523CDC     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x522CA0     0x523D00     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x522CF5     0x523D55     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x5372C0     0x538370     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x537325     0x5383D5     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x537340     0x5383F0     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x53A690     0x53BCF0     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x540310     0x541BE0     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x54044E     0x541D1E     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x540471     0x541D41     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x543F30     0x545C30     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x543F8D     0x545C8D     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x54C97F     0x54EB7F     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x553420     0x555820     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 5 data refs, 0 image-base refs
+0x553653     0x555A53     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 5 data refs, 0 image-base refs
+0x55B635     0x55DAF5     RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x55B820     0x55DCE0     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x55B910     0x55DDD0     IDENTICAL   in-order
+0x55F720     0x561BE0     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 36 data refs, 0 image-base refs
+0x58B574     ~0x58DDD4    CHANGED     unit 0x58DDD4 (188 bytes); in-order; entry; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x5E
+0x58B630     0x58DE90     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 9 data refs, 0 image-base refs
+0x58BB2F     0x58E38F     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x58BED7     0x58E737     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x590468     0x592C88     RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 10 data refs, 0 image-base refs
+0x594DA0     0x5975C0     RELOC-ONLY  in-order; 9 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x5956E0     0x597F00     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x598840     0x59B060     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x5989F0     0x59B210     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x598DC0     0x59B600     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x599010     0x59B850     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x599FB0     -            NOT-FOUND   no unit paired; best guesses 0x59BC60 (score 0.00), 0x59BDF6 (score 0.00), 0x59BB80 (score 0.00)
+0x5D4241     ~0x5D6941    CHANGED     unit 0x5D68E0 (114 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x25
+0x5D68A6     0x5D8FA6     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x5D6BBD     0x5D92BD     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 5 data refs, 0 image-base refs
+0x5D6C20     0x5D9320     IDENTICAL   in-order
+0x5D6D1F     0x5D941F     IDENTICAL   in-order
+0x5D6E7F     0x5D957F     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 14 data refs, 0 image-base refs
+0x5D6ECD     0x5D95CD     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 14 data refs, 0 image-base refs
+0x5D7200     0x5D9900     IDENTICAL   in-order
+0x5E9FD0     0x5EC6F0     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x70FFA0     0x712DE0     RELOC-ONLY  in-order; 35 code refs exact, 0 code refs in span, 4 data refs, 1 image-base refs
+0x777717     0x77A4F7     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x7EFFA0     ~0x7F2D80    CHANGED     unit 0x7F2D23 (210 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x25
+0x7FA000     0x7FCDE0     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x7FFF9E     0x802D7E     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x7FFF9F     0x802D7F     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x7FFFA0     0x802D80     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x81FFA0     0x822E60     RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x82FFA0     0x832E60     IDENTICAL   in-order
+0x830FA0     0x833E60     IDENTICAL   in-order
+0x86DEF5     0x870DD5     RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x8FFFA0     0x902F60     RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x90FFA0     0x912F60     RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x91FFA0     0x922F60     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 9 data refs, 0 image-base refs
+0x920018     0x922FD8     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 9 data refs, 0 image-base refs
+0x92FFA0     0x932F60     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x93FFA0     0x942F60     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x94FFA0     0x952F60     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x95FFA0     0x962F60     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x96FFA0     0x972F60     RELOC-ONLY  in-order; 15 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x99C094     0x99F054     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x9FFFC0     0xA02F60     RELOC-ONLY  in-order; 8 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0xA0FFC0     0xA12F60     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xA102C0     0xA13260     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xA3FFA0     0xA42F40     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xA401F0     0xA43190     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 22 data refs, 0 image-base refs
+0xA4FFA0     0xA52F40     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xA5FFA0     0xA62F40     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xABCD80     0xABFD20     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0xABCD81     0xABFD21     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0xABCD8F     0xABFD2F     RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0xC0FF8E     0xC1FEBE     RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0xFEFFA0     0x101ACE0    RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0xFFFEA0     0x102ABE0    RELOC-ONLY  in-order; 4 code refs exact, 0 code refs in span, 5 data refs, 0 image-base refs
+0xFFFF9E     0x102ACDE    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0xFFFF9F     0x102ACDF    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0xFFFFA0     0x102ACE0    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x1000133    0x102AE73    RELOC-ONLY  in-order; 5 code refs exact, 0 code refs in span, 6 data refs, 0 image-base refs
+0x1030C80    0x105CC40    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x1073956    ~0x109E8F6   CHANGED     unit 0x109E117 (2326 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x90B
+0x12D227D    0x12FDBBD    RELOC-ONLY  in-order; 15 code refs exact, 0 code refs in span, 146 data refs, 0 image-base refs
+0x150E748    0x153AF68    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x19B3FD2    0x19EC7F2    RELOC-ONLY  moved; 1 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x19B4056    0x19EC876    RELOC-ONLY  moved; 4 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x19FFF40    ~0x1A3BE80   CHANGED     unit 0x1A3BE30 (110 bytes); in-order; same-length; 24B at T: 3 differ; 1 unexplained diff run(s) at +0x44
+0x19FFF48    ~0x1A3BE88   CHANGED     unit 0x1A3BE30 (110 bytes); in-order; same-length; 24B at T: 3 differ; 1 unexplained diff run(s) at +0x44
+0x1A2B304    ~0x1A67684   CHANGED     unit 0x1A669AD (3325 bytes); in-order; same-length; 24B at T: 0 differ; 9 unexplained diff run(s) at +0x292,0x330,0x339,0x342
+0x1FFFF40    0x2040740    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x200225D    0x2042A5D    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x200C261    0x204CA61    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x2014A90    0x20552B0    RELOC-ONLY  in-order; 25 code refs exact, 0 code refs in span, 10 data refs, 0 image-base refs
+0x281C32B    0x2861FEB    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x28337C3    0x2878B43    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x28337F0    0x2878B70    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x2A03E91    ~0x2A49C93   CHANGED     unit 0x2A499A0 (779 bytes) score 0.95; similarity; chunk; 24B at T: 0 differ
+0x2D4A103    0x2D900D3    RELOC-ONLY  moved; 29 code refs exact, 0 code refs in span, 31 data refs, 0 image-base refs
+0x2D4A230    0x2D90200    RELOC-ONLY  moved; 29 code refs exact, 0 code refs in span, 31 data refs, 0 image-base refs
+0x2D4A240    0x2D90210    RELOC-ONLY  moved; 29 code refs exact, 0 code refs in span, 31 data refs, 0 image-base refs
+0x2D4AF40    -            NOT-FOUND   no unit paired; best guesses 0x2D9053B (score 0.25), 0x2D903E4 (score 0.00)
+0x2FFFF40    ~0x3053500   CHANGED     unit 0x30532C0 (11905 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x2E68
+0x3000040    ~0x3053600   CHANGED     unit 0x30532C0 (11905 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x2E68
+0x34C92C2    0x3535DC2    RELOC-ONLY  in-order; 13 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x36A0F60    0x370EBB0    IDENTICAL   in-order
+0x36A3C60    0x37118A0    IDENTICAL   in-order
+0x3DA4A5B    ~0x3E2DEBB   CHANGED     unit 0x3E2DEA3 (558 bytes); in-order; same-length; 24B at T: 4 differ; 1 unexplained diff run(s) at +0x13D
+0x3DA4CFE    ~0x3E2E15E   CHANGED     unit 0x3E2E0D1 (637 bytes); in-order; same-length; 24B at T: 3 differ; 2 unexplained diff run(s) at +0x2D,0x164
+0x3DD8DC2    0x3E622E2    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x3DD8DCF    0x3E622EF    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x3FFFFB9    0x4089579    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x40203AF    0x40A996F    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x4034AB0    0x40BE070    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x42B6C86    ~0x4341846   CHANGED     unit 0x43417A0 (403 bytes) score 0.81; similarity; chunk; 24B at T: 6 differ
+0x42B7120    -            NOT-FOUND   no unit paired; best guesses 0x4341C81 (score 0.18), 0x4341C20 (score 0.00)
+0x42B77B1    ~0x43423A0   CHANGED     unit 0x434208A (2035 bytes) score 0.68; similarity; gap-interpolated; 24B at T: 23 differ
+0x42B8040    0x4342C40    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 12 data refs, 0 image-base refs
+0x42E2140    -            NOT-FOUND   no unit paired; no unmatched new unit in its bracket
+0x42E2160    -            NOT-FOUND   no unit paired; best guesses 0x436CA30 (score 0.00), 0x436CA10 (score 0.00), 0x436C9E0 (score 0.00)
+0x42E25C0    0x436D000    RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 0 data refs, 0 image-base refs
+0x42E2710    -            NOT-FOUND   no unit paired; best guesses 0x436D35F (score 0.00)
+0x42E27C0    -            NOT-FOUND   no unit paired; best guesses 0x436D35F (score 0.00)
+0x4301194    0x438BD94    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x43055D8    0x43901D8    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x430EF40    ~0x4399B40   CHANGED     unit 0x4399B00 (854 bytes); in-order; same-length; 24B at T: 3 differ; 1 unexplained diff run(s) at +0x118
+0x4315DB1    0x43A09B1    RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x431DC77    ~0x43A8877   CHANGED     unit 0x43A885F (50 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x10
+0x431DE5F    ~0x43A8A5F   CHANGED     unit 0x43A897D (333 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x3
+0x431DE8E    ~0x43A8A8E   CHANGED     unit 0x43A897D (333 bytes); in-order; same-length; 24B at T: 1 differ; 1 unexplained diff run(s) at +0x3
+0x431DE8F    ~0x43A8A8F   CHANGED     unit 0x43A897D (333 bytes); in-order; same-length; 24B at T: 1 differ; 1 unexplained diff run(s) at +0x3
+0x431DEA0    ~0x43A8AA0   CHANGED     unit 0x43A897D (333 bytes); in-order; same-length; 24B at T: 0 differ; 1 unexplained diff run(s) at +0x3
+0x4333F68    0x43BEC48    IDENTICAL   in-order
+0x4333F69    0x43BEC49    IDENTICAL   in-order
+0x43513A5    0x43DC005    IDENTICAL   in-order
+0x43FFF60    ~0x448AF00   CHANGED     unit 0x448AD40 (3516 bytes); in-order; same-length; 24B at T: 0 differ; 2 unexplained diff run(s) at +0x780,0x812
+0x4440F60    0x44CBE20    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x44415E0    0x44CC4A0    RELOC-ONLY  in-order; 6 code refs exact, 0 code refs in span, 5 data refs, 0 image-base refs
+0x4457F60    0x44E2E20    RELOC-ONLY  in-order; 3 code refs exact, 0 code refs in span, 6 data refs, 0 image-base refs
+0x4458CE8    0x44E3BA8    RELOC-ONLY  in-order; 7 code refs exact, 0 code refs in span, 10 data refs, 0 image-base refs
+0x445B9A0    ~0x44E6860   CHANGED     unit 0x44E677E (624 bytes); in-order; same-length; 24B at T: 3 differ; 2 unexplained diff run(s) at +0x33,0x255
+0x445CEA0    0x44E7D60    RELOC-ONLY  in-order; 1 code refs exact, 0 code refs in span, 3 data refs, 0 image-base refs
+0x4462DE0    0x44EDCA0    RELOC-ONLY  in-order; 33 code refs exact, 0 code refs in span, 41 data refs, 0 image-base refs
+0x44639E3    0x44EE8A3    RELOC-ONLY  in-order; 46 code refs exact, 0 code refs in span, 43 data refs, 0 image-base refs
+0x44FB06A    0x4586C8A    RELOC-ONLY  in-order; 13 code refs exact, 0 code refs in span, 18 data refs, 0 image-base refs
+0x456D870    0x45FB2B0    RELOC-ONLY  in-order; 2 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x45731A7    0x4600BE7    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 4 data refs, 0 image-base refs
+0x45731B4    0x4600BF4    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 4 data refs, 0 image-base refs
+0x4573CB2    0x46016F2    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 4 data refs, 0 image-base refs
+0x4573CBF    0x46016FF    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 4 data refs, 0 image-base refs
+0x48AD588    0x495AE08    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 2 data refs, 0 image-base refs
+0x48C8550    0x4975DD0    IDENTICAL   in-order
+0x4C574E0    0x4D04C00    RELOC-ONLY  in-order; 0 code refs exact, 0 code refs in span, 1 data refs, 0 image-base refs
+0x4DB4AA0    ~0x4E5DC50   CHANGED     unit 0x4E5DC30 (44 bytes) score 0.91; similarity; same-length; 24B at T: 1 differ; 4 unexplained diff run(s) at +0x7,0x11,0x18,0x23
+0x4DB6000    0x4E64000    XREF-EXACT  referenced from code in both builds; content: 20/32 bytes equal at new
+0x4DB7000    0x4E64FF8    VTABLE-SEARCH neighbours disagree (deltas 0xAE000, 0xAE110); vtable: 256 slots+, 199 map to new code, pointer search found 0x4E64FF8
+0x4DB8000    0x4E66000    XREF-BRACKET neighbours disagree (deltas 0xAE000, 0xAE110); content picks 0xAE000; content: 28/32 bytes equal at new; vtable: 256 slots+, 256 map to new code, 256 confirmed at new
+0x4DBA000    0x4E68000    VTABLE-SEARCH neighbours disagree (deltas 0xAE000, 0xAE110); vtable: 256 slots+, 256 map to new code, pointer search found 0x4E68000
+0x4DBC000    0x4E6A028    VTABLE-SEARCH neighbours disagree (deltas 0xAE000, 0xAE110); vtable: 256 slots+, 251 map to new code, pointer search found 0x4E6A028
+0x4DBE000    0x4E6C030    VTABLE-SEARCH neighbours disagree (deltas 0xAE000, 0xAE110); vtable: 256 slots+, 222 map to new code, pointer search found 0x4E6C030
+0x4DDEFB0    0x4E8D470    XREF-BRACKET delta 0xAE4C0 from both neighbours; content: 20/32 bytes equal at new; vtable: 9 slots, 9 map to new code, 7 confirmed at new, pointer search found 0x4E8D470,0x4E8D478,0x4E8D528,0x4E8E510
+0x4DE165C    0x4E8FB1C    XREF-EXACT  referenced from code in both builds; content: 32/32 bytes equal at new
+0x4DE2000    0x4E904C0    XREF-BRACKET delta 0xAE4C0 from both neighbours; content: 32/32 bytes equal at new
+0x4DE28B8    0x4E90D78    XREF-EXACT  referenced from code in both builds; content: 26/32 bytes equal at new
+0x500001B    -            AMBIGUOUS   neighbours disagree (deltas 0x-1493A8, 0xAE680)
+0x52EC1B0    0x539E880    XREF-EXACT  referenced from code in both builds; content: 20/32 bytes equal at new; vtable: 256 slots+, 244 map to new code, 239 confirmed at new, pointer search found 0x539E880
+0x530FFD0    0x53C2810    XREF-BRACKET delta 0xB2840 from both neighbours; content: 24/32 bytes equal at new; vtable: 40 slots, 38 map to new code, 38 confirmed at new
+0x5E9D000    0x5F623C0    XREF-BRACKET neighbours disagree (deltas 0xC53C0, 0xC53D8); content picks 0xC53C0; content: 31/32 bytes equal at new
+0x5F1DCA8    0x5FE3330    XREF-EXACT  referenced from code in both builds; content: zero fill (uninformative)
+0x5F1DE58    0x5FE34E0    XREF-EXACT  referenced from code in both builds; content: zero fill (uninformative)
+0x5F28120    0x5FED7A0    XREF-BRACKET delta 0xC5680 from both neighbours; content: zero fill (uninformative)
+0x5F30000    0x5FF56C0    XREF-BRACKET delta 0xC56C0 from both neighbours; content: zero fill (uninformative)
+0x6000000    0x60C6CF0    XREF-BRACKET delta 0xC6CF0 from both neighbours; content: zero fill (uninformative)
+0x6054B50    0x611BAF0    XREF-EXACT  referenced from code in both builds; content: zero fill (uninformative)
+units: IDENTICAL 89323, RELOC-ONLY 168482, CHANGED 31189, AMBIGUOUS 5356, NOT-FOUND 7181; new-only 12750

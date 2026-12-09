@@ -1,0 +1,151 @@
+targets 338: EQUAL 258, WRONG 6, UNRESOLVED 6 (ambiguous 3, data-ref-failed 3), ground truth CHANGED/unmapped 68
+  code 286: EQUAL 216, WRONG 0, UNRESOLVED 3, GT-CHANGED 67
+  data  52: EQUAL 42, WRONG 6, UNRESOLVED 3, GT-CHANGED 1
+  EQUAL by how: code/fp+nbr 4, code/fp+nbr+ref 2, code/hash 208, code/nbr+ref 2, data/content 2, data/content+ref 3, data/ptr 6, data/ptr+ref 4, data/ref 27
+WRONG 0x5E73F7E (data, via ref): resolved 0x5F38F80, ground truth 0x5F38F8E (XREF-BRACKET)
+WRONG 0x5E73F80 (data, via ref): resolved 0x5F38FA8, ground truth 0x5F38F90 (XREF-BRACKET)
+WRONG 0x5E73F90 (data, via ref): resolved 0x5F38F7C, ground truth 0x5F38FA0 (XREF-BRACKET)
+WRONG 0x5E73F94 (data, via ref): resolved 0x5F38F84, ground truth 0x5F38FA4 (XREF-BRACKET)
+WRONG 0x5E73F98 (data, via ref): resolved 0x5F38F88, ground truth 0x5F38FA8 (XREF-BRACKET)
+WRONG 0x5F2A652 (data, via ref): resolved 0x5FEFD14, ground truth 0x5FEFD32 (XREF-BRACKET)
+GT-CHANGED 0x58B250 (code): ground truth CHANGED; matcher resolved 0x58DAB0 via hash
+GT-CHANGED 0xF83630 (code): ground truth NOT-FOUND; matcher resolved 0xFADEE0 via hash
+GT-CHANGED 0x19B3F40 (code): ground truth NOT-FOUND; matcher resolved 0x19EC760 via fp+nbr
+GT-CHANGED 0x42B6BE0 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7040 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B7049 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B7075 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B707C (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B7463 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7468 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7488 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B74D8 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B74ED (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B75AB (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7603 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7614 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B773D (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7741 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7787 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B77A5 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B77B6 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7AF1 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7AF6 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7C0B (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7C17 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42E2170 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x4311C00 (code): ground truth CHANGED; matcher resolved 0x439C820 via hash
+GT-CHANGED 0x431DC40 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE60 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE72 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE7F (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7045 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x431DE6D (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE7C (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7098 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B7C77 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x42B7C7F (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x42B7CB9 (code): ground truth NOT-FOUND; matcher no-candidate
+GT-CHANGED 0x431DD7D (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE81 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE88 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x431DE94 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x58B298 (code): ground truth CHANGED; matcher resolved 0x58DAF8 via hash
+GT-CHANGED 0x58B3EA (code): ground truth CHANGED; matcher resolved 0x58DC4A via hash
+GT-CHANGED 0x58B3FC (code): ground truth CHANGED; matcher resolved 0x58DC5C via hash
+GT-CHANGED 0x58B417 (code): ground truth CHANGED; matcher resolved 0x58DC77 via hash
+GT-CHANGED 0x58B420 (code): ground truth CHANGED; matcher resolved 0x58DC80 via hash
+GT-CHANGED 0x58B42A (code): ground truth CHANGED; matcher resolved 0x58DC8A via hash
+GT-CHANGED 0x58B4D4 (code): ground truth CHANGED; matcher resolved 0x58DD34 via hash
+GT-CHANGED 0x58B4F2 (code): ground truth CHANGED; matcher resolved 0x58DD52 via hash
+GT-CHANGED 0x58B503 (code): ground truth CHANGED; matcher resolved 0x58DD63 via hash
+GT-CHANGED 0x58B515 (code): ground truth CHANGED; matcher resolved 0x58DD75 via hash
+GT-CHANGED 0x58B527 (code): ground truth CHANGED; matcher resolved 0x58DD87 via hash
+GT-CHANGED 0x58B535 (code): ground truth CHANGED; matcher resolved 0x58DD95 via hash
+GT-CHANGED 0x58B543 (code): ground truth CHANGED; matcher resolved 0x58DDA3 via hash
+GT-CHANGED 0x58B549 (code): ground truth CHANGED; matcher resolved 0x58DDA9 via hash
+GT-CHANGED 0x58B54F (code): ground truth CHANGED; matcher resolved 0x58DDAF via hash
+GT-CHANGED 0x58B555 (code): ground truth CHANGED; matcher resolved 0x58DDB5 via hash
+GT-CHANGED 0x58B55B (code): ground truth CHANGED; matcher resolved 0x58DDBB via hash
+GT-CHANGED 0x58B561 (code): ground truth CHANGED; matcher resolved 0x58DDC1 via hash
+GT-CHANGED 0x58B583 (code): ground truth CHANGED; matcher resolved 0x58DDE3 via hash
+GT-CHANGED 0x58B596 (code): ground truth CHANGED; matcher resolved 0x58DDF6 via hash
+GT-CHANGED 0x58B5AA (code): ground truth CHANGED; matcher resolved 0x58DE0A via hash
+GT-CHANGED 0x592344 (code): ground truth CHANGED; matcher resolved 0x594B64 via hash
+GT-CHANGED 0x59234E (code): ground truth CHANGED; matcher resolved 0x594B6E via hash
+GT-CHANGED 0x3B91EE9 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x3AF92A7 (code): ground truth CHANGED; matcher no-candidate
+GT-CHANGED 0x55956B0 (data): ground truth AMBIGUOUS; matcher data-ref-failed
+UNRESOLVED 0x19B3FD5 (code): ambiguous (2 matches; nbr misses the clones or disagrees)
+UNRESOLVED 0x19B4059 (code): ambiguous (2 matches; nbr misses the clones or disagrees)
+UNRESOLVED 0x42E2150 (code): ambiguous (2 matches; neighbour no-candidate; nbr misses the clones or disagrees)
+UNRESOLVED 0x5EA0C78 (data): data-ref-failed (no-candidate)
+UNRESOLVED 0x5EA63E9 (data): data-ref-failed (no-candidate)
+UNRESOLVED 0x60211F8 (data): data-ref-failed (no-candidate)
+per source file (an address spelled in several files counts in each):
+  common/elite_oculus_profile.h                 31/31  EQUAL  [whole]
+  common/game_build_core.h                       1/2   EQUAL
+  d3d11/avatar_hooks_core.h                      5/10  EQUAL
+  d3d11/avatar_skeleton_core.h                  13/13  EQUAL  [whole]
+  d3d11/carrier_door_occlusion_core.h            0/2   EQUAL
+  d3d11/concourse_camera_test.cpp                5/5   EQUAL  [whole]
+  d3d11/concourse_camera_test.h                  1/1   EQUAL  [whole]
+  d3d11/concourse_cull_core.h                    1/1   EQUAL  [whole]
+  d3d11/concourse_vr_bake_core.h                 2/2   EQUAL  [whole]
+  d3d11/cull_gate_probe.h                        1/3   EQUAL
+  d3d11/engine_velocity.cpp                     23/23  EQUAL  [whole]
+  d3d11/engine_velocity_emit.h                   2/2   EQUAL  [whole]
+  d3d11/flat_camera_inject.cpp                  10/12  EQUAL
+  d3d11/flat_camera_phase.h                      4/4   EQUAL  [whole]
+  d3d11/flat_camera_producer_probe.cpp           1/1   EQUAL  [whole]
+  d3d11/flat_camera_producer_probe.h             1/1   EQUAL  [whole]
+  d3d11/flat_stationary_camera_capture.cpp       2/2   EQUAL  [whole]
+  d3d11/flat_stationary_camera_core.h           25/26  EQUAL
+  d3d11/galaxy_map_pointer.cpp                   2/4   EQUAL
+  d3d11/kinematic_eval_hook.cpp                 18/46  EQUAL
+  d3d11/kinematic_eval_hook.h                    0/4   EQUAL
+  d3d11/kinematic_eval_probe.cpp                 4/6   EQUAL
+  d3d11/kinematic_eval_probe.h                   2/5   EQUAL
+  d3d11/light_grid_cache_core.h                  3/10  EQUAL  WRONG 6
+  d3d11/light_grid_cache_hook.cpp               14/36  EQUAL
+  d3d11/light_grid_cache_hook.h                  0/1   EQUAL
+  d3d11/native_on_foot.cpp                       1/2   EQUAL
+  d3d11/native_on_foot_core.h                    1/1   EQUAL  [whole]
+  d3d11/native_on_foot_f87.h                     1/1   EQUAL  [whole]
+  d3d11/native_on_foot_hooks.cpp                 3/4   EQUAL
+  d3d11/native_on_foot_hooks.h                   3/5   EQUAL
+  d3d11/native_on_foot_menu_surface.h            1/1   EQUAL  [whole]
+  d3d11/native_preview_camera.cpp                6/6   EQUAL  [whole]
+  d3d11/native_preview_camera.h                  1/1   EQUAL  [whole]
+  d3d11/native_preview_camera_core.h            11/11  EQUAL  [whole]
+  d3d11/object_probe.cpp                         1/2   EQUAL
+  d3d11/object_record_writer_probe.cpp          12/18  EQUAL
+  d3d11/object_record_writer_probe.h             1/1   EQUAL  [whole]
+  d3d11/optimized_station.cpp                    1/1   EQUAL  [whole]
+  d3d11/optimized_station_core.h                 2/3   EQUAL
+  d3d11/pad_state_core.h                         4/4   EQUAL  [whole]
+  d3d11/pad_state_probe.cpp                      4/4   EQUAL  [whole]
+  d3d11/preview_headlook_core.h                  3/3   EQUAL  [whole]
+  d3d11/scheduler_stack_hook.cpp                 2/2   EQUAL  [whole]
+  d3d11/scheduler_stack_hook.h                   4/4   EQUAL  [whole]
+  d3d11/scheduler_stack_probe.h                  4/4   EQUAL  [whole]
+  d3d11/skin_entity_hook.cpp                     1/1   EQUAL  [whole]
+  d3d11/skin_entity_hook.h                       1/1   EQUAL  [whole]
+  d3d11/store_hook.cpp                           5/5   EQUAL  [whole]
+  d3d11/terrain_cull_cover_core.h                4/4   EQUAL  [whole]
+  d3d11/terrain_cull_cover_hook.h                1/1   EQUAL  [whole]
+  d3d11/transition_flash_eye_base.cpp            1/1   EQUAL  [whole]
+  d3d11/transition_flash_eye_base_core.h         1/1   EQUAL  [whole]
+  d3d11/ui_sizing_math.h                        19/19  EQUAL  [whole]
+  d3d11/vehicle_rig.cpp                          2/3   EQUAL
+  d3d11/vehicle_rig.h                            1/1   EQUAL  [whole]
+  d3d11/vertex_resync_core.h                     4/4   EQUAL  [whole]
+  d3d11/vertex_resync_hook.cpp                   7/7   EQUAL  [whole]
+  d3d11/vertex_resync_hook.h                     1/1   EQUAL  [whole]
+  d3d11/vr_ssaa_hold.cpp                         9/9   EQUAL  [whole]
+  d3d11/vr_window_trampolines.cpp               11/11  EQUAL  [whole]
+  d3d11/vr_window_trampolines.h                  2/2   EQUAL  [whole]
+  openxr/native_runtime_host.h                   1/1   EQUAL  [whole]
+  files whole: 42 of 63
+  not spelled under src (29): 0x1072A20:E 0x1079A30:E 0x1090250:E 0x10921E0:E 0x47CA0E0:E 0x431DE6D:G 0x431DE7C:G 0x4351640:E 0x4E82F6:E 0x4E875B:E 0x4333F60:E 0x4350E6E:E 0x4350EEF:E 0x4C81A30:E 0x43503F0:E 0x42B8290:E 0x4E2FF0:E 0x4E2DD0:E 0x42B7098:G 0x42B7C77:G 0x42B7C7F:G 0x42B7CB9:G 0x43513BA:E 0x435162A:E 0x4351632:E 0x368465E:E 0x3684772:E 0x5F2F274:E 0x559CF58:E
+resolve: 304725 units (48469 leaf), 222309 candidates hashed over 12097724 bytes in 12847 pages; load 0.02s, units 0.38s, group 0.03s, match 3.15s, total 3.58s

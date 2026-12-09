@@ -1,0 +1,2387 @@
+[
+ {
+  "old": "0x100000",
+  "new": "0x101060",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100012",
+  "new": "0x101072",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100022",
+  "new": "0x101082",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100032",
+  "new": "0x101092",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100046",
+  "new": "0x1010A6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100072",
+  "new": "0x1010D2",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1000C2",
+  "new": "0x101122",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1000F2",
+  "new": "0x101152",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100406",
+  "new": "0x101466",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100AE6",
+  "new": "0x101B46",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100E46",
+  "new": "0x101EA6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100EA6",
+  "new": "0x101F06",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x100FF6",
+  "new": "0x102056",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x10103A",
+  "new": "0x10209A",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x101046",
+  "new": "0x1020A6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x101406",
+  "new": "0x102466",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x101E46",
+  "new": "0x102EA6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x101FF6",
+  "new": "0x103056",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1020F2",
+  "new": "0x103152",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x107000",
+  "new": "0x108060",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x107E46",
+  "new": "0x108EA6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x111111",
+  "new": "0x112171",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x123456",
+  "new": "0x1244B6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x155543",
+  "new": "0x156C43",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x199983",
+  "new": "0x19B083",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1A2B3C",
+  "new": "0x1A423C",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1B8803",
+  "new": "0x1B9F03",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1F2410",
+  "new": "0x1F3AF0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x208006",
+  "new": "0x209626",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x208046",
+  "new": "0x209666",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x208EA6",
+  "new": "0x20A4C6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x30C07A",
+  "new": "0x30D69A",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x30F9B0",
+  "new": "0x310FD0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x30FCBA",
+  "new": "0x3112DA",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x3124F0",
+  "new": "0x313B10",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x31B1EF",
+  "new": "0x31C80F",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x4D5E0F",
+  "new": "0x4D742F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4E0F00",
+  "new": "0x4E2520",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E2DD0",
+  "new": "0x4E43F0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E2FF0",
+  "new": "0x4E4610",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E3821",
+  "new": "0x4E4E41",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4E3822",
+  "new": "0x4E4E42",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4E3921",
+  "new": "0x4E4F41",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4E46D0",
+  "new": "0x4E5CF0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E4706",
+  "new": "0x4E5D26",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E471C",
+  "new": "0x4E5D3C",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E4751",
+  "new": "0x4E5D71",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E4910",
+  "new": "0x4E5F30",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E4B40",
+  "new": "0x4E6160",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E4DF0",
+  "new": "0x4E6410",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4E5D40",
+  "new": "0x4E7360",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E5D93",
+  "new": "0x4E73B3",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E6DE0",
+  "new": "0x4E8400",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E7156",
+  "new": "0x4E8776",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E715C",
+  "new": "0x4E877C",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E7170",
+  "new": "0x4E8790",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E71A2",
+  "new": "0x4E87C2",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E71AE",
+  "new": "0x4E87CE",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E82D0",
+  "new": "0x4E98F0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E82F6",
+  "new": "0x4E9916",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E85D0",
+  "new": "0x4E9BF0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E86AF",
+  "new": "0x4E9CCF",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E8750",
+  "new": "0x4E9D70",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E875B",
+  "new": "0x4E9D7B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4E9E10",
+  "new": "0x4EB430",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x4E9E4F",
+  "new": "0x4EB46F",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x4E9EA2",
+  "new": "0x4EB4C2",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4E9EC0",
+  "new": "0x4EB4E0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4F30F0",
+  "new": "0x4F42B0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F312D",
+  "new": "0x4F42ED",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F3135",
+  "new": "0x4F42F5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F3208",
+  "new": "0x4F43C8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F3422",
+  "new": "0x4F45E2",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F343A",
+  "new": "0x4F45FA",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4F3499",
+  "new": "0x4F4659",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F34A1",
+  "new": "0x4F4661",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F3845",
+  "new": "0x4F4A05",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4F4F10",
+  "new": "0x4F6030",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x50EC09",
+  "new": "0x50FCA9",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x50ED69",
+  "new": "0x50FE09",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5103A4",
+  "new": "0x511444",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x518553",
+  "new": "0x5195B3",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x519100",
+  "new": "0x51A160",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x519CF2",
+  "new": "0x51AD52",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x519CFC",
+  "new": "0x51AD5C",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x519D28",
+  "new": "0x51AD88",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x519DAB",
+  "new": "0x51AE0B",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51A08B",
+  "new": "0x51B0EB",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51AF0B",
+  "new": "0x51BF6B",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51B06B",
+  "new": "0x51C0CB",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51B740",
+  "new": "0x51C7A0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x51D6E0",
+  "new": "0x51E740",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51D6E6",
+  "new": "0x51E746",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51D6F5",
+  "new": "0x51E755",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51FA10",
+  "new": "0x520A70",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51FAD2",
+  "new": "0x520B32",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51FB3C",
+  "new": "0x520B9C",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x51FB49",
+  "new": "0x520BA9",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x522B50",
+  "new": "0x523BB0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x522BAB",
+  "new": "0x523C0B",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x522C1E",
+  "new": "0x523C7E",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x522C7C",
+  "new": "0x523CDC",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x522C80",
+  "new": "0x523CE0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x522C88",
+  "new": "0x523CE8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x522CA0",
+  "new": "0x523D00",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x522CF5",
+  "new": "0x523D55",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5294E0",
+  "new": "0x52A5C0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x5372C0",
+  "new": "0x538370",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x537325",
+  "new": "0x5383D5",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x537340",
+  "new": "0x5383F0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x53A690",
+  "new": "0x53BCF0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x540310",
+  "new": "0x541BE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x54044E",
+  "new": "0x541D1E",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x540471",
+  "new": "0x541D41",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x543F30",
+  "new": "0x545C30",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x543F8D",
+  "new": "0x545C8D",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x54C97F",
+  "new": "0x54EB7F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x553420",
+  "new": "0x555820",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x553653",
+  "new": "0x555A53",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x55B635",
+  "new": "0x55DAF5",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x55B820",
+  "new": "0x55DCE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x55B910",
+  "new": "0x55DDD0",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x55F720",
+  "new": "0x561BE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x57A560",
+  "new": "0x57CDA0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58B250",
+  "new": "0x58DAB0",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x58B298",
+  "new": "0x58DAF8",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B3EA",
+  "new": "0x58DC4A",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B3FC",
+  "new": "0x58DC5C",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B417",
+  "new": "0x58DC77",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B420",
+  "new": "0x58DC80",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B42A",
+  "new": "0x58DC8A",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B4D4",
+  "new": "0x58DD34",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B4F2",
+  "new": "0x58DD52",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B503",
+  "new": "0x58DD63",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B515",
+  "new": "0x58DD75",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B527",
+  "new": "0x58DD87",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B535",
+  "new": "0x58DD95",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B543",
+  "new": "0x58DDA3",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B549",
+  "new": "0x58DDA9",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B54F",
+  "new": "0x58DDAF",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B555",
+  "new": "0x58DDB5",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B55B",
+  "new": "0x58DDBB",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B561",
+  "new": "0x58DDC1",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B583",
+  "new": "0x58DDE3",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B596",
+  "new": "0x58DDF6",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B5AA",
+  "new": "0x58DE0A",
+  "by": "resolver"
+ },
+ {
+  "old": "0x58B630",
+  "new": "0x58DE90",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x58B6E4",
+  "new": "0x58DF44",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BB2F",
+  "new": "0x58E38F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x58BB3B",
+  "new": "0x58E39B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BB78",
+  "new": "0x58E3D8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BBB3",
+  "new": "0x58E413",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BBEF",
+  "new": "0x58E44F",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BE6B",
+  "new": "0x58E6CB",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BEC7",
+  "new": "0x58E727",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BECB",
+  "new": "0x58E72B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x58BED7",
+  "new": "0x58E737",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x58DF73",
+  "new": "0x590743",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x590468",
+  "new": "0x592C88",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x592300",
+  "new": "0x594B20",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x592344",
+  "new": "0x594B64",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x59234E",
+  "new": "0x594B6E",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x594DA0",
+  "new": "0x5975C0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x594F13",
+  "new": "0x597733",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x594FAB",
+  "new": "0x5977CB",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x5950E1",
+  "new": "0x597901",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x5955A0",
+  "new": "0x597DC0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x5955B0",
+  "new": "0x597DD0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x5955CC",
+  "new": "0x597DEC",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x5956E0",
+  "new": "0x597F00",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5956EA",
+  "new": "0x597F0A",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x59571B",
+  "new": "0x597F3B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x598840",
+  "new": "0x59B060",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5989F0",
+  "new": "0x59B210",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x598DC0",
+  "new": "0x59B600",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x599010",
+  "new": "0x59B850",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5CB2F0",
+  "new": "0x5CD9F0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x5D68A6",
+  "new": "0x5D8FA6",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5D6BBD",
+  "new": "0x5D92BD",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5D6C20",
+  "new": "0x5D9320",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x5D6D1F",
+  "new": "0x5D941F",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x5D6E7F",
+  "new": "0x5D957F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5D6ECD",
+  "new": "0x5D95CD",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x5D7200",
+  "new": "0x5D9900",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x5E9FD0",
+  "new": "0x5EC6F0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x70FFA0",
+  "new": "0x712DE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x777717",
+  "new": "0x77A4F7",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9E50",
+  "new": "0x7ECC30",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9E8D",
+  "new": "0x7ECC6D",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9EC4",
+  "new": "0x7ECCA4",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9EDF",
+  "new": "0x7ECCBF",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9F1F",
+  "new": "0x7ECCFF",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9F6B",
+  "new": "0x7ECD4B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7E9F72",
+  "new": "0x7ECD52",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x7FA000",
+  "new": "0x7FCDE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x7FFF9E",
+  "new": "0x802D7E",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x7FFF9F",
+  "new": "0x802D7F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x7FFFA0",
+  "new": "0x802D80",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x81FFA0",
+  "new": "0x822E60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x82FFA0",
+  "new": "0x832E60",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x830FA0",
+  "new": "0x833E60",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x86DEF5",
+  "new": "0x870DD5",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x8BEA20",
+  "new": "0x8C1900",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D53A0",
+  "new": "0x8D8360",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D540B",
+  "new": "0x8D83CB",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D5418",
+  "new": "0x8D83D8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D5420",
+  "new": "0x8D83E0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D5428",
+  "new": "0x8D83E8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D5437",
+  "new": "0x8D83F7",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8D543C",
+  "new": "0x8D83FC",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x8FFFA0",
+  "new": "0x902F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x90FFA0",
+  "new": "0x912F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x91FFA0",
+  "new": "0x922F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x920018",
+  "new": "0x922FD8",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x92FFA0",
+  "new": "0x932F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x93FFA0",
+  "new": "0x942F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x94FFA0",
+  "new": "0x952F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x95FFA0",
+  "new": "0x962F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x96FFA0",
+  "new": "0x972F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x99C094",
+  "new": "0x99F054",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x9FFFC0",
+  "new": "0xA02F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA0FFC0",
+  "new": "0xA12F60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA102C0",
+  "new": "0xA13260",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA3FFA0",
+  "new": "0xA42F40",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA401F0",
+  "new": "0xA43190",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA4FFA0",
+  "new": "0xA52F40",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xA5FFA0",
+  "new": "0xA62F40",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xABCD80",
+  "new": "0xABFD20",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xABCD81",
+  "new": "0xABFD21",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xABCD8F",
+  "new": "0xABFD2F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xC0FF8E",
+  "new": "0xC1FEBE",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xF81910",
+  "new": "0xFAB030",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0xF83630",
+  "new": "0xFADEE0",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0xF8E0A0",
+  "new": "0xFB7AE0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0xFDEBB0",
+  "new": "0x10098F0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0xFDEDB0",
+  "new": "0x1009AF0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0xFDEF50",
+  "new": "0x1009C90",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0xFDF170",
+  "new": "0x1009EB0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0xFDF3B0",
+  "new": "0x100A0F0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0xFEFFA0",
+  "new": "0x101ACE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xFFFEA0",
+  "new": "0x102ABE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xFFFF9E",
+  "new": "0x102ACDE",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xFFFF9F",
+  "new": "0x102ACDF",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0xFFFFA0",
+  "new": "0x102ACE0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1000133",
+  "new": "0x102AE73",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1030C80",
+  "new": "0x105CC40",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x106D8E0",
+  "new": "0x1098880",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x1070980",
+  "new": "0x109B920",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x1072A20",
+  "new": "0x109D9C0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x1074140",
+  "new": "0x109F0E0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x1079A30",
+  "new": "0x10A49D0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x108BA2C",
+  "new": "0x10B69CC",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x108BE80",
+  "new": "0x10B6E20",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x1090250",
+  "new": "0x10BB1F0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x10921E0",
+  "new": "0x10BD180",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x1096640",
+  "new": "0x10C15E0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x1261680",
+  "new": "0x128CDE0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x12C4CC0",
+  "new": "0x12F0520",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x12CBE80",
+  "new": "0x12F7850",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x12CC020",
+  "new": "0x12F79F0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x12CC3C0",
+  "new": "0x12F7D90",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x12D227D",
+  "new": "0x12FDBBD",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x150E748",
+  "new": "0x153AF68",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x19B3F40",
+  "new": "0x19EC760",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x19B3FD2",
+  "new": "0x19EC7F2",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x19B4056",
+  "new": "0x19EC876",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x1FFFF40",
+  "new": "0x2040740",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x200225D",
+  "new": "0x2042A5D",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x200C261",
+  "new": "0x204CA61",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x2014A90",
+  "new": "0x20552B0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x2816C06",
+  "new": "0x285CAA6",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2816E29",
+  "new": "0x285CCC9",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x281C32B",
+  "new": "0x2861FEB",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x281D259",
+  "new": "0x2862F19",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x281E650",
+  "new": "0x2864310",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x281E678",
+  "new": "0x2864338",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x281E67F",
+  "new": "0x286433F",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x281E68D",
+  "new": "0x286434D",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x28337C3",
+  "new": "0x2878B43",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x28337F0",
+  "new": "0x2878B70",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x283FA20",
+  "new": "0x2884DA0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2843A40",
+  "new": "0x2888DC0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x2845730",
+  "new": "0x288AAB0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2857FB0",
+  "new": "0x289D330",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x28580F0",
+  "new": "0x289D470",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x285813F",
+  "new": "0x289D4BF",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2864CE0",
+  "new": "0x28AA910",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2874290",
+  "new": "0x28B9EB0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x2878D40",
+  "new": "0x28BE970",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x2878D5D",
+  "new": "0x28BE98D",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x28948F0",
+  "new": "0x28DA290",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x2D4A103",
+  "new": "0x2D900D3",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x2D4A230",
+  "new": "0x2D90200",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x2D4A240",
+  "new": "0x2D90210",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x2DF3EA0",
+  "new": "0x2E3E1D0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x30BBBC0",
+  "new": "0x311BBE0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x34C92C2",
+  "new": "0x3535DC2",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x3684630",
+  "new": "0x36F2390",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x3684635",
+  "new": "0x36F2395",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x368465E",
+  "new": "0x36F23BE",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x3684772",
+  "new": "0x36F24D2",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x3699C00",
+  "new": "0x3707960",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x369F620",
+  "new": "0x370D280",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x369FAEC",
+  "new": "0x370D74C",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x369FAF1",
+  "new": "0x370D751",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x36A0F60",
+  "new": "0x370EBB0",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x36A3BB0",
+  "new": "0x37117F0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x36A3C60",
+  "new": "0x37118A0",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x3CBC010",
+  "new": "0x3D45470",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x3DD8C60",
+  "new": "0x3E62180",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x3DD8DC2",
+  "new": "0x3E622E2",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x3DD8DCF",
+  "new": "0x3E622EF",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x3FFFFB9",
+  "new": "0x4089579",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x40203AF",
+  "new": "0x40A996F",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4034AB0",
+  "new": "0x40BE070",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6D50",
+  "new": "0x4341940",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6D55",
+  "new": "0x4341945",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6D7B",
+  "new": "0x434196B",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6EFC",
+  "new": "0x4341AEC",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6F0A",
+  "new": "0x4341AFA",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6F0F",
+  "new": "0x4341AFF",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B6FF8",
+  "new": "0x4341BE8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B8040",
+  "new": "0x4342C40",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x42B8290",
+  "new": "0x4342E90",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42B8380",
+  "new": "0x4342F80",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x42E2560",
+  "new": "0x436CFA0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x42E25C0",
+  "new": "0x436D000",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4301194",
+  "new": "0x438BD94",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x43055D8",
+  "new": "0x43901D8",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4311C00",
+  "new": "0x439C820",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x4314C60",
+  "new": "0x439F860",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4314C89",
+  "new": "0x439F889",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4314CBD",
+  "new": "0x439F8BD",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4315227",
+  "new": "0x439FE27",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x431523D",
+  "new": "0x439FE3D",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4315A20",
+  "new": "0x43A0620",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315A29",
+  "new": "0x43A0629",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315A31",
+  "new": "0x43A0631",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315A5C",
+  "new": "0x43A065C",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315A6D",
+  "new": "0x43A066D",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315A7C",
+  "new": "0x43A067C",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315AA6",
+  "new": "0x43A06A6",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315AAC",
+  "new": "0x43A06AC",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315AC8",
+  "new": "0x43A06C8",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315AD4",
+  "new": "0x43A06D4",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CA3",
+  "new": "0x43A08A3",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CBA",
+  "new": "0x43A08BA",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CC5",
+  "new": "0x43A08C5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CCA",
+  "new": "0x43A08CA",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CD3",
+  "new": "0x43A08D3",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315CD7",
+  "new": "0x43A08D7",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315D14",
+  "new": "0x43A0914",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315D22",
+  "new": "0x43A0922",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315D27",
+  "new": "0x43A0927",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315DA5",
+  "new": "0x43A09A5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4315DB1",
+  "new": "0x43A09B1",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4315DB5",
+  "new": "0x43A09B5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4322FA0",
+  "new": "0x43ADBA0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4324470",
+  "new": "0x43AF070",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43245A0",
+  "new": "0x43AF1A0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x432DF00",
+  "new": "0x43B8B00",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4333F60",
+  "new": "0x43BEC40",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4333F68",
+  "new": "0x43BEC48",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x4333F69",
+  "new": "0x43BEC49",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x434FDA4",
+  "new": "0x43DA9C4",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x434FDA9",
+  "new": "0x43DA9C9",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43503F0",
+  "new": "0x43DB010",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x43509B0",
+  "new": "0x43DB5D0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4350E6E",
+  "new": "0x43DBA8E",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4350EEF",
+  "new": "0x43DBB0F",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4350F71",
+  "new": "0x43DBB91",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4350F76",
+  "new": "0x43DBB96",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43513A0",
+  "new": "0x43DC000",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x43513A5",
+  "new": "0x43DC005",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x43513A8",
+  "new": "0x43DC008",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x43513BA",
+  "new": "0x43DC01A",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x435162A",
+  "new": "0x43DC28A",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4351632",
+  "new": "0x43DC292",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4351640",
+  "new": "0x43DC2A0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43F9B90",
+  "new": "0x4484B30",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43F9E60",
+  "new": "0x4484E00",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x43FE5E0",
+  "new": "0x4489580",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4440F60",
+  "new": "0x44CBE20",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x44414E0",
+  "new": "0x44CC3A0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x44415E0",
+  "new": "0x44CC4A0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4457F60",
+  "new": "0x44E2E20",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4458720",
+  "new": "0x44E35E0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4458CBD",
+  "new": "0x44E3B7D",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4458CE7",
+  "new": "0x44E3BA7",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4458CE8",
+  "new": "0x44E3BA8",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x445CEA0",
+  "new": "0x44E7D60",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4462DE0",
+  "new": "0x44EDCA0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x44639E3",
+  "new": "0x44EE8A3",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x44FB06A",
+  "new": "0x4586C8A",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4554296",
+  "new": "0x45E1F36",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x455471D",
+  "new": "0x45E23BD",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x456D870",
+  "new": "0x45FB2B0",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x45704E5",
+  "new": "0x45FDF25",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4572FA0",
+  "new": "0x46009E0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x457319A",
+  "new": "0x4600BDA",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x45731A7",
+  "new": "0x4600BE7",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x45731B4",
+  "new": "0x4600BF4",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x45733A2",
+  "new": "0x4600DE2",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4573C20",
+  "new": "0x4601660",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4573CA5",
+  "new": "0x46016E5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4573CB2",
+  "new": "0x46016F2",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4573CBF",
+  "new": "0x46016FF",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x474A740",
+  "new": "0x47E8B20",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x47CA0E0",
+  "new": "0x486F4A0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x489C994",
+  "new": "0x494A214",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x48AD588",
+  "new": "0x495AE08",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x48C8550",
+  "new": "0x4975DD0",
+  "by": "map_extra_raw IDENTICAL"
+ },
+ {
+  "old": "0x4C56BA0",
+  "new": "0x4D042C0",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4C574E0",
+  "new": "0x4D04C00",
+  "by": "map_extra_raw RELOC-ONLY"
+ },
+ {
+  "old": "0x4C81A30",
+  "new": "0x4D2F150",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C846A0",
+  "new": "0x4D31DC0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C846A5",
+  "new": "0x4D31DC5",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C846BC",
+  "new": "0x4D31DDC",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C86090",
+  "new": "0x4D337B0",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C861D6",
+  "new": "0x4D338F6",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C861F4",
+  "new": "0x4D33914",
+  "by": "map_all RELOC-ONLY"
+ },
+ {
+  "old": "0x4C86270",
+  "new": "0x4D33990",
+  "by": "map_all IDENTICAL"
+ },
+ {
+  "old": "0x4DB6000",
+  "new": "0x4E64000",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x4DB62E0",
+  "new": "0x4E642E0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x4DE165C",
+  "new": "0x4E8FB1C",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x4DE16A8",
+  "new": "0x4E8FB68",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x4DE16AC",
+  "new": "0x4E8FB6C",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x4DE28B8",
+  "new": "0x4E90D78",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x4E27438",
+  "new": "0x4ED58F0",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x4E27440",
+  "new": "0x4ED58F8",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x4E27600",
+  "new": "0x4ED5AB8",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x50CB0D0",
+  "new": "0x5179BC0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x51275F8",
+  "new": "0x51D62D8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5127968",
+  "new": "0x51D6648",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5180D00",
+  "new": "0x52312B8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5189070",
+  "new": "0x5239630",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5189078",
+  "new": "0x5239638",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5189370",
+  "new": "0x5239930",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5189A18",
+  "new": "0x5239FD8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5189A90",
+  "new": "0x523A050",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x518C8B0",
+  "new": "0x523CE70",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x518C920",
+  "new": "0x523CEE0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x518CF18",
+  "new": "0x523D4D8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x518CF88",
+  "new": "0x523D548",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x51AA388",
+  "new": "0x525A9C0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x51AA500",
+  "new": "0x525AB38",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x51FCAD0",
+  "new": "0x52ADB00",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x52EB4F8",
+  "new": "0x539DBC8",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x52EC1B0",
+  "new": "0x539E880",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x52EC240",
+  "new": "0x539E910",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x52EC248",
+  "new": "0x539E918",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x52EEB60",
+  "new": "0x53A1230",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x52F5F14",
+  "new": "0x53A8584",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x530E500",
+  "new": "0x53C0D30",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x53584E8",
+  "new": "0x540C068",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5375518",
+  "new": "0x5429F68",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x553B830",
+  "new": "0x55F3458",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x553DAC8",
+  "new": "0x55F56F0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x553DF60",
+  "new": "0x55F5B80",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5552000",
+  "new": "0x5609C90",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5567308",
+  "new": "0x561EFD8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5567320",
+  "new": "0x561EFF0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x55999C0",
+  "new": "0x5651EA8",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x559CF58",
+  "new": "0x56554A8",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x55A0180",
+  "new": "0x5658710",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5E73F7E",
+  "new": "0x5F38F80",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5E73F80",
+  "new": "0x5F38FA8",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5E73F90",
+  "new": "0x5F38F7C",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5E73F94",
+  "new": "0x5F38F84",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5E73F98",
+  "new": "0x5F38F88",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5E9F820",
+  "new": "0x5F64BF0",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5F05D38",
+  "new": "0x5FCB3AC",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x5F1DCA8",
+  "new": "0x5FE3330",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x5F1DE58",
+  "new": "0x5FE34E0",
+  "by": "map_extra_raw XREF-EXACT"
+ },
+ {
+  "old": "0x5F2A652",
+  "new": "0x5FEFD14",
+  "by": "resolver (explicit)"
+ },
+ {
+  "old": "0x5F2F274",
+  "new": "0x5FF4934",
+  "by": "map_all XREF-EXACT"
+ },
+ {
+  "old": "0x6054B50",
+  "new": "0x611BAF0",
+  "by": "map_extra_raw XREF-EXACT"
+ }
+]
