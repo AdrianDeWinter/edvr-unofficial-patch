@@ -70,7 +70,7 @@ constexpr Family kFamilies[] = {
     // draws. (AACFDCF2/CAD1F585, EDHM's build, was keyed 2026-11-16, above.)
     {0xA89938EF767C26BEull, "vs_A89938EF767C26BE", {0x4C6ECE5D2FCDA820ull, 0xA67821C901672FE2ull, 0, 0}, false, 0x61A9C0A713B726A2ull},
     {0xFABC4C3582ECC7D8ull, "vs_FABC4C3582ECC7D8", {0x4351BB298DD54DB0ull, 0x46B412B3CF0A542Bull, 0x3EC912B4E2509CC2ull, 0}, false, 0, false, true},
-    {0x6879A569958A0AB7ull, "vs_6879A569958A0AB7", {0x16940F576006BE65ull, 0x51EE1F922FD220B0ull, 0, 0}},
+    {0x6879A569958A0AB7ull, "vs_6879A569958A0AB7", {0xCE275087FB9FAA53ull, 0x51EE1F922FD220B0ull, 0, 0}},
     {0xE2DA11C67C3A1DE1ull, "vs_E2DA11C67C3A1DE1", {0x867C016BF07CFF5Full, 0x47AB9706D0F817FAull, 0xD058BF44A4CAFD22ull, 0}},
     // Epic flat cockpit shell: the real shader corpus proves the exported
     // t33 slot and byte-identical G-buffer/depth after the MRT6 patch.
@@ -97,8 +97,8 @@ constexpr Family kFamilies[] = {
     // (about 5 px a frame of error). The hair is drawn by an alpha-tested depth prepass (vs 3186/ps 4EBA, depth only) and then this forward
     // pass: the skinning chain of D99A and its siblings, one colour output, blending off, depth write on. The pixel shader
     // reads SV_IsFrontFace at v7, the register the vertex shader's E would take, so E travels in v8 for this family (skinRegister).
-    // Flat draws a different pixel shader (ED91F94E, Epic concourse 2026-11-20); that companion is flatPs. The VR shader stays 1AE6.
-    {0x2046C2F60892FFB1ull, "vs_2046C2F60892FFB1", {0x1AE6AB9A94C0456Eull, 0, 0, 0}, false, 0x159BB11A8C0FBC9Bull, false, true, 8, false},
+    // Flat draws a different pixel shader (ED91F94E, Epic concourse 2026-11-20); that companion is flatPs. The VR shader stays 4757.
+    {0x2046C2F60892FFB1ull, "vs_2046C2F60892FFB1", {0x4757660E153ACDE9ull, 0, 0, 0}, false, 0x159BB11A8C0FBC9Bull, false, true, 8, false},
     // 2026-11-05, the commander's suit, helmet, headset and collar on the Holo-Me screen (Frontier 12:48, eye run 125144765001, the ship stopped;
     // docs/vr-holo-me-head-flick-2026-11-05.md). No slot and no E, so these pixels took the head path while the face beside them had E: their motion
     // error follows the head's own motion (r 0.985), up to 1.75 input px a frame, and the helmet's thin lines shimmer. The same class as the hair above.
@@ -107,8 +107,8 @@ constexpr Family kFamilies[] = {
     // 2026-11-05, an NPC's eyes (Frontier 14:37, eye run 143722980001, a bartender; docs/vr-npc-eye-motion-2026-11-05.md). No slot and no E, so these
     // pixels took the world path while the face round them had E: 2.8 to 7.7 native px a frame apart while the head moved. Drawn by a depth prepass
     // (vs F516/ps B40B, depth only) and then this forward pass, the shape of the hair above. Its 432- and 168-index meshes are not identified.
-    // Still VR-only: the 2026-11-20 flat concourse created the vertex shader and neither keyed pixel shader (7AA0, nor the flat recipe's 6B8C).
-    {0xDB14AF2F2F33D220ull, "vs_DB14AF2F2F33D220", {0x7AA0441EE0E88667ull, 0, 0, 0}, false, 0, true, true},
+    // Still VR-only: the 2026-11-20 flat concourse created the vertex shader and neither keyed pixel shader (98B1, nor the flat recipe's 6B8C).
+    {0xDB14AF2F2F33D220ull, "vs_DB14AF2F2F33D220", {0x98B178C1002F5CBCull, 0, 0, 0}, false, 0, true, true},
 };
 constexpr int kFamilyCount = static_cast<int>(sizeof(kFamilies) / sizeof(kFamilies[0]));
 // F2: the five measured skinned pairs (the NPC's shading pairs, 2026-10-08 F10/F11): the pixel shader exports the vertex shader's E to
@@ -120,9 +120,9 @@ constexpr SkinPair kSkinPairs[] = {
     {0x9431170286419DBAull, 0x249A9F129BD0A4E9ull},
     {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
     {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull},
-    {0x2046C2F60892FFB1ull, 0x1AE6AB9A94C0456Eull},
+    {0x2046C2F60892FFB1ull, 0x4757660E153ACDE9ull},
     {0xBE0937494FCBFB31ull, 0x6F6C07795D7C8ACCull},
-    {0xDB14AF2F2F33D220ull, 0x7AA0441EE0E88667ull},
+    {0xDB14AF2F2F33D220ull, 0x98B178C1002F5CBCull},
 };
 constexpr bool skinPair(uint64_t vs, uint64_t ps) noexcept {
     for (const SkinPair& p : kSkinPairs)

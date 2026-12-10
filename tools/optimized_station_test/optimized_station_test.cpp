@@ -4181,7 +4181,7 @@ int main(int argc, char** argv) {
                   "concourse pane: an entry with a count still matches only that count");
             check(cc::paneTripleIndex(fam, 2, cc::kPaneFamilyVs, cc::kPaneFamilyPs, 192) == 0 && cc::paneTripleIndex(fam, 2, cc::kPaneFamilyVs, 0x2222222222222222ull, 36) == -1,
                   "concourse pane: the family's slot is its place in the list, and a vertex shader with another pixel shader is not it");
-            check(cc::kPaneFamilyVs == 0xB38FE3C0DB06E947ull && cc::kPaneFamilyPs == 0x66B08F89E4926C01ull && cc::kBayIndexCount == 36 && cc::kPlumePs == 0x3B0B38CD96F53BC1ull &&
+            check(cc::kPaneFamilyVs == 0xB38FE3C0DB06E947ull && cc::kPaneFamilyPs == 0x66B08F89E4926C01ull && cc::kBayIndexCount == 36 && cc::kPlumePs == 0xA51D9F0C69EEEBCFull &&
                       cc::kTwinPs == 0x34A1475B2C790DFAull,
                   "concourse pane: the family, the bay count and the withheld pixel shaders are flight 1's");
             cc::PaneTriple pe;
@@ -5320,7 +5320,7 @@ int main(int argc, char** argv) {
             }
             const auto sealedPs = [](uint64_t h) { const int i = cc::withheldPsIndex(h); return i >= 0 && cc::kWithheldPs[i].sealedToo; };
             const auto sealedVs = [](uint64_t h) { const int i = cc::withheldVsIndex(h); return i >= 0 && cc::kWithheldVs[i].sealedToo; };
-            check(sealedPs(0xA75C1DB6562B8CA7ull) && sealedPs(0x3B0B38CD96F53BC1ull) && sealedPs(0x43E5E6EB67AC751Bull) && sealedPs(0xDD371C57C9093BB8ull) && sealedVs(0x1B7E16923ECBAB2Full),
+            check(sealedPs(0xA75C1DB6562B8CA7ull) && sealedPs(0xA51D9F0C69EEEBCFull) && sealedPs(0xE36CA776858F585Dull) && sealedPs(0xDD371C57C9093BB8ull) && sealedVs(0x1B7E16923ECBAB2Full),
                   "concourse sealed: lasers, plumes, the planet and the ship ribbon also go in a sealed hangar");
             check(!sealedPs(0xCFABD28247E7DA9Eull) && !sealedPs(0xA06033D8A3015744ull) && !sealedPs(0x785E3419173BCDBDull) && !sealedPs(0xA80A924286B9BEB2ull) && !sealedPs(0x40E82D7E4A32D1FFull) &&
                       !sealedPs(0x89B662E266E5D73Eull),
@@ -5334,7 +5334,7 @@ int main(int argc, char** argv) {
             bool kept = true;
             for (uint64_t h : keep) kept = kept && cc::withheldPsIndex(h) == -1 && cc::withheldVsIndex(h) == -1;
             check(kept, "concourse withheld: the player's laser, the room's glows, the sky, the stars and the dust are not withheld");
-            check(cc::withheldPsIndex(0x43E5E6EB67AC751Bull) == 13 && cc::withheldVsIndex(0xC57D51F9B5CAC21Full) == 5, "concourse withheld: the planet surface (ps) and the terrain patch (vs) are named");
+            check(cc::withheldPsIndex(0xE36CA776858F585Dull) == 13 && cc::withheldVsIndex(0xC57D51F9B5CAC21Full) == 5, "concourse withheld: the planet surface (ps) and the terrain patch (vs) are named");
         }
 
         // The largest reading wins: one mesh drawn at two places must not flip its side from frame to frame.
