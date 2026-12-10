@@ -137,7 +137,7 @@ constexpr uint64_t kFireballBVs = 0x801966BC89187690ull;
 
 constexpr int kVariantCount = 7;
 constexpr int kFirstFacingVariant = 2;   // 0 plume and 1 flare claim the draw (kParticle); 2.. stay in the ladder
-const BillboardVariant kVariants[kVariantCount] = {
+constexpr BillboardVariant kVariants[kVariantCount] = {
     {kPlumeVs, kParticleWorldBytecode, sizeof(kParticleWorldBytecode),
      "particle_vs"},
     {kFlareVs, kFlareWorldBytecode, sizeof(kFlareWorldBytecode),
