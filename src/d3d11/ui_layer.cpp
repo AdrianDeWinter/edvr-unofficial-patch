@@ -3020,11 +3020,10 @@ bool beginInner(ID3D11DeviceContext* ctx, int which) {
         e.dRenderH = g_draw.targetH;
         ++g_win.clears;
     }
-    if (wl && (e.wSeq != g_draw.seq || e.wNeedsClear)) {
+    if (wl && e.wSeq != g_draw.seq) {
         // The frame's content lost, by kind (weaponsLayerLoss): the weapons fire's is counted and stood down as it always was; the scope's gunsight mark (A3) has its own count and
         // streak, so a frame that held a mark alone never counts as weapons fire or stands the weapons fire down.
-        const WeaponsLayerLoss lost = e.wSeq != g_draw.seq
-            ? weaponsLayerLoss(e.wSeq, e.wFires, e.wMarks, e.wPubSeq, e.wGlass) : WeaponsLayerLoss{};
+        const WeaponsLayerLoss lost = weaponsLayerLoss(e.wSeq, e.wFires, e.wMarks, e.wPubSeq, e.wGlass);
         if (lost.fire || lost.glass) {
             if (lost.fire) ++g_win.weaponsLost;
             if (lost.glass) ++g_win.glassLost;   // the legacy canopy's dirt: the layer held it and no tonemap re-issue carried it
@@ -3049,6 +3048,10 @@ bool beginInner(ID3D11DeviceContext* ctx, int which) {
                 markStandDown(g_draw.eye, e.wMarkMissStreak, why);
             }
         }
+    }
+    // Recreating an idle target can require a clear within this frame; it
+    // does not mean content from an earlier frame was lost.
+    if (wl && (e.wSeq != g_draw.seq || e.wNeedsClear)) {
         const int timer = routeBegin(ctx, UiRouteStage::kHdrClear, g_draw.eye, g_draw.seq);
         vScreenClearRenderTargetViewRaw(ctx, e.wRtv.Get(), kUiLayerClear);
         routeEnd(ctx, timer);
