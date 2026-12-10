@@ -606,8 +606,8 @@ bool ensureContext(unsigned eye, uint32_t w, uint32_t h, uint32_t outW, uint32_t
         e.surfaces = g_surfacePool.acquire(surfaceKey, [&](WorkingSurfaces& surfaces) {
             if (!makeSharedSurface(shared.dilatedDepth, &surfaces.dilatedDepth, hdr, "fsr-dilated-depth") ||
                 !makeSharedSurface(shared.dilatedMotionVectors, &surfaces.dilatedMv, hdr, "fsr-dilated-motion") ||
-                !makeSharedSurface(shared.reconstructedPrevNearestDepth, &surfaces.prevNearestDepth, hdr,
-                                   "fsr-previous-nearest-depth")) return false;
+                !makeSharedSurface(shared.reconstructedPrevNearestDepth,
+                                   &surfaces.prevNearestDepth, hdr, "fsr-previous-nearest-depth")) return false;
             bool c0 = false, c1 = false, c2 = false;
             surfaces.surfaceBytes = textureBytes(surfaces.dilatedDepth, &c0) +
                                     textureBytes(surfaces.dilatedMv, &c1) +
