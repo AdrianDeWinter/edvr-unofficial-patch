@@ -62,8 +62,9 @@
 
 ## Skin target 7: current format and sizes
 
-The VR eyes and the on-foot source use `DXGI_FORMAT_R32G32B32A32_FLOAT`
-(four 32-bit floats, 16 bytes per pixel). `makeSkinTarget` in
+In VR, the eyes and the on-foot source use `DXGI_FORMAT_R32G32B32A32_FLOAT`
+(four 32-bit floats, 16 bytes per pixel) when the second skin is requested.
+The flat profile does not allocate this target. `makeSkinTarget` in
 `src/d3d11/engine_velocity.cpp` creates one mip, one array slice and one sample;
 `ensureSlots` passes the matching depth texture's width and height. Dimensions
 vary with the render setup. The logged size is width x height x 16 / 1,000,000
