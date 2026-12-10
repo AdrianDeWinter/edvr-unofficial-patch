@@ -2304,7 +2304,6 @@ class NativeRuntimeHost : public SystemSource, public FrameSink, public Composit
       latchEyeDecision(featureDecision.withhold!=0);
       if(frameWithheld)++withheldPairs;
     }
-    if(!frameDecisionReady)latchEyeDecision(false);
     // Dimensions describe Elite's ROI before upscaling.
     Microsoft::WRL::ComPtr<ID3D11Texture2D> submittedSource;
     if(FAILED(static_cast<IUnknown*>(texture->handle)->QueryInterface(IID_PPV_ARGS(&submittedSource))))
