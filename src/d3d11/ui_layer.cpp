@@ -412,6 +412,7 @@ struct GlowFeedTexture {
     Ptr<ID3D11RenderTargetView> rtv;
     Ptr<ID3D11ShaderResourceView> srv;
     uint32_t w = 0, h = 0;
+    UiLayerIdle idle;
 };
 GlowFeedTexture g_glow;
 
@@ -1998,6 +1999,7 @@ void releaseGlassHalf(Eye& e) {
 // Only Present advances the idle clock. Render/XR sequence numbers can pause
 // or change on a mode switch, and are reserved for content and seed freshness.
 void layerIdleTick() {
+    if (g_glow.tex && g_glow.idle.releaseDue(g_rip.frame, false)) g_glow = GlowFeedTexture{};
     for (Eye& e : g_eye) {
         if (e.mTex && e.mIdle.expired(g_rip.frame)) releaseMultiply(e);
         if (e.wTex && e.wIdle.expired(g_rip.frame)) releaseWeaponsTarget(e);
@@ -2054,15 +2056,18 @@ void mapRunReleaseRefs() {
 // (the door state kept): the key went off, the pass went away, or the layer
 // stood down. About 380 MB at 1.25 on a 4340x4284 eye is not left resident
 // for a feature that is off.
-bool releaseLayers() {
+bool releaseLayers(bool ownerReset = true) {
     // The run holds the HDR layer's view and the eye's D16: let it go (the layer is released with no context at hand, so nothing is bound back; the game's next set replaces ours).
     if (g_mapRun.core.held) {
         g_mapRun.core.drop();
         mapRunReleaseRefs();
         mapRunCount();
     }
-    bool any = g_glow.tex != nullptr || g_rippleCopy.tex != nullptr;
-    g_glow = GlowFeedTexture{};
+    // H' also feeds visual.star_glow with no UI layer, in either profile.
+    // Ordinary layer stand-down uses its idle clock; resize/device reset is unconditional.
+    const bool releaseGlow = g_glow.idle.releaseDue(g_rip.frame, ownerReset);
+    bool any = (releaseGlow && g_glow.tex != nullptr) || g_rippleCopy.tex != nullptr;
+    if (releaseGlow) g_glow = GlowFeedTexture{};
     g_rippleCopy = RippleRegionCopy{};
     for (Eye& e : g_eye) {
         any = any || e.tex || e.mTex || e.maskTex || e.mapDepthTex || e.ds.tex || e.dsCopy || e.dsDirect[0].depth || e.dsDirect[1].depth || e.out || e.copy || e.frameSrv || e.frameUav ||
@@ -6052,6 +6057,7 @@ static ID3D11ShaderResourceView* glowFeedPass(ID3D11DeviceContext* ctx, const Ey
     FlatCrispGpu::beginOne(ctx, g_flatCrispGpu.glow, g_flatCrispGpu.glowBusy, g_flatCrispGpu.glowOpen, g_flatCrispGpu.glowCadence);
     vScreenExecuteCommandListRaw(ctx, list.Get(), 1);
     FlatCrispGpu::endOne(ctx, g_flatCrispGpu.glow, g_flatCrispGpu.glowOpen);
+    g_glow.idle.touch(g_rip.frame);
     g_flatCrispGpu.poll(ctx);
     verdict = UiGlowFeed::kFed;
     if (use) use->applied = true;
@@ -8445,7 +8451,7 @@ void uiLayerFrameBoundary(ID3D11DeviceContext* ctx) {
     // Not live -- off, no pass, the jitter switches set, stood down: this
     // frame's doors have run, so nothing still needs the layers. Let the
     // memory go; the next live frame makes them again.
-    if (!detail::g_uiLayerLive && releaseLayers()) {
+    if (!detail::g_uiLayerLive && releaseLayers(false)) {
         Log::get().note("ui quality: layer: not live -- both eyes' layers and composite outputs "
                         "released.");
     } else if (detail::g_uiLayerLive && !detail::g_uiQualityLive && releaseQualityOnlyLayers()) {

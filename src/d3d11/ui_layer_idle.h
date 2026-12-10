@@ -15,6 +15,12 @@ struct UiLayerIdle {
     bool expired(uint64_t frame) const {
         return frame >= lastFrame && frame - lastFrame > kUiLayerIdleFrames;
     }
+
+    // A shared feed can still serve another feature after its layer stops.
+    // Only a resize/device reset discards it before the idle deadline.
+    bool releaseDue(uint64_t frame, bool ownerReset) const {
+        return ownerReset || expired(frame);
+    }
 };
 
 }  // namespace edvr

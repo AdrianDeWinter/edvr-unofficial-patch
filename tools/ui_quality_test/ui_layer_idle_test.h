@@ -35,6 +35,16 @@ void run(Check check) {
     hdrDepth.touch(680);  // Shield-ripple depth use after the weapons stopped.
     check(!hdrDepth.expired(691) && !hdrDepth.expired(980) && hdrDepth.expired(981),
           "idle layer: ripple keeps shared HDR depth alive until all producers stop");
+
+    edvr::UiLayerIdle glow;
+    glow.touch(100);  // The last HUD feed.
+    glow.touch(390);  // Star glow alone feeds H' after the UI layer stops.
+    check(!glow.releaseDue(391, false) && !glow.releaseDue(690, false),
+          "idle glow: stopping the UI layer retains a feed still used by star glow");
+    check(glow.releaseDue(691, false), "idle glow: the last consumer stopping eventually releases the feed");
+    glow.touch(691);  // Either eye or the flat feed resumes.
+    check(!glow.releaseDue(692, false), "idle glow: a resumed consumer restarts retention");
+    check(glow.releaseDue(692, true), "idle glow: resize or device reset releases even a recently used feed");
 }
 
 }  // namespace ui_layer_idle_test
