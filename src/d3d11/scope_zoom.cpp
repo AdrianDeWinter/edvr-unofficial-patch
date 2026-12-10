@@ -26,6 +26,9 @@
 #include "ui_layer_shaders.h"   // uiLayerFrameView: the 8-bit families a pass can run over
 
 namespace edvr {
+#if defined(EDVR_SCOPE_ZOOM_RIG)
+uint64_t scopeZoomClockUsForTest() noexcept;
+#endif
 namespace {
 
 namespace sz = scopezoom;
@@ -44,6 +47,9 @@ std::atomic<bool> g_texturesPending{false};   // keep the doors running until id
 std::atomic<uint64_t> g_markSeq[2];      // the temporal sequence of each eye's last redirected gunsight mark draw (0: none)
 
 uint64_t nowUs() noexcept {
+#if defined(EDVR_SCOPE_ZOOM_RIG)
+    return scopeZoomClockUsForTest();
+#else
     static const double perUs = [] {
         LARGE_INTEGER f;
         return QueryPerformanceFrequency(&f) && f.QuadPart > 0 ? static_cast<double>(f.QuadPart) / 1.0e6 : 1.0;
@@ -51,6 +57,7 @@ uint64_t nowUs() noexcept {
     LARGE_INTEGER c;
     QueryPerformanceCounter(&c);
     return static_cast<uint64_t>(static_cast<double>(c.QuadPart) / perUs);
+#endif
 }
 bool readFrame(ScopeZoomFrame* out) noexcept {
     for (int tries = 0; tries < 3; ++tries) {
