@@ -208,6 +208,7 @@ std::atomic<ID3D11UnorderedAccessView*> g_bdBackUav{nullptr}, g_bdDistBackUav{nu
 bool g_bdBackPublished = false;                   // the render thread: this back pair has been copied to the front since its last clear or capture arm
 UINT g_bdBackSize = 0;                           // fixed at prepare, until this back pair is released
 std::atomic<uint32_t> g_bakeFrameHeight{0};       // the render height of the frame last resolved
+bool g_bdBackAbandoned = false;                   // the render thread: a finished, cancelled or refused writer has no remaining result to publish
 std::atomic<ID3D11ShaderResourceView*> g_bdFrontSrv{nullptr}, g_bdDistFrontSrv{nullptr};
 std::atomic<ID3D11Buffer*> g_bdOrigin{nullptr};     // 16 bytes: the camera at the first capture of this visit (Buffer<float4> originBuf)
 std::atomic<ID3D11ShaderResourceView*> g_bdOriginSrv{nullptr};
@@ -1450,6 +1451,7 @@ void releaseBackPair() noexcept {
     releaseAtomic(g_bdDistBack);
     g_bdBackPublished = false;
     g_bdBackSize = 0;
+    g_bdBackAbandoned = false;
 }
 
 void releaseBackdrop() noexcept {
@@ -3455,15 +3457,18 @@ void backdropTick(ID3D11Device* device, uint32_t frame) noexcept {
     }
     if (phase == ConcourseBackdropPhase::kIdle && g_bdArmRequested.exchange(false, std::memory_order_acq_rel)) {
         if (!device) {
+            g_bdBackAbandoned = true;
             bdRefuse("no device");
             g_bdPhase.store(static_cast<uint8_t>(ConcourseBackdropPhase::kRefused), std::memory_order_relaxed);
             if (g_bdToast.load(std::memory_order_relaxed)) queueToast("Windows: capture refused");
         } else if (!makeBackdropResources(device) || !ensureBackPair(device, bdFrontSize(), true) || !g_statesReady.load(std::memory_order_acquire)) {
+            g_bdBackAbandoned = true;
             if (g_statesReady.load(std::memory_order_acquire) == false && g_bdBack.load() != nullptr) bdRefuse("the pane states are not made (the cull is not treating panes)");
             g_bdPhase.store(static_cast<uint8_t>(ConcourseBackdropPhase::kRefused), std::memory_order_relaxed);
             if (g_bdToast.load(std::memory_order_relaxed)) queueToast("Windows: capture refused");
         } else {
             g_bdBackPublished = false;
+            g_bdBackAbandoned = false;
             g_bdPaneDraws.store(0, std::memory_order_relaxed);
             g_bdSceneCopied.store(false, std::memory_order_relaxed);
             g_bdOriginSetNow.store(false, std::memory_order_relaxed);
@@ -3490,6 +3495,7 @@ void backdropTick(ID3D11Device* device, uint32_t frame) noexcept {
             g_bdPhase.store(static_cast<uint8_t>(ConcourseBackdropPhase::kDone), std::memory_order_relaxed);
             if (g_bdToast.load(std::memory_order_relaxed)) queueToast("Windows: view captured");
         } else {
+            g_bdBackAbandoned = true;
             bdRefuse("the cube could not be copied (no immediate context or texture)");
             g_bdPhase.store(static_cast<uint8_t>(ConcourseBackdropPhase::kRefused), std::memory_order_relaxed);
             if (g_bdToast.load(std::memory_order_relaxed)) queueToast("Windows: capture refused");
@@ -3497,6 +3503,7 @@ void backdropTick(ID3D11Device* device, uint32_t frame) noexcept {
         if (imm) imm->Release();
     } else if (g_bdFramesWaited >= cc::kBackdropWaitFrames) {
         g_bdArmed.store(false, std::memory_order_release);
+        g_bdBackAbandoned = true;
         g_bdPhase.store(static_cast<uint8_t>(ConcourseBackdropPhase::kEmpty), std::memory_order_relaxed);
         if (g_bdToast.load(std::memory_order_relaxed)) queueToast("Windows: nothing captured");
     }
@@ -3609,12 +3616,14 @@ void bakeTick(ID3D11Device* device, uint64_t nowMs) noexcept {
             }
             if (imm) imm->Release();
         }
+        g_bdBackAbandoned = !g_bakeReady;
         Log::get().note("concourse bake: armed: the cube is %s after %llu ms", g_bakeReady ? "ready and empty" : "NOT READY", static_cast<unsigned long long>(GetTickCount64() - t0));
     }
     const bool captureArmed = static_cast<ConcourseBackdropPhase>(g_bdPhase.load(std::memory_order_acquire)) == ConcourseBackdropPhase::kArmed;
-    if (cc::backdropBackPairMayRelease(g_bdBackPublished, g_bakeArmedNow, g_bakeWatch.load(std::memory_order_acquire), vrBakeHoldsCube(), captureArmed)) {
+    if (cc::backdropBackPairMayRelease(g_bdBackPublished, g_bakeArmedNow, g_bakeWatch.load(std::memory_order_acquire), vrBakeHoldsCube(), captureArmed, g_bdBackAbandoned)) {
         releaseBackPair();
-        Log::get().note("concourse backdrop: the published back pair is released");
+        g_bakeReady = false;
+        Log::get().note("concourse backdrop: the idle back pair is released");
     }
     if (!g_bakeHoldShow.load(std::memory_order_acquire)) return;
     if (nowMs - g_bakeHoldStartMs > 1000) {
@@ -3701,6 +3710,7 @@ void concoursePaneBakeFinish() noexcept {
     g_bakeCapturing.store(false, std::memory_order_release);
     const bool peopleWere = g_bakePeopleOff.exchange(false, std::memory_order_acq_rel);
     if (!g_bakeWatch.load(std::memory_order_acquire)) return;
+    g_bdBackAbandoned = true;
     const uint64_t now = GetTickCount64();
     ID3D11DeviceContext* imm = nullptr;
     if (g_bakeDevice) g_bakeDevice->GetImmediateContext(&imm);
@@ -3725,10 +3735,12 @@ void concoursePaneBakeFinish() noexcept {
 }
 
 void concoursePaneBakeCancel() noexcept {
+    g_bakeWantPrepare.store(false, std::memory_order_release);
     g_bakeHoldSave.store(false, std::memory_order_release);
     g_bakeCapturing.store(false, std::memory_order_release);
     g_bakePeopleOff.store(false, std::memory_order_release);
     g_bakeArmedNow = false;
+    g_bdBackAbandoned = true;
     if (g_bakeHoldShow.load(std::memory_order_acquire)) {
         g_bakeReleaseTicks = 0;
         g_bakeSeenAway = 0;
@@ -4462,6 +4474,7 @@ bool concoursePaneVrBakeEnd(bool publish, const char* line) noexcept {
     const bool wasRunning = g_vrRunning.exchange(false, std::memory_order_acq_rel);
     vrSetHooks();
     if (!wasRunning) return false;
+    g_bdBackAbandoned = true;
     bool published = false;
     if (publish && wasCapturing) {
         ID3D11DeviceContext* imm = nullptr;

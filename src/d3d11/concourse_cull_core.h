@@ -905,9 +905,9 @@ inline float windowClearPercent(float shippedPercent, int distancePercent) noexc
 constexpr uint64_t kBackdropLiftMs = 200;       // the cull is lifted this long before the capture frame is armed
 constexpr uint32_t kBackdropWaitFrames = 3;     // armed frames with no pane captured before the capture is given up
 
-// Only a published back pair can be discarded, once no bake or pane capture can still write it.
-inline bool backdropBackPairMayRelease(bool published, bool bakeArmed, bool bakeWatch, bool vrHoldsCube, bool captureArmed) noexcept {
-    return published && !bakeArmed && !bakeWatch && !vrHoldsCube && !captureArmed;
+// A published or abandoned back pair can be discarded once no bake or pane capture can still write it.
+inline bool backdropBackPairMayRelease(bool published, bool bakeArmed, bool bakeWatch, bool vrHoldsCube, bool captureArmed, bool abandoned = false) noexcept {
+    return (published || abandoned) && !bakeArmed && !bakeWatch && !vrHoldsCube && !captureArmed;
 }
 
 struct CubeTexel {
