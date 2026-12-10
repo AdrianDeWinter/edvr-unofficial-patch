@@ -417,12 +417,34 @@ void captureIntegration(Fixture& f) {
   ComPtr<ID3D11Texture2D> resizedSource;
   check(sourceTexture(f,DXGI_FORMAT_R8G8B8A8_UNORM,W+3,H+2,214,resizedSource),"resized shared capture input");
   const vr::Texture_t resized{resizedSource.Get(),vr::API_DirectX,vr::ColorSpace_Linear};
-  check(eyes.capture(vr::Eye_Left,&resized)==vr::VRCompositorError_None&&
-    readback(f,previous.texture(vr::Eye_Left),DXGI_FORMAT_R8G8B8A8_UNORM,W,H,pattern(DXGI_FORMAT_R8G8B8A8_UNORM,W,H,211)),
+  const unsigned beforeResize=f.executor.calls();
+  const ULONGLONG resizeStart=GetTickCount64();
+  const auto resizeResult=eyes.capture(vr::Eye_Left,&resized);
+  const ULONGLONG resizeElapsed=GetTickCount64()-resizeStart;
+  const unsigned resizeCalls=f.executor.calls()-beforeResize;
+  const bool resizePending=eyes.hasPending();
+  // Evaluate the pixel checks independently so a refused capture does not hide
+  // whether the retained image survived or which publication stage failed.
+  const bool retainedPixels=readback(f,previous.texture(vr::Eye_Left),DXGI_FORMAT_R8G8B8A8_UNORM,W,H,
+    pattern(DXGI_FORMAT_R8G8B8A8_UNORM,W,H,211));
+  check(resizeResult==vr::VRCompositorError_None&&retainedPixels,
     "shared capture resize preserves retained eye");
-  check(eyes.exchangeBuffers(previous)&&previous.colorSpace(vr::Eye_Left)==vr::ColorSpace_Linear&&
-    readback(f,previous.texture(vr::Eye_Left),DXGI_FORMAT_R8G8B8A8_UNORM,W+3,H+2,pattern(DXGI_FORMAT_R8G8B8A8_UNORM,W+3,H+2,214)),
+  const bool resizeExchanged=eyes.exchangeBuffers(previous);
+  const auto resizedColorSpace=previous.colorSpace(vr::Eye_Left);
+  const bool resizedPixels=readback(f,previous.texture(vr::Eye_Left),DXGI_FORMAT_R8G8B8A8_UNORM,W+3,H+2,
+    pattern(DXGI_FORMAT_R8G8B8A8_UNORM,W+3,H+2,214));
+  check(resizeExchanged&&resizedColorSpace==vr::ColorSpace_Linear&&resizedPixels,
     "resized shared capture exchanges pixels and metadata");
+  if(resizeResult!=vr::VRCompositorError_None||!retainedPixels||!resizeExchanged||
+     resizedColorSpace!=vr::ColorSpace_Linear||!resizedPixels){
+    std::printf("shared_texture capture_resize result=%d elapsed_ms=%llu producer_attempts=%u capture_pending=%u "
+      "retained_pixels=%u exchanged=%u color_space=%d resized_pixels=%u producer_device_hr=%08lx consumer_device_hr=%08lx\n",
+      static_cast<int>(resizeResult),static_cast<unsigned long long>(resizeElapsed),resizeCalls,resizePending?1u:0u,
+      retainedPixels?1u:0u,resizeExchanged?1u:0u,static_cast<int>(resizedColorSpace),resizedPixels?1u:0u,
+      static_cast<unsigned long>(f.producer->GetDeviceRemovedReason()),
+      static_cast<unsigned long>(f.consumer->GetDeviceRemovedReason()));
+    std::fflush(stdout);
+  }
   ComPtr<ID3D11ShaderResourceView> resizedView;
   check(previous.shaderView(vr::Eye_Left,&resizedView)==S_OK,"resized shared capture has a readable view");
   check(previous.shutdownShared()==S_OK,"shared previous pair retires independently");previous.shutdown();
