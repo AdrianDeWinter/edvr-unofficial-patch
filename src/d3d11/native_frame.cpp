@@ -631,7 +631,9 @@ HRESULT WINAPI invalidate(void* context) {
     state->cachedDecision = {};
     state->held = false;
     ++state->invalidationCount;
-    g_frameConfig.reset();
+    // Origin/frame invalidation does not change settings or headset labels.
+    // Keep the last resolved trim available until beginFrame refreshes it;
+    // Config::generation() and the label comparison detect actual changes.
     edvr::clearGlitchFrame();
     return S_OK;
 }
