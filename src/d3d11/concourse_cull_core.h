@@ -868,6 +868,7 @@ private:
 // beside it (the tests pin the C++; the two are written to be read side by side).
 constexpr uint32_t kBackdropCubeSize = 2048;     // about 23 texels a degree at a face's centre (a bake's frame at 90 degrees is 12 pixels a degree at 1080p, 24 at 4K); 2 textures of 192 MB, the distance pair a quarter of that. Still far more than the windows use: most of a cube is never looked at
 inline uint32_t backdropCubeSizeFor(uint32_t frameHeight) noexcept {
+    if (frameHeight == 0) return kBackdropCubeSize;   // the first VR tone draw or flat resolve may not have supplied a height yet
     return frameHeight < 256u ? 256u : frameHeight < kBackdropCubeSize ? frameHeight : kBackdropCubeSize;
 }
 inline uint32_t backdropCubeMipCount(uint32_t size) noexcept {

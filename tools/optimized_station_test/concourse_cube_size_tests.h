@@ -6,7 +6,8 @@ template <class Check>
 void concourseCubeSizeTests(Check check) {
     namespace cc = edvr::concourse;
     struct SizeCase { uint32_t height, size; };
-    constexpr SizeCase sizes[] = {{0, 256}, {1, 256}, {255, 256}, {256, 256}, {960, 960}, {1080, 1080}, {1440, 1440}, {2048, 2048}, {2160, 2048}, {UINT32_MAX, 2048}};
+    check(cc::backdropCubeSizeFor(0) == 2048, "backdrop cube: unknown frame height retains the 2048 fallback");
+    constexpr SizeCase sizes[] = {{1, 256}, {255, 256}, {256, 256}, {960, 960}, {1080, 1080}, {1440, 1440}, {2048, 2048}, {2160, 2048}, {UINT32_MAX, 2048}};
     for (const auto& c : sizes)
         check(cc::backdropCubeSizeFor(c.height) == c.size, "backdrop cube: frame height is clamped to 256..2048");
 
