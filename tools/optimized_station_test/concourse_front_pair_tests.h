@@ -118,9 +118,9 @@ void concourseFrontPairTests(Check check) {
         std::thread writer([&] {
             while (!start.load()) std::this_thread::yield();
             for (int i = 0; i < 2000; ++i) {
-                auto& resources = (i % 2) ? first : second;
-                for (auto& r : resources) r.AddRef();   // leave one test-owned reference in each resource
-                store.store(adopt(resources));
+                Resource (*resources)[4] = (i % 2) ? &first : &second;
+                for (auto& r : *resources) r.AddRef();   // leave one test-owned reference in each resource
+                store.store(adopt(*resources));
             }
         });
         bool consistent = true;
