@@ -713,7 +713,12 @@ inline void run(const lt::Harness& h) {
         // A sentinel the skinned pixel shader's target 7 output (E, or the "no history" zeros) never equals.
         const float sentinel[4] = {0.25f, 0.5f, 0.75f, 1.0f};
         h.context->ClearRenderTargetView(gameRtv.Get(), sentinel);
+        const size_t game7Mark = lt::g_log.size();
         edvr::engineVelocityBeforeDraw(h.context, true);
+        h.check(firstLine("skin join: target 7 taken by the game (first):", game7Mark) ==
+                    "skin join: target 7 taken by the game (first): format 28, dimension 4, 48x48 (eye target 48x48), profile VR; "
+                    "the second skin skips that pass binding and its patched draws write nothing to target 7.",
+                "L6.i the first game-owned target 7 is described with its format, size, profile and write protection");
         ID3D11RenderTargetView* now[8] = {};
         h.context->OMGetRenderTargets(8, now, nullptr);
         const bool kept = now[7] == gameRtv.Get();
@@ -831,6 +836,52 @@ inline void run(const lt::Harness& h) {
         h.check(!last.empty() && n("frames=") >= 3 && n("frames=") == n("offered ") + declined,
                 "L8.h the join line's GPU half (frames the join ran) equals its CPU half (frames the feeder offered the hook or declined): the same frames");
         if (!last.empty() && (n("frames=") < 3 || n("frames=") != n("offered ") + declined)) std::fprintf(stderr, "  join line: %s\n", last.c_str());
+    }
+
+    // L8.i..k: real keyed draws through the existing export-withholding control. Three pixel shaders of the same skinned family write no history;
+    // repeated binds must share one entry, sorted by bind count. The next window holds only the original pair, then a window with no skinned draws.
+    {
+        f.frame(true, [&] {}, true, false);   // close the earlier window before counting these binds
+        const shader_tests::Harness sh{h.device, h.context, h.check};
+        const auto code = shader_tests::compile(sh, skin_clone_synthetic::pixelSource(), "ps_5_0");
+        ComPtr<ID3D11PixelShader> second, third;
+        const uint64_t secondHash = 0x46B412B3CF0A542Bull, thirdHash = 0x3EC912B4E2509CC2ull;
+        const bool made = code && SUCCEEDED(h.device->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &second)) &&
+                          SUCCEEDED(h.device->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &third));
+        h.check(made, "L8.i the two additional keyed pixel shaders create");
+        if (made) {
+            edvr::engineVelocityRememberPs(second.Get(), secondHash, code->GetBufferPointer(), code->GetBufferSize(), false);
+            edvr::engineVelocityRememberPs(third.Get(), thirdHash, code->GetBufferPointer(), code->GetBufferSize(), false);
+            const size_t pairsMark = lt::g_log.size();
+            f.frame(false, [&] {
+                const auto draw = [&](ID3D11PixelShader* ps, uint64_t hash) {
+                    edvr::engineVelocityWithholdExportForRig(hash);
+                    g.setVs(f.vsPlain.Get(), kPlainVs);
+                    g.setPs(ps, hash);
+                    edvr::engineVelocityBeforeDraw(h.context, true);
+                    h.context->DrawInstanced(3, 1, 0, 0);
+                };
+                draw(second.Get(), secondHash);
+                draw(third.Get(), thirdHash);
+                draw(second.Get(), secondHash);
+                draw(second.Get(), secondHash);
+                edvr::engineVelocityWithholdExportForRig(kPlainPs);
+            }, true, false);   // the normal pair has two binds, one per eye; the additional pairs have three and one
+            const char* prefix = "skin join: no-history pairs this window";
+            const std::string heading = "skin join: no-history pairs this window (a skinned family's pixel shader not on the export list; its pixels keep no history): ";
+            h.check(firstLine(prefix, pairsMark) == heading +
+                        "vs_FABC4C3582ECC7D8+ps_46B412B3CF0A542B 3, vs_FABC4C3582ECC7D8+ps_4351BB298DD54DB0 2, vs_FABC4C3582ECC7D8+ps_3EC912B4E2509CC2 1",
+                    "L8.i no-history pairs deduplicate repeated binds and report exact counts in descending order without a dropped suffix");
+            const size_t resetMark = lt::g_log.size();
+            f.frame(false, [&] {}, true, false);
+            h.check(firstLine(prefix, resetMark) == heading + "vs_FABC4C3582ECC7D8+ps_4351BB298DD54DB0 2",
+                    "L8.j the next window counts its own binds and retains no pairs from the previous window");
+            const size_t emptyMark = lt::g_log.size();
+            g.beginFrame();
+            g.endFrame(true);
+            ++f.count;
+            h.check(firstLine(prefix, emptyMark).empty(), "L8.k a window with no skinned binds reports no stale no-history pairs");
+        }
     }
 
     // Frames with both eyes' views asked for, then one eye's, then none: the engine runs on through them (what follows starts from that state).
