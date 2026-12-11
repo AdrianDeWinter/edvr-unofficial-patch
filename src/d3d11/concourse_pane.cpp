@@ -211,7 +211,12 @@ UINT g_bdBackSize = 0;                           // fixed at prepare, until this
 std::atomic<uint32_t> g_bakeFrameHeight{0};       // the render height of the frame last resolved
 bool g_bdBackAbandoned = false;                   // the render thread: a finished, cancelled or refused writer has no remaining result to publish
 using BackdropFrontPair = cc::BackdropFrontPair<ID3D11Texture2D, ID3D11ShaderResourceView>;
-cc::BackdropFrontStore<ID3D11Texture2D, ID3D11ShaderResourceView> g_bdFrontPair;
+using BackdropFrontStore = cc::BackdropFrontStore<ID3D11Texture2D, ID3D11ShaderResourceView>;
+BackdropFrontStore& bdFrontPair() noexcept {
+    // Explicit station/device cleanup empties this store. Process termination must not release D3D objects under the loader lock.
+    static auto* const store = new BackdropFrontStore;
+    return *store;
+}
 std::atomic<ID3D11Buffer*> g_bdOrigin{nullptr};     // 16 bytes: the camera at the first capture of this visit (Buffer<float4> originBuf)
 std::atomic<ID3D11ShaderResourceView*> g_bdOriginSrv{nullptr};
 std::atomic<bool> g_bdOriginSet{false};             // g_bdOrigin holds this visit's origin
@@ -1472,7 +1477,7 @@ void releaseBackdrop() noexcept {
     releaseAtomic(g_bdOriginSrv);
     releaseAtomic(g_bdOrigin);
     releaseBackPair();
-    g_bdFrontPair.store({});   // draw/copy snapshots retain the retired pair until their last use
+    bdFrontPair().store({});   // draw/copy snapshots retain the retired pair until their last use
     // The three backdrop pixel shaders are not released here: they are made per device, like g_csBake, and kept across the cube's release so a concourse entry does not
     // create them again (releaseBackdropShaders, from releaseStates, and makeBackdropShaders on a device change).
     releaseAtomic(g_bdSampler);
@@ -1530,7 +1535,7 @@ bool bdRefuse(const char* why) noexcept {
 UINT bdMipCount(UINT size) noexcept { return cc::backdropCubeMipCount(size); }
 
 UINT bdFrontSize() noexcept {
-    const auto pair = g_bdFrontPair.load();
+    const auto pair = bdFrontPair().load();
     D3D11_TEXTURE2D_DESC td{};
     if (pair.tex[0]) pair.tex[0]->GetDesc(&td);
     return td.Width ? td.Width : cc::backdropCubeSizeFor(g_bakeFrameHeight.load(std::memory_order_relaxed));
@@ -1558,7 +1563,7 @@ bool makeFrontPair(ID3D11Device* device, UINT size, BackdropFrontPair& pair) noe
 }
 
 void storeFrontPair(BackdropFrontPair& pair) noexcept {
-    g_bdFrontPair.store(std::move(pair));
+    bdFrontPair().store(std::move(pair));
 }
 
 // The back textures' mip 0 goes into the front ones slice by slice (their mip counts differ, so not CopyResource), then the front mips are built. Unwritten texels are zero
@@ -1566,7 +1571,7 @@ void storeFrontPair(BackdropFrontPair& pair) noexcept {
 bool backdropPublishFront(ID3D11DeviceContext* imm) noexcept {
     ID3D11Texture2D* back = g_bdBack.load(std::memory_order_acquire);
     ID3D11Texture2D* dback = g_bdDistBack.load(std::memory_order_acquire);
-    const auto current = g_bdFrontPair.load();
+    const auto current = bdFrontPair().load();
     ID3D11Texture2D* front = current.tex[0];
     ID3D11Texture2D* dfront = current.tex[1];
     ID3D11ShaderResourceView* srv = current.srv[0];
@@ -1694,7 +1699,7 @@ bool bdFormatOk(ID3D11Device* device, DXGI_FORMAT fmt, const char* name) noexcep
 
 // The front pair, its views, the origin buffer, the sampler and the shaders. The back pair is made separately, only for a bake or capture.
 bool makeBackdropResources(ID3D11Device* device) noexcept {
-    if (g_bdFrontPair.load().complete() && g_bdOrigin.load() && g_bdOriginSrv.load() && g_psBdCapture.load() && g_psBdShow.load() && g_psBdProbe.load() && g_bdSampler.load())
+    if (bdFrontPair().load().complete() && g_bdOrigin.load() && g_bdOriginSrv.load() && g_psBdCapture.load() && g_psBdShow.load() && g_psBdProbe.load() && g_bdSampler.load())
         return true;
     releaseBackdrop();
     const DXGI_FORMAT cfmt = DXGI_FORMAT_R16G16B16A16_FLOAT, dfmt = DXGI_FORMAT_R16_FLOAT;
@@ -1790,7 +1795,7 @@ bool makeBackdropResources(ID3D11Device* device) noexcept {
 bool ensureBackPair(ID3D11Device* device, UINT size, bool seedFromFront) noexcept {
     if (g_bdBackSize == size && g_bdBack.load() && g_bdDistBack.load() && g_bdBackUav.load() && g_bdDistBackUav.load()) return true;
     releaseBackPair();
-    const auto pair = g_bdFrontPair.load();
+    const auto pair = bdFrontPair().load();
     const auto& front = pair.tex;
     if (!device || !front[0] || !front[1]) return bdRefuse("the back cubes need the front pair and a device");
     D3D11_TEXTURE2D_DESC frontDesc[2] = {};
@@ -2716,7 +2721,7 @@ bool ConcoursePaneScope::beginProbePass() noexcept {
     if (g_bdArmed.load(std::memory_order_acquire) || !g_bdCubeValid.load(std::memory_order_acquire)) return false;
     ID3D11Query* q = g_tests[testSlot_].qProbe;
     ID3D11PixelShader* ps = g_psBdProbe.load(std::memory_order_acquire);
-    const auto front = g_bdFrontPair.load();   // held through setSrv; the context then owns the bound views through the probe draw
+    const auto front = bdFrontPair().load();   // held through setSrv; the context then owns the bound views through the probe draw
     ID3D11ShaderResourceView* mine[kBdSrvCount] = {front.srv[0], front.srv[1], g_bdOriginSrv.load(std::memory_order_acquire)};
     ID3D11SamplerState* smp = g_bdSampler.load(std::memory_order_acquire);
     ID3D11BlendState* noColour = g_bsMark.load(std::memory_order_acquire);
@@ -2852,7 +2857,7 @@ bool ConcoursePaneScope::beginMirrorSlow() noexcept {
         steadyCb = (keyN_ == g_bayN.load(std::memory_order_relaxed) ? g_cbGlowBay : g_cbGlow).load(std::memory_order_acquire);
         if (planBackdrop_) {
             ID3D11PixelShader* show = g_psBdShow.load(std::memory_order_acquire);
-            auto snapshot = g_bdFrontPair.load();
+            auto snapshot = bdFrontPair().load();
             front.swap(snapshot);
             ID3D11ShaderResourceView* srv = front.srv[0];
             ID3D11ShaderResourceView* dsrv = front.srv[1];

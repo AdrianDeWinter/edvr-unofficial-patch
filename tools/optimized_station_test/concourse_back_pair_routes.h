@@ -104,7 +104,8 @@ enum class ConcourseBackdropPhase : uint8_t { kIdle, kArmed };
 std::atomic<ID3D11Texture2D*> g_bdBack{nullptr}, g_bdDistBack{nullptr};
 std::atomic<ID3D11UnorderedAccessView*> g_bdBackUav{nullptr}, g_bdDistBackUav{nullptr};
 using BackdropFrontPair = cc::BackdropFrontPair<ID3D11Texture2D, ID3D11ShaderResourceView>;
-cc::BackdropFrontStore<ID3D11Texture2D, ID3D11ShaderResourceView> g_bdFrontPair;
+using BackdropFrontStore = cc::BackdropFrontStore<ID3D11Texture2D, ID3D11ShaderResourceView>;
+BackdropFrontStore& bdFrontPair() noexcept;
 UINT g_bdBackSize = 0;
 std::atomic<uint32_t> g_bakeFrameHeight{0};
 bool g_bdBackPublished = false, g_bdBackAbandoned = false;
@@ -140,7 +141,7 @@ void checkRoute(bool ok, const char* label) {
 }
 void resetRoutes() {
     releaseBackPair();
-    g_bdFrontPair.store({});
+    bdFrontPair().store({});
     g_bdCubeValid = g_bdOriginSet = false;
     g_bdCaptures = 0;
     g_bdPhase = 0;
@@ -153,6 +154,22 @@ void prepareFront(ID3D11Device& device) {
     BackdropFrontPair pair;
     if (!makeFrontPair(&device, 2048, pair)) std::abort();
     storeFrontPair(pair);
+}
+bool checkFrontPairAtExit = false;
+struct FrontPairExitCheck {
+    ~FrontPairExitCheck() {
+        if (!checkFrontPairAtExit) return;
+        checkRoute(ID3D11Texture2D::live == 2 && ID3D11ShaderResourceView::live == 2,
+                   "process exit does not release a live front pair during static teardown");
+        std::printf("concourse process exit: %d checks, %d failures\n", checks, failures);
+        std::fflush(stdout);
+        std::_Exit(failures ? 1 : 0);
+    }
+} frontPairExitCheck;
+void prepareFrontPairExitCheck() {
+    ID3D11Device device;
+    prepareFront(device);
+    checkFrontPairAtExit = true;
 }
 void preparePair(ID3D11Device& device) {
     // A completed prepare: the real allocators, then ready empty scratch.
@@ -261,9 +278,9 @@ int runBackPairRoutes() {
     prepareFront(device);
     if (!ensureBackPair(&device, 1080, false)) std::abort();
     {
-        const auto reader = g_bdFrontPair.load();
+        const auto reader = bdFrontPair().load();
         checkRoute(backdropPublishFront(&device.context) && g_bdBackPublished, "resize publishes a fully allocated front pair");
-        const auto resized = g_bdFrontPair.load();
+        const auto resized = bdFrontPair().load();
         checkRoute(resized.tex[0]->desc.Width == 1080 && resized.tex[1]->desc.Width == 1080 &&
                    resized.srv[0]->texture == resized.tex[0] && resized.srv[1]->texture == resized.tex[1], "resize publishes matching colour and distance textures and views");
         checkRoute(reader.tex[0]->desc.Width == 2048 && reader.tex[1]->desc.Width == 2048 && reader.srv[0]->refs == 1 && reader.srv[1]->refs == 1,
@@ -274,10 +291,10 @@ int runBackPairRoutes() {
         prepareFront(device);
         if (!ensureBackPair(&device, 1080, false)) std::abort();
         {
-            const auto reader = g_bdFrontPair.load();
+            const auto reader = bdFrontPair().load();
             if (viewFailure) device.failViewCountdown = 2; else device.failTextureCountdown = 2;
             checkRoute(!backdropPublishFront(&device.context) && !g_bdBackPublished, "a partial front allocation failure does not publish a resize");
-            const auto current = g_bdFrontPair.load();
+            const auto current = bdFrontPair().load();
             checkRoute(current.tex[0] == reader.tex[0] && current.tex[1] == reader.tex[1] && current.srv[0] == reader.srv[0] && current.srv[1] == reader.srv[1],
                        "a failed resize preserves the displayed front generation");
             checkRoute(ID3D11Texture2D::live == 4 && ID3D11ShaderResourceView::live == 2, "a failed resize releases every partially allocated texture and view");
