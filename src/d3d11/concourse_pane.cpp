@@ -1620,6 +1620,8 @@ void backdropReset(ID3D11Device* device) noexcept {
             }
             backdropPublishFront(imm);
             imm->Release();
+        } else {
+            g_bdBackAbandoned = true;   // allocation succeeded, but no reset can be submitted
         }
     }
     g_bdCubeValid.store(false, std::memory_order_release);
@@ -3606,7 +3608,13 @@ void bakeTick(ID3D11Device* device, uint64_t nowMs) noexcept {
         Log::get().note("concourse bake: armed: the cube is %s after %llu ms", g_bakeReady ? "ready and empty" : "NOT READY", static_cast<unsigned long long>(GetTickCount64() - t0));
     }
     const bool captureArmed = static_cast<ConcourseBackdropPhase>(g_bdPhase.load(std::memory_order_acquire)) == ConcourseBackdropPhase::kArmed;
-    if (cc::backdropBackPairMayRelease(g_bdBackPublished, g_bakeArmedNow, g_bakeWatch.load(std::memory_order_acquire), vrBakeHoldsCube(), captureArmed, g_bdBackAbandoned)) {
+    const bool hasBack = g_bdBack.load(std::memory_order_acquire) || g_bdDistBack.load(std::memory_order_acquire) ||
+                         g_bdBackUav.load(std::memory_order_acquire) || g_bdDistBackUav.load(std::memory_order_acquire);
+    if (!hasBack) {
+        g_bdBackPublished = false;
+        g_bdBackAbandoned = false;
+        g_bakeReady = false;
+    } else if (cc::backdropBackPairMayRelease(g_bdBackPublished, g_bakeArmedNow, g_bakeWatch.load(std::memory_order_acquire), vrBakeHoldsCube(), captureArmed, g_bdBackAbandoned)) {
         releaseBackPair();
         g_bakeReady = false;
         Log::get().note("concourse backdrop: the idle back pair is released");
@@ -3642,6 +3650,8 @@ void concoursePaneBakeArm(bool on) noexcept {
         g_bakeHoldSave.store(true, std::memory_order_release);
     } else if (!on && g_bakeArmedNow) {
         g_bakeHoldSave.store(false, std::memory_order_release);
+        if (!vrBakeHoldsCube()) g_bakeWantPrepare.store(false, std::memory_order_release);
+        g_bdBackAbandoned = true;   // a following begin retains it through g_bakeWatch
     }
     g_bakeArmedNow = on;
 }
@@ -4370,6 +4380,10 @@ void concoursePaneVrBakeArm(bool on) noexcept {
     if (on && !g_vrArmedNow) {
         g_bakeWantPrepare.store(true, std::memory_order_release);   // the cube, made and cleared by the bake's own prepare (bakeTick)
         g_vrWantPrepare.store(true, std::memory_order_release);
+    } else if (!on && g_vrArmedNow) {
+        if (!g_bakeArmedNow) g_bakeWantPrepare.store(false, std::memory_order_release);
+        g_vrWantPrepare.store(false, std::memory_order_release);
+        g_bdBackAbandoned = true;   // a running VR bake still holds the pair until its end
     }
     g_vrArmedNow = on;
 }
