@@ -65,6 +65,48 @@ void run(Checks& checks) {
   retained.commit(fillBank(retained, 1, 67), 1);
   checks.expect(!retained.bank(0)[4], "later retirement retries a previously undrained transfer");
 
+  for (unsigned bank = 0; bank < 2; ++bank) {
+    Resources cleared;
+    cleared.commit(fillBank(cleared, bank, 59), int(bank));
+    std::weak_ptr<Texture> shared[6], copies[6];
+    for (unsigned face = 0; face < 6; ++face) {
+      shared[face] = cleared.bank(bank)[face]->shared;
+      copies[face] = cleared.face(face).copy;
+    }
+    cleared.clear();
+    bool released = !cleared.ready();
+    for (unsigned face = 0; face < 6; ++face)
+      released = released && shared[face].expired() && copies[face].expired();
+    checks.expect(released, "clear releases all twelve surfaces after a single commit in either bank");
+  }
+
+  Resources pending;
+  pending.commit(fillBank(pending, 0, 61), 0);
+  // A failed replacement can leave an unpublished handoff in the other bank.
+  fillBank(pending, 1, 63);
+  pending.bank(0)[4]->shutdownResult = 258;
+  pending.bank(1)[3]->shutdownResult = -1;
+  std::weak_ptr<Texture> pendingShared[2], pendingCopy[2];
+  for (unsigned bank = 0; bank < 2; ++bank) {
+    const auto& transfer = pending.bank(bank)[bank == 0 ? 4 : 3];
+    pendingShared[bank] = transfer->shared;
+    pendingCopy[bank] = transfer->copy;
+  }
+  pending.clear();
+  checks.expect(!pending.ready() && !pendingShared[0].expired() && !pendingCopy[0].expired() &&
+                    !pendingShared[1].expired() && !pendingCopy[1].expired(),
+                "clear hides the snapshot but retains both banks' surfaces when drains fail");
+  for (unsigned bank = 0; bank < 2; ++bank) {
+    for (auto& transfer : pending.bank(bank)) {
+      if (transfer) transfer->shutdownResult = 0;
+    }
+  }
+  pending.clear();
+  pending.clear();
+  checks.expect(pendingShared[0].expired() && pendingCopy[0].expired() &&
+                    pendingShared[1].expired() && pendingCopy[1].expired(),
+                "repeated clear retries failed drains and releases unpublished handoffs safely");
+
   Resources cached;
   auto snapshot = fillBank(cached, 0, 71);
   for (auto& face : snapshot) face.color = 2;
@@ -91,17 +133,14 @@ void run(Checks& checks) {
   checks.expect(creations == 12, "replacement creates exactly one new view per face");
   std::weak_ptr<View> clearedView = cached.shaderView(0, create);
   std::weak_ptr<Texture> clearedCopy = cached.face(0).copy;
+  const auto heldView = cached.shaderView(5, create);
   cached.clear();
   checks.expect(!cached.ready() && !cached.shaderView(0, create) &&
                     !cached.shaderView(6, create) && creations == 12 && clearedView.expired(),
                 "clear discards publication and cached views without invoking creation");
-  // Clear leaves transfers available for pending handoffs; their references
-  // are retired separately from publication, just as shared shutdown does.
-  for (auto& transfer : cached.bank(1)) {
-    if (transfer) transfer->shutdown();
-    transfer.reset();
-  }
-  checks.expect(clearedCopy.expired(), "cleared cache holds no hidden private texture reference");
+  checks.expect(clearedCopy.expired(), "clear releases the private texture without manual transfer shutdown");
+  checks.expect(heldView && heldView->texture->pixel == 83 && heldView->color == 0,
+                "an outstanding caller-owned view remains valid after clear");
   cached.commit(fillBank(cached, 0, 97), 0);
   unsigned attempts = 0;
   const auto retry = [&](const auto& texture, int color) -> std::shared_ptr<View> {

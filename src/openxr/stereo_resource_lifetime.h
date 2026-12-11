@@ -45,10 +45,7 @@ class SkyboxResources {
     complete_ = true;
     if (bank >= 0) {
       // Publication owns the new private textures before any handoff retires.
-      // A failed drain must keep its initialized transfer alive for retry.
-      for (auto& transfer : banks_[1 - bank]) {
-        if (transfer && transfer->shutdown() == 0) transfer.reset();
-      }
+      retire(banks_[1 - bank]);
     }
   }
 
@@ -56,6 +53,9 @@ class SkyboxResources {
     faces_ = {};
     complete_ = false;
     committedBank_ = -1;
+    // Include unpublished handoffs left by a failed replacement. Shutdown
+    // drains pending GPU work before releasing either shared or private data.
+    for (auto& bank : banks_) retire(bank);
   }
 
   template<class Create>
@@ -67,6 +67,13 @@ class SkyboxResources {
   }
 
  private:
+  static void retire(Bank& bank) {
+    // A failed drain must keep its initialized transfer alive for retry.
+    for (auto& transfer : bank) {
+      if (transfer && transfer->shutdown() == 0) transfer.reset();
+    }
+  }
+
   Snapshot faces_{};
   Bank banks_[2];
   int committedBank_ = -1;
