@@ -2541,7 +2541,7 @@ void skinSummaryLocked(ID3D11DeviceContext* ctx) {
     if (med < 0.0) { std::snprintf(medText, sizeof(medText), "-"); std::snprintf(p99Text, sizeof(p99Text), "-"); }
     else { std::snprintf(medText, sizeof(medText), "%.3g", med); std::snprintf(p99Text, sizeof(p99Text), "%.3g", p99); }
     Log::get().note("skin join: second skin this window: binds writing E %llu, writing no history %llu (a skinned pixel shader that exports no E: valid 0), not substituted %llu, "
-                    "eye-frames with target 7 %llu, target 7 taken by the game %llu, "
+                    "eye target 7 clears %llu, target 7 taken by the game %llu, "
                     "binds without a live join %llu, vertex patches refused %llu | compose: skinned pixels on the trained path (joined %llu, masked %llu), "
                     "|E| over the joined ones: median >= %s cm, p99 >= %s cm | views given %llu (live %llu) | on-foot source (F2 on foot): target 7 handed to the screen shader "
                     "and the world route %llu times (live %llu), cleared %llu times.",
