@@ -2,6 +2,7 @@
 
 ## Status
 
+- **Qualification (2026-12-11, PR #357):** 337337's FABC/3EC9 (61AE/4504) passed K9 on software rendering. Flat hair 159B and eye 04E1 remain keyed but write no history pending K9 qualification; both software attempts timed out. No new hardware flight is claimed. See the final dated entry.
 - **State (2026-12-09, a walking character in flat, the second skin, issue #302, PR #357):** the second skin arms in flat as in VR and gives skinned characters their exact motion; flat draws now list their instance windows for the pose table, as VR's do. FLOWN in flat by eye without a key (walking NPCs, hair, eyes, the shop preview, the suit loadout). The review changes (the flat draw list, the game's own target 7 left untouched) are BUILT, NOT FLOWN. VR is not flown on this branch. On game build 337337 the concourse is flown (characters have their motion; the hair smeared because its shader's hash changed, now keyed, FLOWN OK), and the shop preview: it is anti-aliased, but its character has no motion there (no draw names the world), and the shadow that jumps on it also jumps with anti-aliasing off. Entry "2026-12-05, a walking character gets its motion in flat", last in this file.
 - **State (2026-12-07, static geometry coming into view under frame generation, B7, PR #351):** a stale-slot pixel whose previous position is off the screen keeps its camera motion for XeSS-FG when the vehicle frame is in play or the player is on foot; a pixel inside the vehicle volume keeps 0. Flown by eye on foot (no snap at a parked SRV's edge); the on-foot guard is BUILT, NOT FLOWN. Entry "2026-12-04, static geometry coming into view", before the B8 entries at the end of this file.
 - **State (2026-12-07, the hand tool's claw under frame generation, B8, PR #352):** the claw's identical prongs, drawn one by one, are paired by draw order, and on the frame the spin loop snaps back a prong takes its neighbour's prior. FLOWN by eye 2026-12-05: the ghost is gone, no regression. The review changes (`ordinal-shifted` sampled on every frame that offers a neighbour) are BUILT, NOT FLOWN. Entries "2026-12-05, identical parts are paired by draw order" and "the claw's loop snaps back", last in this file.
@@ -58,9 +59,10 @@
 - **10-14 BUILT, NOT FLOWN:** flat `visual.intro_video = skip` (intro-video.md); AA comparison key F7 (last entry).
 - **10-17 RC3 scope fix PASS:** Steam flat `c7c14898`, probe off, main-menu and carrier on-foot F7 comparisons visibly fixed. Nonzero phases/history recover with zero stable phase/backend failures; user approved merge (last entry).
 - **10-17 F1 flat PASS:** `942cfeb3`; steadier stationary edges, seven normal-space ambiguity resets recovered cleanly. Temporary `diag.flat_origin_capture = off`.
-- **10-16 flat Debug tab, BUILT, NOT FLOWN:** F8 > Debug: `advanced.flat_refusal_view` (the motion source view) and `advanced.flat_cpu_timing`, both off by default (section below).
 
 ## Status detail (moved out of Status 2026-09-29)
+
+- **10-16 flat Debug tab, BUILT, NOT FLOWN:** F8 > Debug: `advanced.flat_refusal_view` (the motion source view) and `advanced.flat_cpu_timing`, both off by default (section below).
 
 - **Moved out of Status 2026-12-09:**
   - **State (2026-10-29, a tool in hand over bare terrain, issue #145):** a tester's `edvr_gfx_20261029_180522` (v0.22.0-rc.3, Steam, DLSS, copy route): on foot, scanner out, panned to bare terrain: 238 frames refused `hdr-camera-changed`, the tool's glow pass (025B4B9F/46F92DC7, first-person camera) against the terrain's first camera. The October pool-less admission needs no source and no first-person draw, and a tool is both (`sources=1 first-person=3`; `overlays-without-named-world=0` all flight). Fix `ebd8c755` on branch `claude/aa-terrain-disengagement-793fa4`: admit when the target's first camera is the last world's and the drawing camera is not. FLOWN OK 2026-10-29 16:29 on Steam (`edvr_gfx_20261029_162800`): 1,478 frames on the path, all treated and selected source-free on the world camera, zero `hdr-camera-changed`. Not flown: a target whose first writer is the fill declines (entry "the constant fill is never the first writer").
@@ -19542,3 +19544,27 @@ In that room the user saw the shadow on the character's arm jump instead of shif
 **Risks.** Any skinned pair outside `kSkinPairs` writes "no history" and loses its camera term (`skin join: no-history pairs this window` names them in the log). Target 7 is cleared every frame with a skinned draw, priced by `FrameSkinSourceClear`.
 
 **Checks.** `engine_velocity_test` cases W4 and W5 (WARP): a flat start arms once, opens the hook's gate, and makes target 7 for the source eye; a switch to VR derives the family again and does not arm a second time; a VR start arms once. W3 to W5 draw a non-skinned shader, so they do not cover the E export. Four mutations (flat declined, no target, armed again, family kept across the switch) each fail a case. `skin_engine_test` L13.j to L13.l draw a skinned character on the flat source eye through `engineVelocityFlatBeginDraw`: E is exact for a steady and a moving character, and a stale record that no draw reads is overruled. Six mutations each put back one flat gate or empty the flat draw list, and each fails one of these cases. L6.h covers a game that binds its own target 7: the derived blend state masks it, and its pixels keep the game's values. `skin_join_test` J14.m pins the one dispatch feed. The target 7 bookkeeping in the bracket has no rig case; the second flight's counters are its check. The rig cannot reach the call sites in `flat_runtime.cpp` themselves. A flight's pose-table witness line is their check.
+
+## 2026-12-11, qualify skin exports before enabling them
+
+At PR #357 head `91313e5be`, the unchanged `skin_clone_test --corpus` rig
+passed all 63 K9 checks for build-337337 VS `FABC4C3582ECC7D8` with PS
+`3EC912B4E2509CC2` (historical `61AE+4504`). The identity case covered 2,067
+pixels with E exactly zero; pose, palette, swap, no-history, teeth and limit
+checks passed. The private corpus bytes matched the installed stock archives.
+This was Wine with verified software rendering, not native Windows validation
+or a hardware flight.
+
+The hair pair `2046C2F60892FFB1/159BB11A8C0FBC9B` and eye pair
+`DB14AF2F2F33D220/04E1EB5F97868490` each timed out after 180 seconds on both
+software attempts, with no completed pixel-comparison result. That does not
+prove either shader incorrect. Following the review's fallback, both stay
+keyed for flat AA but are withheld from `kSkinPairs`: their skinned draws use
+the existing no-history output instead of an unqualified E export. The
+qualified `61AE+4504` export remains enabled. K9 retains all candidate pairs
+so these two exports can be reconsidered once their pixel checks complete.
+
+The flat target-7 allocation remains 132.7 MB at 3840x2160, or 74.6 MB at
+2880x1620, plus the join buffers. No new headset flight or same-scene census
+measurement is available. The maintainer's VR and flat release smoke test
+still needs NPCs, Holo-Me and moving hulls; issue #302 remains open.

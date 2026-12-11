@@ -480,8 +480,10 @@ int wmain(int argc, wchar_t** argv) {
         check(edvr::engineVelocityPoolFamilyPair(a.vs, a.ps) && edvr::engine_velocity_family::keyedPs(family, a.ps, true) &&
               !edvr::engine_velocity_family::supportedPair(a.vs, a.ps),
               "flat: the hair's and the eyes' flat pixel shaders are keyed for motion and are not scene sources");
-        check(edvr::engine_velocity_family::skinPair(a.vs, a.ps), "flat: the hair's and the eyes' flat pixel shaders export E (kSkinPairs)");
+        check(!edvr::engine_velocity_family::skinPair(a.vs, a.ps), "flat: unproven hair and eye pixel shaders withhold E export until corpus-qualified");
     }
+    check(edvr::engine_velocity_family::skinPair(0xFABC4C3582ECC7D8ull, 0x3EC912B4E2509CC2ull),
+          "skin export: the corpus-qualified 61AE+4504 pair keeps its E export");
     edvr::g_runtimeProfile = edvr::RuntimeProfile::Vr;
     for (const auto& a : flatOnlyNpcPairs) {
         check(!edvr::engineVelocityPoolFamilyPair(a.vs, a.ps),

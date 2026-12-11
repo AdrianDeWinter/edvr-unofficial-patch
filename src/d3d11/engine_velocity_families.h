@@ -122,7 +122,7 @@ constexpr int kFamilyCount = static_cast<int>(sizeof(kFamilies) / sizeof(kFamili
 // target 7. A skinned family's keyed pixel shader not listed here keeps its slot export and writes "no history" to target 7.
 // 2026-11-14 (flat flight 23:20, an NPC shifting its weight): 61AE with FC43 and 4504 were 40-68% of the skinned binds (the documented coverage gap,
 // docs/kinematic-motion-injection-2026-09-19.md) and, writing no history, their pixels kept no history at all: aliased under FSR. Both export E.
-// skin_clone_test --corpus (K9) passes 61AE+FC43 on the game's 334925 bytecode; it is not run on 4504.
+// K9 passed 61AE+FC43 earlier. On 2026-12-11, 337337's FABC+3EC9 (61AE+4504) passed all 63 K9 checks on software rendering.
 struct SkinPair { uint64_t vs, ps; };
 constexpr SkinPair kSkinPairs[] = {
     {0x3A1F9455F5460BC6ull, 0xBDEC75BB5FD84820ull},
@@ -133,15 +133,11 @@ constexpr SkinPair kSkinPairs[] = {
     {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
     {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull},
     {0x2046C2F60892FFB1ull, 0x4757660E153ACDE9ull},
-    // 2026-11-29: the hair's flat pixel shader. Off the list, it was every flat flight's one "no-history pair" (6-11k binds per 30 s on foot):
-    // hair had no previous pose, the upscaler had no motion for it, and its edges flickered. Not run through skin_clone_test --corpus (K9).
-    // 159B is its remapped 337337 hash; it is in 337337's shader archive, but no 337337 flight has drawn it yet (2026-12-10: flat draws 4757).
-    {0x2046C2F60892FFB1ull, 0x159BB11A8C0FBC9Bull},
     {0xBE0937494FCBFB31ull, 0x6F6C07795D7C8ACCull},
     {0xDB14AF2F2F33D220ull, 0x98B178C1002F5CBCull},
-    // The eyes' flat pixel shader (the family's flatPs, 6B8C on 334925). Not run through skin_clone_test --corpus (K9).
-    {0xDB14AF2F2F33D220ull, 0x04E1EB5F97868490ull},
 };
+// Flat hair PS 159B and eye PS 04E1 stay keyed in kFamilies but write no history until their actual bytecode passes K9.
+// Both software attempts timed out without a pixel-comparison result; matching declared inputs alone does not qualify an E export.
 constexpr bool skinPair(uint64_t vs, uint64_t ps) noexcept {
     for (const SkinPair& p : kSkinPairs)
         if (p.vs == vs && p.ps == ps) return true;
