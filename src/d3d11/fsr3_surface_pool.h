@@ -41,6 +41,14 @@ public:
     Fsr3SurfacePool(const Fsr3SurfacePool&) = delete;
     Fsr3SurfacePool& operator=(const Fsr3SurfacePool&) = delete;
 
+    static Fsr3SurfacePool& processLifetime() {
+        // Explicit feature/shutdown cleanup releases surfaces at the last
+        // slot. Process termination must not release live D3D objects under
+        // the loader lock (d3d11_proxy.cpp's DLL_PROCESS_DETACH policy).
+        static auto* const pool = new Fsr3SurfacePool;
+        return *pool;
+    }
+
     template <typename Create>
     Handle acquire(const Fsr3SurfaceKey& key, Create&& create) {
         for (Entry& entry : entries_) {

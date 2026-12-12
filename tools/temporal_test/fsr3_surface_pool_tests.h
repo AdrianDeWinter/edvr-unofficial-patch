@@ -2,6 +2,7 @@
 
 #include "../../src/d3d11/fsr3_surface_pool.h"
 #include <cstdio>
+#include <cstdlib>
 
 namespace {
 
@@ -26,6 +27,21 @@ struct Fsr3PoolTestDevice {
             ++live;
             return succeeds;
         });
+    }
+};
+
+struct Fsr3PoolLifetimeTestSurfaces {
+    int* releases = nullptr;
+
+    ~Fsr3PoolLifetimeTestSurfaces() {
+        if (releases) {
+            ++*releases;
+        } else {
+            // A live slot intentionally survives main(). A static owning
+            // pool would destroy it during CRT teardown, just like a D3D Release.
+            std::fputs("  FAIL  FSR3 surface pool: process teardown released an active surface\n", stderr);
+            std::_Exit(EXIT_FAILURE);
+        }
     }
 };
 
@@ -104,6 +120,29 @@ inline int fsr3SurfacePoolTests() {
         expect(retry && retry->get().allocation == 2 && backend.live == 1,
                "a failed creation does not leave a reusable entry");
         backend.pool.release(retry);
+    }
+    {
+        using Pool = edvr::Fsr3SurfacePool<Fsr3PoolLifetimeTestSurfaces, 3>;
+        auto& pool = Pool::processLifetime();
+        int releases = 0;
+        auto explicitRelease = pool.acquire(eyeKey, [&](Fsr3PoolLifetimeTestSurfaces& surfaces) {
+            surfaces.releases = &releases;
+            return true;
+        });
+        expect(explicitRelease != nullptr, "the process-lifetime pool can allocate surfaces");
+        Pool::processLifetime().release(explicitRelease);
+        expect(!explicitRelease && releases == 1,
+               "explicit cleanup frees process-lifetime pool surfaces immediately");
+        auto failed = pool.acquire(eyeKey, [&](Fsr3PoolLifetimeTestSurfaces& surfaces) {
+            surfaces.releases = &releases;
+            return false;
+        });
+        expect(!failed && releases == 2,
+               "failed allocation cleans up in the process-lifetime pool");
+        auto active = pool.acquire(eyeKey, [](Fsr3PoolLifetimeTestSurfaces&) { return true; });
+        expect(active != nullptr, "an active slot remains owned until process termination");
+        // Do not release active: its destructor makes the executable fail if
+        // process termination tries to clean up live graphics resources.
     }
     return failures;
 }

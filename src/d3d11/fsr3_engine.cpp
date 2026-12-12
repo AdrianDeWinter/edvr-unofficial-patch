@@ -161,7 +161,6 @@ struct WorkingSurfaces {
 // Calls must serialize complete dispatches on the immediate context. Each
 // rewrites this scratch; only the FFX context's history stays per slot.
 using SurfacePool = Fsr3SurfacePool<WorkingSurfaces, kUpscalerSlots>;
-SurfacePool g_surfacePool;
 
 struct EyeCtx {
     FfxFsr3UpscalerContext ctx{};
@@ -395,7 +394,7 @@ bool makeSharedSurface(const FfxCreateResourceDescription& want, ID3D11Texture2D
 }
 
 void releaseEyeSurfaces(EyeCtx& e) {
-    g_surfacePool.release(e.surfaces);
+    SurfacePool::processLifetime().release(e.surfaces);
 }
 
 bool sharedSurfaceKey(const FfxFsr3UpscalerSharedResourceDescriptions& shared,
@@ -603,7 +602,7 @@ bool ensureContext(unsigned eye, uint32_t w, uint32_t h, uint32_t outW, uint32_t
     Fsr3SurfaceKey surfaceKey{};
     const bool layoutOk = sr == FFX_OK && sharedSurfaceKey(shared, w, h, surfaceKey);
     if (layoutOk) {
-        e.surfaces = g_surfacePool.acquire(surfaceKey, [&](WorkingSurfaces& surfaces) {
+        e.surfaces = SurfacePool::processLifetime().acquire(surfaceKey, [&](WorkingSurfaces& surfaces) {
             if (!makeSharedSurface(shared.dilatedDepth, &surfaces.dilatedDepth, hdr, "fsr-dilated-depth") ||
                 !makeSharedSurface(shared.dilatedMotionVectors, &surfaces.dilatedMv, hdr, "fsr-dilated-motion") ||
                 !makeSharedSurface(shared.reconstructedPrevNearestDepth,
@@ -674,7 +673,7 @@ bool ensureContext(unsigned eye, uint32_t w, uint32_t h, uint32_t outW, uint32_t
     const uint64_t surfaceBytes = working.surfaceBytes;
     const int uncounted = working.uncounted;
     uint64_t poolBytes = 0;
-    g_surfacePool.forEach([&](const WorkingSurfaces& surfaces) { poolBytes += surfaces.surfaceBytes; });
+    SurfacePool::processLifetime().forEach([&](const WorkingSurfaces& surfaces) { poolBytes += surfaces.surfaceBytes; });
     Log::get().note(
         "fsr3: the context is created for %s at %ux%u -> %ux%u%s; its three working "
         "surfaces take %.1f MB%s, shared by %u slot(s); the pool takes %.1f MB total "
