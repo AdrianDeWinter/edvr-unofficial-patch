@@ -215,7 +215,7 @@ void corpus(ID3D11Device* device, ID3D11DeviceContext* context, const std::wstri
         // Flight 6 (153446, the shader dump armed at a station): the station's
         // biggest pool shader and its only pixel shader; vs_889A with both of
         // its pixel shaders (ps_B46E at the station, ps_EBA9 elsewhere).
-        {L"vs_6879A569958A0AB7", L"ps_16940F576006BE65", false},
+        {L"vs_6879A569958A0AB7", L"ps_CE275087FB9FAA53", false},
         {L"vs_E2DA11C67C3A1DE1", L"ps_867C016BF07CFF5F", false}, {L"vs_E2DA11C67C3A1DE1", L"ps_47AB9706D0F817FA", false},
         // Eye run 055427 (2026-09-26, parked close to a coriolis port): the
         // station's close-range stock pixel shaders -- the hull's pixel path
@@ -233,13 +233,13 @@ void corpus(ID3D11Device* device, ID3D11DeviceContext* context, const std::wstri
         {L"vs_67AE6A496923EFE7", L"ps_A63F538442BEB4F0", false}, {L"vs_B959D660CFF69FDF", L"ps_634A942BBE49F2BD", false},
         {L"vs_9431170286419DBA", L"ps_249A9F129BD0A4E9", false}, {L"vs_3A1F9455F5460BC6", L"ps_BDEC75BB5FD84820", false},
         // 2026-11-01 (Frontier 15:43, an NPC's hair): the hair's forward pass, keyed for VR with the second skin.
-        {L"vs_2046C2F60892FFB1", L"ps_1AE6AB9A94C0456E", false},
+        {L"vs_2046C2F60892FFB1", L"ps_4757660E153ACDE9", false},
         // 2026-11-20 (Epic concourse): the flat hair pixel shader. Same vertex shader, flatPs.
         {L"vs_2046C2F60892FFB1", L"ps_159BB11A8C0FBC9B", false},
         // 2026-11-05 (Frontier 12:48, Holo-Me): the commander's suit and helmet, keyed for VR with the second skin.
         {L"vs_BE0937494FCBFB31", L"ps_6F6C07795D7C8ACC", false},
         // 2026-11-05 (Frontier 14:37, a bartender): an NPC's eyes, keyed for VR with the second skin.
-        {L"vs_DB14AF2F2F33D220", L"ps_7AA0441EE0E88667", false},
+        {L"vs_DB14AF2F2F33D220", L"ps_98B178C1002F5CBC", false},
         // 2026-11-08 (Frontier 11:03, on foot beside the SRV at a planet): the family's stock G-buffer material that
         // refused the view for want of a source, drawn with the HDR world camera's bytes. Keyed in both profiles.
         {L"vs_01BC4D64051EFDEF", L"ps_416EFA7992C6D7CA", false},
@@ -430,20 +430,20 @@ int wmain(int argc, wchar_t** argv) {
           edvr::engineVelocityPoolFamilyPair(hullVs, hullSiblingPs),
           "flat keys the hull pair beside its sibling");
     // The NPC pairs. 8B58 and the eyes stay VR-only. The body, face, hair and suit are keyed on flat too
-    // (Epic concourse 2026-11-20). Hair's flat pixel shader is ED91, not the VR shader 1AE6. Each pixel shader
+    // (Epic concourse 2026-11-20). Hair's flat pixel shader is ED91, not the VR shader 4757. Each pixel shader
     // belongs to its own vertex shader only.
     struct NpcPair { uint64_t vs, ps; };
     constexpr NpcPair npcPairs[] = {
         {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull}, {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
         {0x9431170286419DBAull, 0x249A9F129BD0A4E9ull}, {0x3A1F9455F5460BC6ull, 0xBDEC75BB5FD84820ull},
-        {0x2046C2F60892FFB1ull, 0x1AE6AB9A94C0456Eull},   // 2026-11-01: the NPC hair's forward pass
+        {0x2046C2F60892FFB1ull, 0x4757660E153ACDE9ull},   // 2026-11-01: the NPC hair's forward pass
         {0xBE0937494FCBFB31ull, 0x6F6C07795D7C8ACCull},   // 2026-11-05: the commander's suit and helmet
-        {0xDB14AF2F2F33D220ull, 0x7AA0441EE0E88667ull},   // 2026-11-05: an NPC's eyes
+        {0xDB14AF2F2F33D220ull, 0x98B178C1002F5CBCull},   // 2026-11-05: an NPC's eyes
     };
     constexpr NpcPair flatNpcPairs[] = {
         {0xB959D660CFF69FDFull, 0x634A942BBE49F2BDull},
         {0x9431170286419DBAull, 0x249A9F129BD0A4E9ull}, {0x3A1F9455F5460BC6ull, 0xBDEC75BB5FD84820ull},
-        {0x2046C2F60892FFB1ull, 0x1AE6AB9A94C0456Eull},
+        {0x2046C2F60892FFB1ull, 0x4757660E153ACDE9ull},
         {0xBE0937494FCBFB31ull, 0x6F6C07795D7C8ACCull},
     };
     constexpr NpcPair flatOnlyNpcPairs[] = {
@@ -451,7 +451,7 @@ int wmain(int argc, wchar_t** argv) {
     };
     constexpr NpcPair vrOnlyNpcPairs[] = {
         {0x67AE6A496923EFE7ull, 0xA63F538442BEB4F0ull},
-        {0xDB14AF2F2F33D220ull, 0x7AA0441EE0E88667ull},
+        {0xDB14AF2F2F33D220ull, 0x98B178C1002F5CBCull},
     };
     static_assert(edvr::engine_velocity_family::kFamilyCount <= edvr::engine_velocity_detail::kMaxFamilies,
                   "every keyed family has its own substituted-draw counter");
